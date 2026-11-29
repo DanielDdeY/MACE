@@ -17,6 +17,7 @@ public final class MetricMessages {
             case HELPER_UNTRUSTED -> "El componente de sensores no pudo verificarse. Repara la instalación de MACE.";
             case HELPER_CONTAINMENT_FAILED -> "Windows no pudo iniciar el componente de sensores de forma segura. Revisa las restricciones de ejecución o repara MACE.";
             case WARMING_UP -> "Preparando las lecturas de los sensores.";
+            case UNSUPPORTED -> "Este equipo no tiene este sensor.";
             default -> "La lectura no está disponible.";
         };
     }
