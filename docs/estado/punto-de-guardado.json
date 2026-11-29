@@ -1,0 +1,613 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "timezone": "America/Lima",
+  "checkpoint_commit": {
+    "hash": null,
+    "resolution": "oldest addition of docs/estado/punto-de-guardado.json in current Git ancestry",
+    "git_command": "git log --diff-filter=A --format=%H -- docs/estado/punto-de-guardado.json (oldest result)",
+    "reason": "A file cannot literally contain the hash of the same Git commit; verifier resolves the creation commit without another commit."
+  },
+  "git": {
+    "anchor_head_before_checkpoint": "269dc70a8bda05d8ef8b76af25c2664c08ea4999",
+    "branch": "LHM_implementado",
+    "tracking_ref": "refs/remotes/origin/LHM_implementado",
+    "tracking_commit": "73918ec21c457ffb941f1da30a0a859ba344be11",
+    "local_commits_before_checkpoint": [
+      "6c2e51cff902b99f908322b94e36c7116e691139",
+      "269dc70a8bda05d8ef8b76af25c2664c08ea4999"
+    ],
+    "ahead_before_checkpoint": 2,
+    "behind_before_checkpoint": 0,
+    "expected_checkpoint_parent": "269dc70a8bda05d8ef8b76af25c2664c08ea4999",
+    "auxiliary_branches": [
+      {
+        "name": "codex/dev4-presentation",
+        "commit": "2baf272186cd4c9c852f46d1f5bb1c54cd99c708"
+      },
+      {
+        "name": "codex/native-phase0",
+        "commit": "771df94acec36e57ffe9844a8db549ed283ccea7"
+      },
+      {
+        "name": "main",
+        "commit": "5a1d534e0fe09e27c94c29ff19483a212516adb4"
+      }
+    ],
+    "tags": [
+      {
+        "name": "v1.0.0",
+        "commit": "5adb334e5b96ced85701db3a704909bc798cbcf8"
+      },
+      {
+        "name": "v1.1.0",
+        "commit": "d1376b112d0aec0ebdf3f9907ddb9d72922c9318"
+      },
+      {
+        "name": "v1.1.0-rc1",
+        "commit": "7e0ecc4662058c2f7a1b1aae615ed3a1116101be"
+      },
+      {
+        "name": "v1.1.0-rc2",
+        "commit": "b44d0d24178abc236dd653b9c86efb9535dbb5fa"
+      },
+      {
+        "name": "v1.1.0-rc3",
+        "commit": "d1376b112d0aec0ebdf3f9907ddb9d72922c9318"
+      }
+    ],
+    "dirty_tracked_before_checkpoint": 16,
+    "untracked_before_checkpoint": 22,
+    "remote_verified_online": false
+  },
+  "frozen": {
+    "dll": "1.5.0",
+    "abi": {
+      "major": 1,
+      "minor": 5
+    },
+    "protocol": 2,
+    "helper": "1.1.1",
+    "retry_policy": "4A",
+    "metric_states": {
+      "NOT_ELEVATED": 9,
+      "PAWNIO_MISSING": 10,
+      "PAWNIO_STOPPED": 11,
+      "REBOOT_REQUIRED": 12,
+      "HELPER_UNAVAILABLE": 13,
+      "HELPER_RETRYING": 14,
+      "HELPER_UNTRUSTED": 15,
+      "HELPER_CONTAINMENT_FAILED": 16
+    },
+    "sizes": {
+      "MaceCpuTelemetryV2": 56,
+      "MaceGpuTelemetryV2": 104,
+      "MaceGpuAdapterInfoV2": 296,
+      "TelemetryData": 28
+    },
+    "exports": 24
+  },
+  "source_guards": {
+    "anchor": "269dc70a8bda05d8ef8b76af25c2664c08ea4999",
+    "paths": [
+      "native/src/telemetry/lhm_retry.c",
+      "native/src/telemetry/lhm_retry.h",
+      "native/src/telemetry/lhm_receiver.c",
+      "native/src/telemetry/lhm_receiver.h",
+      "native/src/telemetry/lhm_transport.c",
+      "native/src/telemetry/lhm_transport.h",
+      "helper/Mace.Lhm.Helper/AmdPowerPolicy.cs",
+      "helper/Mace.Lhm.Helper/PawnIoStatus.cs",
+      "helper/Mace.Lhm.Helper/PciAssociation.cs",
+      "helper/Mace.Lhm.Helper/Program.cs",
+      "helper/Mace.Lhm.Helper/RecoverableSampler.cs",
+      "helper/Mace.Lhm.Helper/SensorSampler.cs",
+      "helper/Mace.Lhm.Protocol/Bootstrap.cs",
+      "helper/Mace.Lhm.Protocol/ControlProtocol.cs",
+      "helper/Mace.Lhm.Protocol/PrivatePipe.cs",
+      "helper/Mace.Lhm.Protocol/Snapshot.cs",
+      "helper/Mace.Lhm.Protocol/WireProtocol.cs"
+    ]
+  },
+  "candidate_eight_files": [
+    "app/pom.xml",
+    "helper/Directory.Build.props",
+    "helper/Mace.Lhm.Helper/Mace.Lhm.Helper.csproj",
+    "helper/Mace.Lhm.Protocol/Mace.Lhm.Protocol.csproj",
+    "helper/Mace.Lhm.Tests/Mace.Lhm.Tests.csproj",
+    "helper/Mace.Lhm.Helper/packages.lock.json",
+    "helper/Mace.Lhm.Tests/packages.lock.json",
+    "packaging/stage-runtime.ps1"
+  ],
+  "candidates": [
+    {
+      "role": "historical",
+      "relative_source": "native/build/candidata-20261126-02/source",
+      "commit": "0352f582ac06a5f4844edfc98645a50526072ccb",
+      "eight_compare_against": "candidate commit Git blobs; full private file digests only in annex"
+    },
+    {
+      "role": "active-paused",
+      "relative_source": "native/build/candidata-head-20261129-01/source",
+      "commit": "a3324b2350fbfca70691b376ebfdcd9898c5f0f5",
+      "eight_compare_against": "candidate commit Git blobs; full private file digests only in annex"
+    }
+  ],
+  "patches": [
+    "helper/pendientes/B13-ARNES-RUTAS-CANDIDATA-PROPUESTA.patch",
+    "helper/pendientes/B22-DIAGNOSTICO-SANEADO-PROPUESTA.patch",
+    "helper/pendientes/B23-ENTREGA-BLOQUEADA-PROPUESTA.patch",
+    "helper/pendientes/CANDIDATA-CONSERVAR-MONO.patch",
+    "helper/pendientes/CANDIDATA-EXCLUIR-MONO.patch",
+    "helper/pendientes/DISABLE-TRANSITIVE-FRAMEWORK-DOWNLOADS.patch",
+    "helper/pendientes/JDK-JAVAFX.patch",
+    "helper/pendientes/METADATOS-LICENCIA.patch",
+    "helper/pendientes/MONO-EXCLUSION.patch",
+    "helper/pendientes/MONO-EXPERIMENTO-COMPLETO.patch",
+    "helper/pendientes/MONO-MOTIVOS.patch"
+  ],
+  "tests": [
+    {
+      "campaign": "Fase 2, cierre 5.3",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "method": "automatizado histórico, consola normal; no repetido aquí",
+      "helper_pass": 105,
+      "ctest_dev_pass": 76,
+      "ctest_prod_pass": 77,
+      "java_total": 348,
+      "java_pass": 347,
+      "java_fail": 0,
+      "java_errors": 0,
+      "java_skip": 1,
+      "payload_pass": 8,
+      "payload_rejections": [
+        "DLL Development",
+        "Java Development"
+      ],
+      "protected": "PASS",
+      "audit_accepted": 181,
+      "audit_unexpected": 0,
+      "source": "helper/FASE2-CIERRE.md, sección Regresión del cierre"
+    },
+    {
+      "campaign": "Candidata histórica 0352f58",
+      "certainty": "AUTOMATIZADO",
+      "method": "lectura de resúmenes locales de ejecución anterior, token normal",
+      "helper_pass": 105,
+      "ctest_dev_pass": 76,
+      "ctest_prod_pass": 77,
+      "java_executed": 0,
+      "java_exit": 1,
+      "payload": "NO EJECUTADO",
+      "protected": "NO EJECUTADO",
+      "audit": "NO EJECUTADO",
+      "source": "helper/FASE3-ETAPA4-RESULTADOS.md; resúmenes privados de candidata-20261126-02"
+    },
+    {
+      "campaign": "Revisión del pull Parte 3, producto sin migrar",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "helper_pass": 105,
+      "ctest_dev_pass": 76,
+      "ctest_prod_pass": 77,
+      "java_executed": 0,
+      "protected": "PASS",
+      "audit_accepted": 181,
+      "audit_unexpected": 0,
+      "raw_evidence_present": false,
+      "source": "helper/FASE3-REVISION-PULL-PARTE3.md local; su directorio de campaña ya no existe"
+    },
+    {
+      "campaign": "Candidata actual a3324b23",
+      "certainty": "AUTOMATIZADO",
+      "method": "lectura de XML Surefire y resúmenes existentes, consola normal; no suites nuevas",
+      "java_total": 366,
+      "java_pass": 352,
+      "java_fail": 13,
+      "java_errors": 0,
+      "java_skip": 1,
+      "helper": "NO EJECUTADO",
+      "ctest_dev": "NO EJECUTADO",
+      "ctest_prod": "NO EJECUTADO",
+      "payload": "NO EJECUTADO",
+      "protected": "NO EJECUTADO",
+      "audit": "NO EJECUTADO",
+      "source": "helper/FASE3-CANDIDATA-HEAD-RESULTADOS.md y evidencia privada actual"
+    }
+  ],
+  "pending": [
+    {
+      "id": "B01",
+      "status": "IMPLEMENTADO solo en candidatas aisladas",
+      "blocks": "cadena de hashes e imagen pendiente",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B02",
+      "status": "BORRADOR",
+      "blocks": "avisos definitivos y distribución",
+      "owner": "agente y revisión cualificada",
+      "resume_step": "3.7",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B03",
+      "status": "PROVISIONAL",
+      "blocks": "cierre legal y solicitud respaldada",
+      "owner": "revisión cualificada y usuario",
+      "resume_step": "3.7 y revisión cualificada",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B04",
+      "status": "NO VERIFICADO",
+      "blocks": "acreditar licencia histórica de Mono",
+      "owner": "revisión cualificada",
+      "resume_step": "revisión legal Windows",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B05",
+      "status": "VERIFICADO POR EL USUARIO: cuatro ensayos código 0",
+      "blocks": "no cubre nueva imagen o nuevas plataformas",
+      "owner": "usuario",
+      "resume_step": "referencia histórica; repetir solo si procede",
+      "certainty": "VERIFICADO POR EL USUARIO",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B06",
+      "status": "IMPLEMENTADO en arnés histórico",
+      "blocks": "no amplía cobertura física",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "referencia histórica",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B07",
+      "status": "IMPLEMENTADO histórico; no reaplicar",
+      "blocks": "sin cierre legal implícito",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "referencia histórica",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B08",
+      "status": "IMPLEMENTADO solo en candidatas Windows",
+      "blocks": "ausencia en imagen aún pendiente",
+      "owner": "usuario y agente",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B09",
+      "status": "IMPLEMENTADO: herramienta aislada verificada",
+      "blocks": "no equivale a UI/imagen validada",
+      "owner": "agente",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B10",
+      "status": "CUBIERTO PARCIALMENTE",
+      "blocks": "regresión completa y UI de combinación nueva",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B11",
+      "status": "CUBIERTO PARCIALMENTE",
+      "blocks": "cierre completo de todos los goals/caché frío",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B12",
+      "status": "CONSTRUIDA PARCIALMENTE, sin imagen",
+      "blocks": "imagen nueva y aceptación técnica",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B13",
+      "status": "FALLO OBSERVADO del arnés; detenido",
+      "blocks": "regresión completa y creación de imagen",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "primero al reanudar 3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B14",
+      "status": "CUBIERTO PARCIALMENTE",
+      "blocks": "comandos README/Java comprobados",
+      "owner": "agente, previa autorización nueva",
+      "resume_step": "tras corrección aprobada del arnés",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B15",
+      "status": "REVISIÓN PENDIENTE",
+      "blocks": "distribución jurídica de terceros",
+      "owner": "revisión cualificada",
+      "resume_step": "3.7 y revisión cualificada",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B16",
+      "status": "ADMISIÓN NO VERIFICADA",
+      "blocks": "aceptación del paquete por servicio",
+      "owner": "usuario y tercero",
+      "resume_step": "consulta decidida por usuario; 3.6",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B17",
+      "status": "NO DESIGNADO",
+      "blocks": "revisión jurídica y release binaria",
+      "owner": "usuario",
+      "resume_step": "usuario antes de distribuir",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B18",
+      "status": "VERIFICADO POR EL USUARIO, histórico",
+      "blocks": "no verifica remoto actual",
+      "owner": "usuario",
+      "resume_step": "referencia histórica",
+      "certainty": "VERIFICADO POR EL USUARIO",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B19",
+      "status": "NO VERIFICADO",
+      "blocks": "firma activa/cuenta/admisión",
+      "owner": "usuario y tercero",
+      "resume_step": "3.6, usuario y servicio",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B20",
+      "status": "NO VERIFICADO integral/dinámico",
+      "blocks": "declaraciones completas de privacidad",
+      "owner": "agente y revisión cualificada",
+      "resume_step": "revisión separada",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B21",
+      "status": "NO VERIFICADO para conjunto actual",
+      "blocks": "cobertura física y de instalación",
+      "owner": "usuario en entorno aprobado",
+      "resume_step": "3.2, 3.4 y 3.8, usuario",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B22",
+      "status": "PROPUESTA SIN APLICAR",
+      "blocks": "tratamiento de diagnóstico aprobado",
+      "owner": "usuario aprueba; agente implementa después",
+      "resume_step": "usuario decide antes de implementar",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B23",
+      "status": "PROPUESTA SIN APLICAR",
+      "blocks": "entrega remota revisada y aprobada",
+      "owner": "usuario revisa y aprueba; agente después",
+      "resume_step": "usuario revisa; antes de distribuir",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "B24",
+      "status": "CUBIERTO PARCIALMENTE: base decidida",
+      "blocks": "validación completa de candidata nueva",
+      "owner": "usuario y agente",
+      "resume_step": "3.1d/Etapa 4",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/PENDIENTE-FASE-3B.md (estado local sin confirmar; no se incorpora al commit de este punto)"
+    },
+    {
+      "id": "CI",
+      "status": "CUBIERTO PARCIALMENTE por configuración; ejecuciones remotas NO VERIFICADAS",
+      "blocks": "dar CI/entrega por validados",
+      "owner": "usuario revisa GitHub; agente solo con autorización nueva",
+      "resume_step": "revisión CI separada, antes de distribución",
+      "certainty": "REPORTADO POR EL AGENTE",
+      "source": "helper/FASE3-REVISION-PULL.md y helper/FASE3-REVISION-PULL-PARTE4.md"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "helper_pawnio",
+      "decision": "Helper .NET aislado y PawnIO para sensores; vías Windows/NVML/IGCL conservadas",
+      "reason": "aislar proveedor y mantener responsabilidades",
+      "source": "helper/PROTOCOL.md; helper/FASE2-CIERRE.md",
+      "certainty": "REPORTADO POR EL AGENTE"
+    },
+    {
+      "id": "mit",
+      "decision": "MIT confirmada, derivados cerrados permitidos",
+      "reason": "elección expresa del usuario",
+      "source": "LICENSE; commit 7be9ab0; decisiones históricas del usuario",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "signpath",
+      "decision": "Preparar SignPath; no solicitud presentada por el agente ni admisión acreditada",
+      "reason": "firma futura condicionada; el usuario contacta",
+      "source": "CODE_SIGNING_POLICY.md; helper/FASE3-PREGUNTAS-SIGNPATH.md",
+      "certainty": "REPORTADO POR EL AGENTE"
+    },
+    {
+      "id": "inno",
+      "decision": "Inno sujeto a consulta; NSIS no adoptado",
+      "reason": "decisión del usuario; no aprobación jurídica inferida",
+      "source": "helper/FASE3-B22-B23-PROPUESTAS.md; helper/PENDIENTE-FASE-3B.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "java",
+      "decision": "Temurin 25 LTS, JavaFX 27.0.1.1 JAR provisional y AtlantaFX 2.0.1",
+      "reason": "migración elegida con validación pendiente",
+      "source": "helper/FASE3-CANDIDATA-HEAD-RESULTADOS.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "mockito",
+      "decision": "Mockito 5.20.0 y Byte Buddy 1.17.7",
+      "reason": "combinación mínima de pruebas elegida",
+      "source": "helper/pendientes/CANDIDATA-CONSERVAR-MONO.patch; informe de candidata",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "mono",
+      "decision": "Excluir Mono solo de candidata Windows; conservar alternativa si se precisa",
+      "reason": "cuatro ensayos del experimento con 0 declarados por el usuario",
+      "source": "helper/FASE3-DECISIONES-METADATOS.md; informe de candidata",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "3010",
+      "decision": "Señal volátil de 32 bytes aprobada en principio; esquema/ACL/consumo por revisar antes de implementar",
+      "reason": "distinguir reinicio pendiente sin alterar ABI",
+      "source": "helper/FASE3-DISENO-ADENDA.md; Fase 3 paso 3.4",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "retry",
+      "decision": "Botón reintentar ahora diferido; no volver a proponer en esta fase",
+      "reason": "decisión expresa del usuario",
+      "source": "helper/FASE2-CIERRE.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "dco",
+      "decision": "DCO no por ahora",
+      "reason": "decisión expresa del usuario",
+      "source": "helper/PENDIENTE-FASE-3B.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "release_gate",
+      "decision": "No nuevas releases con binarios de terceros hasta cerrar revisión legal",
+      "reason": "regla del usuario; código fuente público separado",
+      "source": "helper/PENDIENTE-FASE-3B.md; decisiones registradas",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "base",
+      "decision": "Base nueva 269dc70a; candidata a3324b23; 0352f58 histórica",
+      "reason": "incluir el código traído por el pull",
+      "source": "helper/FASE3-CANDIDATA-HEAD-RESULTADOS.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "guides",
+      "decision": "CONTEXTO.md y METODO_ENTREGA.md permanecen borradas",
+      "reason": "confirmación expresa recibida",
+      "source": "conversación y helper/FASE3-CANDIDATA-HEAD-RESULTADOS.md",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "stop",
+      "decision": "Detener ante causa JUnit ajena a migración; corrección del arnés aún NO aprobada",
+      "reason": "precondición del arnés no cumplida; no ocultar fallos",
+      "source": "helper/FASE3-CANDIDATA-HEAD-RESULTADOS.md; conversación",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    },
+    {
+      "id": "permissions",
+      "decision": "TODAS las autorizaciones anteriores son historia, NO vigentes",
+      "reason": "el usuario exige reconfirmar antes de reutilizarlas",
+      "source": "prompt de punto de guardado, recibido 2026-11-29",
+      "certainty": "VERIFICADO POR EL USUARIO"
+    }
+  ],
+  "current_stop": {
+    "stage": "3.1d Etapa 4",
+    "reason": "13 precondition failures in existing test harness; correction not approved",
+    "candidate_base": "269dc70a8bda05d8ef8b76af25c2664c08ea4999",
+    "candidate_commit": "a3324b2350fbfca70691b376ebfdcd9898c5f0f5",
+    "image_created": false,
+    "jpackage_calls": 0,
+    "java25_execution": "partial, 352 pass / 13 fail / 1 skipped",
+    "offline_resolution": "tree/locked restore/Surefire execution achieved; packaging/full cold cache unverified",
+    "pending_decision_message": "ENVIADO Y PROCESADO; approval of harness correction not received"
+  },
+  "prior_authorizations": {
+    "active": false,
+    "reconfirmation_required": true,
+    "historic_supplement_cap_files_including_checksums": 120,
+    "historic_supplement_cap_bytes": 30000000,
+    "historic_downloaded_files": 105,
+    "historic_downloaded_bytes": 1198953,
+    "domains": "historical only; do not request any URL without renewed user approval"
+  },
+  "tools": {
+    "selected_installed_java": "22.0.2.0 (file metadata; JAVA_HOME unset at inventory)",
+    "isolated_temurin": "25.0.5.1+2-LTS",
+    "javafx": "27.0.1.1",
+    "atlantafx": "2.0.1",
+    "mockito": "5.20.0",
+    "byte_buddy": "1.17.7",
+    "maven": "3.9.16",
+    "dotnet_sdk": "10.0.401",
+    "dotnet_runtime": "10.0.12",
+    "msvc": "19.51.36257.0",
+    "gpg": "2.4.8, reported previously; presence now inspected, not executed",
+    "powershell": "Windows PowerShell 5.1 x64 for manifests/payload"
+  },
+  "reference_image": {
+    "files": 370,
+    "bytes": 147787297,
+    "certainty": "AUTOMATIZADO",
+    "evidence": "read-only local inventory; full private digests in annex"
+  },
+  "backup": {
+    "native_build_bytes": 5297118188,
+    "other_generated_bytes": 2069987814,
+    "critical_inventory_files_before_final_annex": 2694,
+    "critical_bytes_before_final_annex": 166821037,
+    "annex_relative": "native/build/punto-de-guardado-privado",
+    "backup_performed": false
+  },
+  "known_contradictions": [
+    "Prompt sections 6/8 describe the old stop; current state is the new candidate, offline gates achieved, JUnit harness failure.",
+    "Java 25/JavaFX 27 execution and offline resolution are partially achieved, not wholly unverified; complete UI/image/cold-cache remain unverified.",
+    "HVCI and clean-install tests on another device newly declared by user, without versions/logs; do not close current B21.",
+    "Older documents say keep Mono or WiX/MSI or license pending; later user decisions select candidate Windows exclusion, conditional Inno, MIT.",
+    "Literal self-commit hash inside JSON impossible; resolved by file creation commit."
+  ],
+  "verification_script_exit_codes": {
+    "0": "all requested checks OK",
+    "1": "DIFIERE detected",
+    "2": "NO COMPROBABLE only",
+    "3": "both DIFIERE and NO COMPROBABLE"
+  },
+  "new_work_authorized": false
+}
