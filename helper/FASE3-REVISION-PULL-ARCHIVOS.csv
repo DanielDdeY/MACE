@@ -1,0 +1,39 @@
+archivo,estado,area,inserciones,eliminaciones,binario,tamano_actual_bytes,commits_relacionados,resumen_del_diff
+.github/ISSUE_TEMPLATE/bug.yml,A,Documentacion y plantillas,55,0,False,1459,f003a9bc;7e0ecc46;f75aa781,"Formulario de errores con equipo, permisos y evidencia; pide quitar datos personales."
+.github/ISSUE_TEMPLATE/config.yml,A,Documentacion y plantillas,5,0,False,176,f003a9bc;7e0ecc46;f75aa781,Configuracion de plantillas y enlaces de soporte.
+.github/ISSUE_TEMPLATE/mejora.yml,A,Documentacion y plantillas,30,0,False,969,f003a9bc;7e0ecc46;f75aa781,Formulario de propuestas de mejora.
+.github/pull_request_template.md,M,Documentacion y plantillas,13,2,False,1164,f003a9bc;7e0ecc46;f75aa781,"Combina alcance, origen/licencias, pruebas, revision y etiquetas; conserva DCO no obligatorio."
+.github/workflows/build-and-test.yml,M,CI,145,16,False,6558,784ffa29;f7053461;f232bca3;6d41f394;f2bc9b30;95ae0fe7;b31e6ad6;3b860140;f003a9bc;7e0ecc46;f75aa781;757417ac;73918ec2,CI helper/nativo dev-prod/Java/auditorias y job de herramientas; Java 22; no ejecucion remota acreditada.
+.github/workflows/release-installer.yml,A,CI,193,0,False,9064,95162abe;d8f93f38;0702c6bb;5adb334e;4511afa9;96769235;f003a9bc;7e0ecc46;f75aa781;757417ac,"Nuevo flujo de tag/manual: CI, helper, DLL, descarga PawnIO, jpackage EXE/WiX y entrega condicional."
+.gitignore,M,Configuracion,26,0,False,2334,26aa9b42;784ffa29;f7053461;4511afa9;96769235;f75aa781,"26 reglas adicionales para outputs, archivos comprimidos, IDE y .env; patrones build/out anclados en raiz."
+CONTEXTO.md,D,Documentacion y politica,0,239,False,,d3081d2f,Eliminado por d3081d2f; no restaurado en esta revision.
+METODO_ENTREGA.md,D,Documentacion y politica,0,214,False,,3c16f7fb,Eliminado por 3c16f7fb; no restaurado en esta revision.
+README.md,M,Documentacion y politica,26,9,False,9540,784ffa29;f7053461;0702c6bb;5adb334e;4511afa9;96769235;f003a9bc;7e0ecc46;d2698a04;757417ac,Sustituye aviso de CI ausente por descripcion de los workflows y bloqueo condicional de Releases.
+app/lib/README.txt,M,Java,11,0,False,1062,b34967bf;f7053461;9344bc32;d8f93f38;4511afa9;96769235;f75aa781,"Anade receta HardwareReport y describe campos de diagnostico, incluido equipo y hash."
+app/src/main/java/com/mace/application/usecase/BlackboxHistoryService.java,A,Java,84,0,False,3716,9344bc32;d8f93f38;f75aa781,"Caso de uso de lectura, orden y filtrado de sesiones; marca archivo actual."
+app/src/main/java/com/mace/application/usecase/MonitoringService.java,M,Java,51,5,False,15662,b34967bf;784ffa29;f7053461;26745fe3;d8f93f38;f75aa781,Persistencia de muestras todos los procesos cada 60 s y alertados cada 5 s; detectores siguen recibiendo inventario.
+app/src/main/java/com/mace/application/usecase/ProcessSamplingPolicy.java,A,Java,31,0,False,1441,26745fe3;d8f93f38;f75aa781,Nueva configuracion de intervalos 60 s/5 s; rechaza duraciones negativas.
+app/src/main/java/com/mace/domain/model/BlackboxEntry.java,A,Java,56,0,False,2158,9344bc32;d8f93f38;f75aa781,"Registro interpretado del historial con evento, muestra, hueco y texto."
+app/src/main/java/com/mace/domain/model/BlackboxEntryKind.java,A,Java,28,0,False,787,9344bc32;d8f93f38;f75aa781,Tipos de registros del historial para presentacion.
+app/src/main/java/com/mace/domain/model/BlackboxSession.java,A,Java,22,0,False,686,9344bc32;d8f93f38;f75aa781,Sesion y lista de entradas inmutables.
+app/src/main/java/com/mace/domain/model/BlackboxSessionState.java,A,Java,27,0,False,924,9344bc32;d8f93f38;f75aa781,Estados de sesion de historial; distintos de los estados V2 de sensores.
+app/src/main/java/com/mace/domain/model/BlackboxSessionSummary.java,A,Java,44,0,False,2044,9344bc32;d8f93f38;f75aa781,"Resumen de sesion con ubicacion completa, origen, estado y conteos."
+app/src/main/java/com/mace/domain/port/out/BlackboxHistoryException.java,A,Java,22,0,False,728,9344bc32;d8f93f38;f75aa781,Error de lectura que distingue sesion ausente de otros fallos.
+app/src/main/java/com/mace/domain/port/out/BlackboxHistoryPort.java,A,Java,26,0,False,951,9344bc32;d8f93f38;f75aa781,Puerto de listado y lectura de sesiones; no escritura.
+app/src/main/java/com/mace/infrastructure/InfrastructureAdapters.java,M,Java,13,0,False,12862,b34967bf;f7053461;9344bc32;d8f93f38;4511afa9;96769235;f75aa781,Expone lector de historial y retiene directorio de la caja negra abierta.
+app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java,A,Java,209,0,False,10692,9344bc32;d8f93f38;f75aa781,CLI de diagnostico: telemetria y CIM; escribe equipo/hash/ruta; puede cerrar su PowerShell por timeout.
+app/src/main/java/com/mace/infrastructure/telemetry/BlackboxSettings.java,M,Java,3,2,False,3311,b34967bf;f7053461;26745fe3;d8f93f38;f75aa781,Retencion por defecto de 20 a 40 archivos; limite total permanece 64 MiB.
+app/src/main/java/com/mace/infrastructure/telemetry/FileBlackboxHistoryAdapter.java,A,Java,219,0,False,10714,9344bc32;d8f93f38;f75aa781,Lector de sesiones y payloads V2; rechaza traversal y enlaces directos; puede devolver rutas en errores.
+app/src/test/java/com/mace/application/usecase/BlackboxHistoryServiceTest.java,A,Java,82,0,False,3725,9344bc32;d8f93f38;f75aa781,Nuevas pruebas del caso de uso y filtros de historial; no ejecutadas aqui.
+app/src/test/java/com/mace/application/usecase/MonitoringServiceTest.java,M,Java,55,1,False,14373,b34967bf;784ffa29;f7053461;26745fe3;d8f93f38;f75aa781,Pruebas adicionales de intervalos de muestreo; no ejecutadas aqui.
+app/src/test/java/com/mace/infrastructure/InfrastructureAdaptersTest.java,M,Java,18,0,False,7861,b34967bf;f7053461;9344bc32;d8f93f38;f75aa781,Prueba de acceso al historial asociado a directorio configurado; no ejecutada aqui.
+app/src/test/java/com/mace/infrastructure/diagnostics/HardwareReportTest.java,A,Java,60,0,False,2527,9344bc32;d8f93f38;f75aa781,"Pruebas de render con datos simulados, incluido campo equipo/hash; no ejecutadas aqui."
+app/src/test/java/com/mace/infrastructure/telemetry/FileBlackboxHistoryAdapterTest.java,A,Java,134,0,False,6533,9344bc32;d8f93f38;f75aa781,"Pruebas de lectura, huecos, archivo invalido/ausente y traversal; no ejecutadas aqui."
+app/src/test/java/com/mace/infrastructure/telemetry/SubmissionTelemetryPublisherTest.java,M,Java,15,0,False,4305,b34967bf;f7053461;d885da9a;b44d0d24;f75aa781,Espera cancelacion asincrona del HUD hasta 5 s antes de continuar.
+docs/.nojekyll,A,Documentacion y politica,0,0,False,0,95162abe;d8f93f38;f75aa781,Marcador vacio para sitio estatico; no acredita despliegue.
+docs/img/mace-panel.png,A,Documentacion y politica,BINARIO,BINARIO,True,35186,95162abe;d8f93f38;f75aa781,"Captura de 35186 bytes; muestra DLL 1.4.2/ABI 1.4, no la candidata nueva."
+native/docs/HARDWARE_COMPATIBILITY.md,M,Nativo: documentacion,5,3,False,2005,26aa9b42;afb03060;784ffa29;f7053461;4511afa9;96769235;dc69c05c;29bfad71;0bed48de;f75aa781,Anade afirmaciones de evidencia Intel/NVIDIA; no recertificadas ni atribuidas al usuario en esta revision.
+native/examples/ffm/NativeContractProbe.java,M,Nativo: codigo y pruebas,2,2,False,3773,26aa9b42;afb03060;784ffa29;4511afa9;96769235;5da12ddd;d1376b11;f75aa781,Corrige expectativas del ejemplo a ABI 1.5/DLL 1.5.0; no cambia la API.
+native/tests/test_metric_reasons.c,M,Nativo: codigo y pruebas,6,5,False,2148,8e5c722e;9de86ea5;4511afa9;96769235;f75aa781,Cambia CHECK de constantes por _Static_assert; conserva valores y comparaciones dinamicas.
+packaging/package-windows.bat,M,Empaquetado,2,0,False,18374,b34967bf;784ffa29;f7053461;95162abe;d8f93f38;4511afa9;96769235;f75aa781,Permite MACE_APP_VERSION para version de app/instalador; no cambia version DLL/helper.
+packaging/preview-launcher.properties,M,Empaquetado,3,0,False,500,b34967bf;f7053461;95162abe;d8f93f38;f75aa781,Anade win-menu=true y win-shortcut=false para Preview; UAC de fuente intacto.

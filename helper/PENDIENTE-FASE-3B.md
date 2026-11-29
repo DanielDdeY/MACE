@@ -5,9 +5,14 @@ actualización: **3767f3d**, rama `LHM_implementado`. Registro original del
 25/11/2026, partida d44f7bc. Solo se actualiza este Markdown: no se ejecutan
 pruebas, builds, descargas ni producto y no se cambia la imagen de referencia.
 
-Se distinguen **7 puntos B resueltos** y **14 todavía abiertos**, además del
+Se distinguen **7 puntos B resueltos** y **17 todavía abiertos**, además del
 pendiente de CI. «Implementado en candidata aislada» no significa integrado en
 el checkout principal, distribuido, firmado o validado físicamente.
+
+> Revisión documental del pull, **29/11/2026**: rango **28a477e → 73918ec**.
+> Se actualiza solo el apartado de CI y se añaden B22–B24 con evidencia;
+> B01–B21 conservan sus filas. No se cambian las decisiones del usuario ni
+> se cierra la Etapa 4. Informe: [FASE3-REVISION-PULL.md](FASE3-REVISION-PULL.md).
 
 ## IMPLEMENTADO
 
@@ -77,7 +82,7 @@ el checkout principal, distribuido, firmado o validado físicamente.
 
 ## PENDIENTE
 
-Las siguientes **14 filas conservan literalmente su redacción original**,
+Las **14 filas históricas conservan literalmente su redacción original**,
 como solicita el usuario. Sus expresiones de estado son las del registro del
 25/11; no anulan los avances parciales acreditados arriba. En particular:
 B11 sigue abierto por resolución incompleta; B12 por falta de imagen validada;
@@ -107,13 +112,21 @@ Maven online ni ampliaciones implícitas del lote.
 | B19 | 2FA/cuenta/admisión/configuración real SignPath **NO VERIFICADO** | Solo fases posteriores y acciones expresamente autorizadas del usuario | Afirmar firma activa, solicitud presentada o cumplimiento técnico del servicio |
 | B20 | Privacidad integral/dinámica de terceros **NO VERIFICADO** | Existe auditoría estática del código propio y escrituras locales; no captura completa de red de runtimes/drivers/instaladores | Promesas absolutas de ausencia de red o de todo tratamiento de datos |
 | B21 | VM limpia, HVCI, Intel/NVIDIA con combinación nueva, 3010 real y recuperación PawnIO por parada/instalación **NO VERIFICADO** | Pruebas futuras del usuario con entorno y permisos aprobados. Parada rechazada con 1052 no prueba recuperación real | Cobertura física/publicación como validada; no bloquea redactar política provisional |
+| B22 | **PENDIENTE NUEVO — privacidad y escritura del diagnóstico HardwareReport** | Hecho: `9344bc32`, incorporado en `f75aa781`, añade `app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java`: nombre de equipo, hash completo, nombre de archivo derivado del equipo y ruta absoluta en consola; escritura directa con Files.writeString. Revisar saneado, riesgo de truncado y documentación de uso; no se ejecutó ni se constató filtración real | Compartir ese diagnóstico como informe saneado y dar por completo el inventario de escrituras/privacidad |
+| B23 | **PENDIENTE NUEVO — revisar instalador y publicación incorporados** | Hecho: `f75aa781`/`757417ac`, `.github/workflows/release-installer.yml`, usa jpackage EXE/WiX 3, descarga PawnIO, instala herramienta si falta, guarda binarios como artefactos y permite Releases con MACE_PUBLICAR_RELEASES=true y contents:write. Conciliar con el diseño Inno sujeto a consulta, revisión legal y aprobaciones; configuración y ejecución remotas NO VERIFICADAS | Considerar aprobado/validado ese flujo de entrega o habilitarlo como sustituto del instalador previsto |
+| B24 | **PENDIENTE NUEVO — acordar la base y cobertura de la candidata tras el pull** | Hecho: los ocho archivos parcheados no cambiaron desde 8de433b, pero `f75aa781` incorpora código Java y empaquetado que no existen en la candidata 0352f58. Decidir qué base/conjunto de cambios debe cubrir; después aprobar actualización y revalidación necesarias. No se modificó la candidata | Atribuir la validación de la candidata anterior al código actual y continuar su plan sin revisar este desfase |
 
-**Pendiente adicional detectado por inspección en C:** el workflow CI local
-solo contiene tests Java y build nativo básico; no publica el helper ni pasa
-el manifiesto requerido por producción. El workflow de instalador citado en
-el README aportado no existe en esta rama. No se ejecutó Actions ni se
-corrigió CI. Alinear configuración y acreditar su cobertura queda fuera de C;
-no presentar el borrador del README como evidencia de pipeline operativo.
+**Pendiente de CI — cubierto parcialmente (configuración), ejecución NO VERIFICADA:**
+el pull hasta **73918ec** incorpora `build-and-test.yml` con helper, nativo
+dev/prod ligado al manifiesto, Java, auditorías y pruebas de herramientas;
+`757417ac` lo adapta a esta rama y `73918ec` añade historial completo para el
+job de herramientas. `release-installer.yml` ahora existe, incorporado por
+`f75aa781` y modificado por `757417ac`. La discrepancia de configuración
+registrada en C queda parcialmente cubierta por esos archivos, sin acreditar
+ningún run de Actions, sus permisos/variables reales o una regresión aprobada.
+El CI sigue sobre Java 22 y no verifica la candidata Java 25/JavaFX 27; no
+añade firma SignPath. El instalador/publicación requiere revisión separada
+(B23). Véase `FASE3-REVISION-PULL.md`; no se ejecutaron estos workflows.
 
 La revisión histórica de B03 no se reactiva por esta reorganización: se mantiene
 la decisión posterior de concentrar la reauditoría en el payload real de la
