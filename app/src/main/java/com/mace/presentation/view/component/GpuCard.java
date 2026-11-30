@@ -1,11 +1,13 @@
 package com.mace.presentation.view.component;
 
 import com.mace.domain.model.AlertLevel;
+import com.mace.domain.model.SensorProvider;
 import com.mace.presentation.viewmodel.GpuCardViewModel;
 import com.mace.presentation.viewmodel.MetricDisplay;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
+import javafx.geometry.VPos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -33,23 +35,27 @@ public final class GpuCard extends VBox implements AutoCloseable {
         setSpacing(10);
         setPadding(new Insets(16));
         setMaxWidth(Double.MAX_VALUE);
+        Chamfer.opposite(this, 18);
 
         name.getStyleClass().add("gpu-name");
         name.textProperty().bind(model.nameProperty());
         provider.getStyleClass().add("device-provider");
-        provider.textProperty().bind(Bindings.concat(model.vendorProperty(), " · ", model.providerProperty()));
+        provider.textProperty().bind(Bindings.createStringBinding(
+                () -> providerText(model.vendorProperty().get(), model.providerProperty().get()),
+                model.vendorProperty(), model.providerProperty()));
         status.getStyleClass().add("gpu-status");
         HBox header = new HBox(12, name, status);
         getChildren().addAll(header, provider);
 
         metrics = List.of(
                 new MetricCard("Temperatura", model.temperatureProperty()),
-                new MetricCard("Uso", model.usageProperty()),
+                new MetricCard("Uso", model.usageProperty(), null, model.usageProperty()),
                 new MetricCard("Ventilador", model.fanRpmProperty()),
-                new MetricCard("Velocidad del ventilador", model.fanPercentProperty()),
+                new MetricCard("Velocidad del ventilador", model.fanPercentProperty(), null, model.fanPercentProperty()),
                 new MetricCard("VRAM usada", model.vramUsedProperty()),
                 new MetricCard("VRAM total", model.vramTotalProperty()));
         FlowPane grid = new FlowPane(10, 10);
+        grid.setRowValignment(VPos.TOP);
         grid.setPrefWrapLength(760);
         grid.getChildren().addAll(metrics);
         getChildren().add(grid);
@@ -60,6 +66,11 @@ public final class GpuCard extends VBox implements AutoCloseable {
     }
 
     public GpuCardViewModel model() { return model; }
+
+    static String providerText(String vendor, String provider) {
+        return SensorProvider.NONE.label().equals(provider)
+                ? vendor + ", sin proveedor de sensores" : vendor + ", sensores de " + provider;
+    }
 
     public void setThermalStatus(AlertLevel level) {
         thermalLevel = Objects.requireNonNull(level, "level no puede ser null");

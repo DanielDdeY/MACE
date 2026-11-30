@@ -181,7 +181,7 @@ public final class HudPane extends VBox implements AutoCloseable {
         });
         Scene scene = new Scene(overlayBody);
         scene.setFill(Color.TRANSPARENT);
-        scene.getStylesheets().add(getClass().getResource("/styles/dark-theme.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/styles/mace.css").toExternalForm());
         scene.getStylesheets().add(getClass().getResource("/styles/hud.css").toExternalForm());
         overlay.setScene(scene);
         overlay.setAlwaysOnTop(true);

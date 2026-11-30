@@ -24,7 +24,7 @@ class SensorCardLayoutTest {
                 var reading=new ReadOnlyObjectWrapper<>(MetricDisplay.decimal(MetricReading.valid(55),"°C",1));
                 try (var card=new MetricCard("Temperatura CPU",reading)) {
                     var root=new StackPane(card); var scene=new Scene(root,250,400);
-                    scene.getStylesheets().add(getClass().getResource("/styles/dark-theme.css").toExternalForm());
+                    scene.getStylesheets().add(getClass().getResource("/styles/mace.css").toExternalForm());
                     root.applyCss(); card.resize(210,card.prefHeight(210)); card.layout();
                     double height=card.prefHeight(210);
                     for (MetricState state:MetricState.values()) {

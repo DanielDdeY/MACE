@@ -56,6 +56,7 @@ public final class MainDashboardViewModel implements AutoCloseable {
     private final ReadOnlyObjectWrapper<MetricDisplay> cpuPowerDisplay = missing();
     private final ReadOnlyObjectWrapper<MetricDisplay> cpuUsageDisplay = missing();
     private final ReadOnlyObjectWrapper<MetricDisplay> gpuSummaryTemperatureDisplay = missing();
+    private final ReadOnlyObjectWrapper<MetricDisplay> gpuSummaryUsageDisplay = missing();
     private final ReadOnlyStringWrapper gpuSummaryName = new ReadOnlyStringWrapper("Esperando GPU");
     private final ReadOnlyObjectWrapper<MetricDisplay> memoryTotalDisplay = missing();
     private final ReadOnlyObjectWrapper<MetricDisplay> memoryAvailableDisplay = missing();
@@ -202,6 +203,9 @@ public final class MainDashboardViewModel implements AutoCloseable {
         gpuSummaryTemperatureDisplay.set(summaryGpu == null
                 ? MetricDisplay.unavailable(MetricState.NO_DEVICE)
                 : GpuCardViewModel.temperatureDisplay(summaryGpu, cpu));
+        gpuSummaryUsageDisplay.set(summaryGpu == null
+                ? MetricDisplay.unavailable(MetricState.NO_DEVICE)
+                : MetricDisplay.decimal(summaryGpu.usagePercent(), "%", 1));
         gpuSummaryName.set(summaryGpu == null ? "No se detectaron GPU físicas"
                 : summaryGpu.adapter().displayName());
 
@@ -246,6 +250,10 @@ public final class MainDashboardViewModel implements AutoCloseable {
         return gpuSummaryTemperatureDisplay.getReadOnlyProperty();
     }
     public ReadOnlyStringProperty gpuSummaryNameProperty() { return gpuSummaryName.getReadOnlyProperty(); }
+    /** Uso de la misma GPU que {@link #gpuSummaryTemperatureDisplayProperty()}. */
+    public ReadOnlyObjectProperty<MetricDisplay> gpuSummaryUsageDisplayProperty() {
+        return gpuSummaryUsageDisplay.getReadOnlyProperty();
+    }
     public ReadOnlyObjectProperty<MetricDisplay> memoryTotalDisplayProperty() { return memoryTotalDisplay.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<MetricDisplay> memoryAvailableDisplayProperty() { return memoryAvailableDisplay.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<MetricDisplay> memoryUsedDisplayProperty() { return memoryUsedDisplay.getReadOnlyProperty(); }

@@ -24,6 +24,7 @@ import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.time.Clock;
@@ -138,7 +139,8 @@ public final class MaceApplication extends Application {
                         })
                         : Optional.empty();
                 dashboardController = new MainDashboardController(dashboardViewModel,
-                        BlackboxSettings.defaultDirectory(!adapters.isNative()), pawnIo);
+                        BlackboxSettings.defaultDirectory(!adapters.isNative()), pawnIo,
+                        adapters.deviceIdentity().read());
                 return dashboardController;
             }
             try {
@@ -150,6 +152,10 @@ public final class MaceApplication extends Application {
 
         Scene scene = new Scene(loader.load(), 1100, 700);
         primaryStage.setTitle("MACE");
+        for (int size : new int[] {16, 32, 48, 64, 128, 256}) {
+            var icon = getClass().getResource("/images/mace-icon-" + size + ".png");
+            if (icon != null) primaryStage.getIcons().add(new Image(icon.toExternalForm()));
+        }
         primaryStage.setScene(scene);
         primaryStage.setMinWidth(900);
         primaryStage.setMinHeight(600);
@@ -160,6 +166,7 @@ public final class MaceApplication extends Application {
             primaryStage.hide();
         });
         primaryStage.show();
+        if (dashboardController != null) dashboardController.playEntrance();
     }
 
     @Override

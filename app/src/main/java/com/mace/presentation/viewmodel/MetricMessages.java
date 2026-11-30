@@ -21,6 +21,11 @@ public final class MetricMessages {
             case HELPER_CONTAINMENT_FAILED -> "Windows no pudo iniciar el componente de sensores de forma segura. Revisa las restricciones de ejecución o repara MACE.";
             case WARMING_UP -> "Preparando las lecturas de los sensores.";
             case UNSUPPORTED -> "Este equipo no tiene este sensor.";
+            case NO_PROVIDER -> "Ningún componente de MACE puede leer este sensor en este equipo.";
+            case NO_DEVICE -> "No se detectó el dispositivo de esta lectura.";
+            case ACCESS_DENIED -> "Windows no dio permiso para leer este sensor.";
+            case DEVICE_INACTIVE -> "El dispositivo está apagado o en reposo para ahorrar energía.";
+            case NOT_INITIALIZED -> "Esperando la primera lectura.";
             default -> "La lectura no está disponible.";
         };
     }
