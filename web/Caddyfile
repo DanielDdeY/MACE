@@ -1,0 +1,42 @@
+# Railway termina HTTPS en su proxy y reenvía HTTP al puerto PORT del contenedor.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		-Server
+	}
+
+	# Las imágenes cambian poco; el resto se revalida en cada visita para que un cambio
+	# de estado en releases.json o en la página se vea al momento.
+	@imagenes path /img/*
+	header @imagenes Cache-Control "public, max-age=86400"
+	@resto not path /img/*
+	header @resto Cache-Control "no-cache"
+
+	file_server
+
+	handle_errors {
+		@no_encontrado expression {err.status_code} == 404
+		handle @no_encontrado {
+			rewrite * /404.html
+			file_server
+		}
+		handle {
+			respond "{err.status_code} {err.status_text}"
+		}
+	}
+}

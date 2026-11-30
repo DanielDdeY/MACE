@@ -1,0 +1,20 @@
+{
+  "comentario": "Estado de las descargas que lee app.js desde el mismo servidor. Estados: publicado, pruebas, planificado, no-previsto. Para publicar un instalador: estado=publicado y rellenar version, url (solo https://github.com/DanielDdeY/MACE/releases/download/...), sha256 y tamano. No enlazar artefactos de Actions.",
+  "actualizado": "2026-11-30",
+  "plataformas": {
+    "windows": {
+      "estado": "pruebas",
+      "archivo": "MACE-Setup.exe",
+      "version": null,
+      "url": null,
+      "sha256": null,
+      "tamano": null
+    },
+    "linux": {
+      "estado": "planificado"
+    },
+    "macos": {
+      "estado": "no-previsto"
+    }
+  }
+}

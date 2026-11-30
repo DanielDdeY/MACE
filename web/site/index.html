@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MACE, monitor de hardware y procesos</title>
+  <meta name="description" content="MACE muestra la temperatura, el uso y la memoria del procesador y de cada tarjeta gráfica. Estado del instalador para Windows, Linux y macOS, requisitos, privacidad y política de firma.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#edf2f7" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="MACE, monitor de hardware y procesos">
+  <meta property="og:description" content="Temperatura, uso y memoria del procesador y de cada tarjeta gráfica en una sola ventana.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/img/mace-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/img/mace-256.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <img src="/img/mace-128.png" width="36" height="36" alt="">
+        <span>MACE</span>
+      </a>
+      <nav class="topnav" aria-label="Secciones">
+        <ul>
+          <li><a href="#descargas">Descargas</a></li>
+          <li class="topnav-wide"><a href="#capturas">Capturas</a></li>
+          <li class="topnav-wide"><a href="#instalacion">Instalación</a></li>
+          <li class="topnav-wide"><a href="#privacidad">Privacidad</a></li>
+        </ul>
+      </nav>
+      <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" hidden>
+        <span class="theme-switch-label">Tema claro</span>
+        <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="wordmark">MACE</h1>
+          <p class="lede">Monitor de hardware y procesos para Windows</p>
+          <p class="hero-text">Temperatura, uso y memoria del procesador y de cada tarjeta gráfica en una sola ventana. Avisa cuando algo se calienta y te deja cerrar los programas que no responden. Si un sensor no está disponible, lo muestra como N/D en lugar de inventar un valor.</p>
+
+          <div class="readout" aria-labelledby="readout-title">
+            <p class="readout-title" id="readout-title">Estado de las descargas</p>
+            <dl class="readout-list">
+              <div class="readout-row" data-os="windows" data-estado="pruebas">
+                <dt>Windows 10 y 11 <span class="you-tag" hidden>tu sistema</span></dt>
+                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>En pruebas</span></dd>
+              </div>
+              <div class="readout-row" data-os="linux" data-estado="planificado">
+                <dt>Linux <span class="you-tag" hidden>tu sistema</span></dt>
+                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>En planificación</span></dd>
+              </div>
+              <div class="readout-row" data-os="macos" data-estado="no-previsto">
+                <dt>macOS <span class="you-tag" hidden>tu sistema</span></dt>
+                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>No previsto</span></dd>
+              </div>
+            </dl>
+            <p class="readout-note" id="readout-note">Nada se publica hasta superar las pruebas en equipos reales y la revisión legal.</p>
+          </div>
+
+          <div class="hero-actions">
+            <a class="button" id="hero-cta" href="#descargas">Ver descargas</a>
+            <a class="text-link" href="https://github.com/DanielDdeY/MACE">Ver el código fuente en GitHub</a>
+          </div>
+        </div>
+
+        <figure class="console">
+          <div class="console-frame">
+            <div class="console-screen">
+              <img class="only-dark" src="/img/capturas/oscuro-inicio.png" width="1280" height="800" loading="lazy" alt="Pantalla de inicio de MACE: modelo del procesador, gráfica, memoria y sistema, una alerta activa y cuatro indicadores de procesador, gráficos, memoria y procesos.">
+              <img class="only-light" src="/img/capturas/claro-inicio.png" width="1280" height="800" loading="lazy" alt="Pantalla de inicio de MACE en tema claro: modelo del procesador, gráfica, memoria y sistema, una alerta activa y cuatro indicadores de procesador, gráficos, memoria y procesos.">
+              <span class="scanline" aria-hidden="true"></span>
+            </div>
+          </div>
+          <figcaption>La pantalla de inicio de MACE, con datos simulados.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="descargas" aria-labelledby="descargas-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="descargas-title">Descargas</h2>
+          <p>Si la página reconoce tu sistema, lo marca en la lista.</p>
+        </div>
+        <div class="section-body">
+          <div class="caution" role="note">
+            <strong>Distribución nueva pendiente de validación y revisión legal.</strong>
+            No se publican nuevas releases con binarios de terceros hasta cerrar esa revisión. El código fuente público sigue disponible.
+          </div>
+
+          <ul class="platforms">
+            <li class="platform" data-os="windows" data-estado="pruebas">
+              <div class="platform-name">
+                <h3>Windows 10 y 11</h3>
+                <p>64 bits</p>
+                <span class="you-tag" hidden>Tu sistema</span>
+              </div>
+              <div class="platform-info">
+                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>En pruebas</span><span class="state-extra" data-pendiente>, aún no publicado</span></span></p>
+                <p data-pendiente>MACE-Setup.exe instalará MACE y, si lo aceptas, el controlador PawnIO para la temperatura y la potencia de la CPU. Se publicará aquí cuando supere las pruebas en equipos reales y la revisión legal.</p>
+                <div class="download-meta" data-descarga hidden></div>
+              </div>
+              <div class="platform-action" data-accion>
+                <span class="button button-off" aria-disabled="true">Aún no disponible</span>
+              </div>
+            </li>
+            <li class="platform" data-os="linux" data-estado="planificado">
+              <div class="platform-name">
+                <h3>Linux</h3>
+                <p>64 bits</p>
+                <span class="you-tag" hidden>Tu sistema</span>
+              </div>
+              <div class="platform-info">
+                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>En planificación</span><span class="state-extra" data-pendiente>, no disponible</span></span></p>
+                <p data-pendiente>La lectura de hardware actual usa funciones exclusivas de Windows. Una versión para Linux requiere una capa nativa propia y paquetes nuevos; está prevista en el hito «v1.2 Linux».</p>
+                <div class="download-meta" data-descarga hidden></div>
+              </div>
+              <div class="platform-action" data-accion>
+                <a class="text-link" href="https://github.com/DanielDdeY/MACE/milestones">Seguir el avance</a>
+              </div>
+            </li>
+            <li class="platform" data-os="macos" data-estado="no-previsto">
+              <div class="platform-name">
+                <h3>macOS</h3>
+                <span class="you-tag" hidden>Tu sistema</span>
+              </div>
+              <div class="platform-info">
+                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>No previsto</span><span class="state-extra" data-pendiente> por ahora</span></span></p>
+                <p data-pendiente>No hay trabajo planificado para macOS. Puedes proponerlo en GitHub Issues.</p>
+                <div class="download-meta" data-descarga hidden></div>
+              </div>
+              <div class="platform-action" data-accion>
+                <a class="text-link" href="https://github.com/DanielDdeY/MACE/issues">Proponerlo en Issues</a>
+              </div>
+            </li>
+          </ul>
+
+          <p class="measure">Las releases v1.0.0, v1.1.0-rc3 y v1.1.0 son anteriores a LHM y no son base validada de la distribución nueva; el mantenedor las pasó a borrador.</p>
+          <p class="measure">Este sitio no selecciona automáticamente una versión histórica como nueva candidata ni ofrece un instalador nuevo como si ya estuviera validado.</p>
+          <p class="links"><a href="https://github.com/DanielDdeY/MACE/releases">Consultar el historial en GitHub</a> <a href="https://github.com/DanielDdeY/MACE">Ver el código fuente</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capturas" aria-labelledby="capturas-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="capturas-title">Así se ve MACE</h2>
+          <p>Capturas de la aplicación con datos simulados del modo Preview. No son mediciones de un equipo real.</p>
+        </div>
+        <div class="section-body">
+          <div class="tabs" role="tablist" aria-label="Pantallas de MACE" hidden>
+            <button type="button" role="tab" id="tab-inicio" aria-controls="panel-inicio" aria-selected="true">Inicio</button>
+            <button type="button" role="tab" id="tab-alerta" aria-controls="panel-alerta" aria-selected="false" tabindex="-1">Alerta crítica</button>
+            <button type="button" role="tab" id="tab-procesador" aria-controls="panel-procesador" aria-selected="false" tabindex="-1">Procesador</button>
+            <button type="button" role="tab" id="tab-graficos" aria-controls="panel-graficos" aria-selected="false" tabindex="-1">Gráficos</button>
+            <button type="button" role="tab" id="tab-procesos" aria-controls="panel-procesos" aria-selected="false" tabindex="-1">Procesos</button>
+            <button type="button" role="tab" id="tab-historial" aria-controls="panel-historial" aria-selected="false" tabindex="-1">Historial</button>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="panel-inicio" aria-labelledby="tab-inicio">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-inicio.png" width="1280" height="800" loading="lazy" alt="Inicio de MACE en tema oscuro con el equipo, una alerta activa y los indicadores de procesador, gráficos, memoria y procesos.">
+                <img class="only-light" src="/img/capturas/claro-inicio.png" width="1280" height="800" loading="lazy" alt="Inicio de MACE en tema claro con el equipo, una alerta activa y los indicadores de procesador, gráficos, memoria y procesos.">
+              </div>
+              <figcaption><strong>Inicio.</strong> Reúne tu equipo, su estado y las cuatro lecturas principales: procesador, gráficos, memoria y procesos.</figcaption>
+            </figure>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-alerta" aria-labelledby="tab-alerta">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-alerta.png" width="1280" height="800" loading="lazy" alt="Inicio de MACE con temperatura crítica: procesador y gráfica por encima de 89 °C con los indicadores en rojo.">
+                <img class="only-light" src="/img/capturas/claro-alerta.png" width="1280" height="800" loading="lazy" alt="Inicio de MACE en tema claro con temperatura crítica: procesador y gráfica por encima de 89 °C con los indicadores en rojo.">
+              </div>
+              <figcaption><strong>Alerta crítica.</strong> Cuando la temperatura pasa de 85 °C, el estado cambia a crítico y los indicadores se ponen en rojo.</figcaption>
+            </figure>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-procesador" aria-labelledby="tab-procesador">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-procesador.png" width="1280" height="800" loading="lazy" alt="Página del procesador: temperatura, uso, termómetro, estado térmico, máxima y promedio de 30 segundos.">
+                <img class="only-light" src="/img/capturas/claro-procesador.png" width="1280" height="800" loading="lazy" alt="Página del procesador en tema claro: temperatura, uso, termómetro, estado térmico, máxima y promedio de 30 segundos.">
+              </div>
+              <figcaption><strong>Procesador.</strong> Temperatura, uso y estado térmico, con la máxima y el promedio de los últimos 30 segundos.</figcaption>
+            </figure>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-graficos" aria-labelledby="tab-graficos">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-graficos.png" width="1280" height="800" loading="lazy" alt="Página de gráficos: temperatura, uso, ventilador y memoria de vídeo de una NVIDIA GeForce RTX 3060.">
+                <img class="only-light" src="/img/capturas/claro-graficos.png" width="1280" height="800" loading="lazy" alt="Página de gráficos en tema claro: temperatura, uso, ventilador y memoria de vídeo de una NVIDIA GeForce RTX 3060.">
+              </div>
+              <figcaption><strong>Gráficos.</strong> Cada tarjeta gráfica aparece por separado, también la integrada, con los sensores que expone su proveedor.</figcaption>
+            </figure>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-procesos" aria-labelledby="tab-procesos">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-procesos.png" width="1280" height="800" loading="lazy" alt="Página de procesos: gráfico de los que más memoria usan, buscador y tabla con el botón para finalizar cada proceso.">
+                <img class="only-light" src="/img/capturas/claro-procesos.png" width="1280" height="800" loading="lazy" alt="Página de procesos en tema claro: gráfico de los que más memoria usan, buscador y tabla con el botón para finalizar cada proceso.">
+              </div>
+              <figcaption><strong>Procesos.</strong> Busca un programa, mira cuánta memoria usa y ciérralo si hace falta. Siempre pide confirmación.</figcaption>
+            </figure>
+          </div>
+          <div class="tabpanel" role="tabpanel" id="panel-historial" aria-labelledby="tab-historial">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img class="only-dark" src="/img/capturas/oscuro-historial.png" width="1280" height="800" loading="lazy" alt="Página de historial con las gráficas de uso y temperatura del procesador.">
+                <img class="only-light" src="/img/capturas/claro-historial.png" width="1280" height="800" loading="lazy" alt="Página de historial en tema claro con las gráficas de uso y temperatura del procesador.">
+              </div>
+              <figcaption><strong>Historial.</strong> Las lecturas de los últimos 30 segundos. Los huecos son momentos sin lectura disponible.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="instalacion" aria-labelledby="instalacion-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="instalacion-title">Cómo se instalará en Windows</h2>
+          <p>El instalador está en pruebas. Estos son los pasos que seguirá cuando se publique.</p>
+        </div>
+        <div class="section-body">
+          <ol class="steps">
+            <li>
+              <h3>Descarga MACE-Setup.exe</h3>
+              <p>Hazlo solo desde esta página o desde las releases del repositorio oficial.</p>
+            </li>
+            <li>
+              <h3>Permite la ejecución si aparece SmartScreen</h3>
+              <p>Los builds de prueba no llevan firma de MACE, así que Windows puede avisar. Elige «Más información» y después «Ejecutar de todas formas», solo si el archivo viene de una fuente oficial.</p>
+            </li>
+            <li>
+              <h3>Decide si instalas PawnIO</h3>
+              <p>La casilla «Instalar PawnIO (recomendado)» viene marcada. El instalador comprueba el hash y la firma del setup oficial de PawnIO 2.2.0 antes de ejecutarlo. Sin PawnIO, la temperatura y la potencia de la CPU aparecen como N/D y el resto funciona igual. Si ya lo tienes, este paso no aparece.</p>
+            </li>
+            <li>
+              <h3>Abre MACE</h3>
+              <p>MACE pide permisos de administrador para leer los sensores. Si la instalación de PawnIO pidió reiniciar Windows, reinicia antes de abrirlo.</p>
+            </li>
+          </ol>
+          <p class="measure">PawnIO es un controlador del sistema: se conserva si desinstalas MACE. Un fallo al instalar PawnIO nunca deshace la instalación de MACE.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="que-mide" aria-labelledby="que-mide-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="que-mide-title">Qué mide y de qué depende</h2>
+          <p>Las funciones están condicionadas a soporte y permisos.</p>
+        </div>
+        <div class="section-body">
+          <p class="measure">Preview utiliza datos simulados y no prueba los sensores físicos.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de lecturas por componente">
+            <table>
+              <thead><tr><th scope="col">Componente</th><th scope="col">Lecturas previstas</th><th scope="col">Condiciones</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">CPU</th><td>Uso, temperatura y potencia</td><td>Uso mediante Windows. Sensores CPU mediante LHM, con elevación, PawnIO operativo y hardware compatible; de lo contrario N/D.</td></tr>
+                <tr><th scope="row">GPU NVIDIA</th><td>Métricas que exponga el proveedor</td><td>NVML del controlador y LHM como respaldo; no se garantiza cada sensor en cada modelo.</td></tr>
+                <tr><th scope="row">GPU AMD Radeon</th><td>Temperatura, uso, memoria y otros sensores disponibles</td><td>LHM y controlador AMD; potencia con cobertura y ámbito limitados. No se afirma que toda lectura GPU requiera PawnIO/elevación.</td></tr>
+                <tr><th scope="row">GPU Intel</th><td>Métricas disponibles del fabricante</td><td>IGCL y LHM como respaldo; cobertura física de la candidata nueva NO VERIFICADA.</td></tr>
+                <tr><th scope="row">Memoria y procesos</th><td>RAM, lista de procesos y gestión manual</td><td>APIs de Windows, permisos y protecciones del sistema; no se garantiza acceso a todos los procesos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="requisitos" aria-labelledby="requisitos-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="requisitos-title">Requisitos y paquete</h2>
+        </div>
+        <div class="section-body">
+          <dl class="facts">
+            <div>
+              <dt>Windows x64</dt>
+              <dd>Windows 10/11 de 64 bits. El launcher principal solicita administrador; el permiso por sí solo no garantiza sensores disponibles.</dd>
+            </div>
+            <div>
+              <dt>Aplicación completa</dt>
+              <dd>La app-image necesita su carpeta completa: launchers, runtime Java, DLL, helper autocontenido y dependencias. Un ejecutable aislado no basta.</dd>
+            </div>
+            <div>
+              <dt>PawnIO y Preview</dt>
+              <dd>El paquete de referencia incluye el setup oficial intacto; MACE no lo ejecuta por sí solo. El instalador Inno lo ejecuta solo si aceptas la casilla, y sigue en pruebas. Preview no requiere sensores ni administrador.</dd>
+            </div>
+          </dl>
+          <p class="measure">El Micro-HUD está destinado al escritorio; superposición sobre videojuegos en pantalla completa NO VERIFICADA. La caja negra y las preferencias se guardan localmente, con retención limitada.</p>
+          <p class="measure">Un SHA-256 compara bytes; no sustituye la firma del editor, la revisión legal o las pruebas funcionales. No se anuncian aquí firmas ni hashes de un instalador nuevo todavía no construido.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="firma" aria-labelledby="firma-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="firma-title" lang="en">Code signing policy</h2>
+          <p>Política de firma de código.</p>
+        </div>
+        <div class="section-body">
+          <p class="measure"><strong>Preparación de solicitud; aprobación no acreditada; builds de prueba sin firma de MACE.</strong> No consta confirmación de una solicitud presentada o aceptada por SignPath Foundation.</p>
+          <p class="measure">La política identifica responsables, autenticación, aprobación manual, artefactos previstos, exclusiones y orden de firma. La atribución al servicio queda condicionada a su aceptación y activación, sin anunciar una firma existente.</p>
+          <p><a href="https://github.com/DanielDdeY/MACE/blob/main/CODE_SIGNING_POLICY.md">Leer la política de firma y privacidad</a></p>
+          <p class="measure">Responsable: <a href="https://github.com/DanielDdeY">DanielDdeY</a>. Contacto público: <a href="https://github.com/DanielDdeY/MACE/issues">GitHub Issues</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacidad" aria-labelledby="privacidad-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="privacidad-title">Privacidad</h2>
+        </div>
+        <div class="section-body">
+          <h3 class="sub">La aplicación</h3>
+          <p class="measure">MACE consulta hardware y procesos y conserva caja negra y preferencias localmente. La revisión estática del código propio no identificó un cliente que envíe automáticamente esas métricas a un servidor.</p>
+          <p class="measure"><strong>NO VERIFICADO:</strong> tráfico o diagnóstico indirecto del conjunto de runtimes, controladores, sistema y futuro instalador; no se ha realizado una captura exhaustiva. No se promete ausencia universal de red.</p>
+          <p class="measure">Antes de compartir informes, revisar perfiles, identidades locales, correos, SID, secretos y datos de máquina. Los modelos CPU/GPU y mediciones pueden compartirse según la decisión del mantenedor.</p>
+          <h3 class="sub">Esta página</h3>
+          <p class="measure">No incorpora fuentes externas, cookies, analítica ni consultas automáticas a GitHub: el estado de las descargas sale de un archivo del mismo servidor. Tu sistema operativo se reconoce en tu navegador y no se envía a ningún sitio. Si eliges un tema, se guarda solo en tu navegador.</p>
+          <p class="measure">La página se aloja en Railway, que puede registrar datos técnicos de cada conexión, como la dirección IP, según su <a href="https://railway.com/legal/privacy">política de privacidad</a>. Seguir enlaces a GitHub implica visitar ese servicio, sujeto a su <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">política de privacidad</a>. No se declara auditado el tratamiento del alojamiento como parte de MACE.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/">
+        <img src="/img/mace-128.png" width="28" height="28" alt="">
+        <span>MACE</span>
+      </a>
+      <div class="footer-text">
+        <p>Código propio bajo <a href="https://github.com/DanielDdeY/MACE/blob/main/LICENSE">MIT</a>. Los terceros conservan sus términos; avisos y revisión jurídica pendientes.</p>
+        <p>Responsable: <a href="https://github.com/DanielDdeY">DanielDdeY</a>. Contacto público: <a href="https://github.com/DanielDdeY/MACE/issues">GitHub Issues</a>.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/DanielDdeY/MACE">Repositorio</a></li>
+        <li><a href="https://github.com/DanielDdeY/MACE/blob/main/CODE_SIGNING_POLICY.md">Política de firma</a></li>
+        <li><a href="https://github.com/DanielDdeY/MACE/blob/main/LICENSE">Licencia</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
