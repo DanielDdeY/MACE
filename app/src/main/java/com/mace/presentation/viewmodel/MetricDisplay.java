@@ -8,16 +8,33 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.OptionalDouble;
 
-/** Valor listo para la vista; una lectura ausente nunca se convierte en cero. */
-public record MetricDisplay(MetricState state, String text, OptionalDouble value) {
+/**
+ * Valor listo para la vista; una lectura ausente nunca se convierte en cero.
+ *
+ * @param note aclaración sobre el origen de un valor válido (p. ej. temperatura compartida con la
+ *             CPU); vacía en el resto de casos. Nunca sustituye el motivo de una ausencia.
+ */
+public record MetricDisplay(MetricState state, String text, OptionalDouble value, String note) {
 
     public MetricDisplay {
         Objects.requireNonNull(state, "state no puede ser null");
         Objects.requireNonNull(text, "text no puede ser null");
         Objects.requireNonNull(value, "value no puede ser null");
+        Objects.requireNonNull(note, "note no puede ser null");
         if (state.isValid() != value.isPresent()) {
             throw new IllegalArgumentException("El valor opcional debe coincidir con el estado");
         }
+        if (!note.isEmpty() && !state.isValid()) {
+            throw new IllegalArgumentException("Solo un valor válido puede llevar nota");
+        }
+    }
+
+    public MetricDisplay(MetricState state, String text, OptionalDouble value) {
+        this(state, text, value, "");
+    }
+
+    public MetricDisplay withNote(String note) {
+        return new MetricDisplay(state, text, value, note);
     }
 
     public static MetricDisplay decimal(MetricReading reading, String unit, int decimals) {
@@ -62,7 +79,7 @@ public record MetricDisplay(MetricState state, String text, OptionalDouble value
     public boolean isValid() {
         return state.isValid();
     }
-    public String message() { return MetricMessages.message(state); }
+    public String message() { return note.isEmpty() ? MetricMessages.message(state) : note; }
 
     private static MetricDisplay valid(double value, String unit, int decimals) {
         String number = String.format(Locale.ROOT, "%." + decimals + "f", value);

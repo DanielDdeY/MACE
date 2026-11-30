@@ -4,6 +4,9 @@ import com.mace.domain.model.MetricState;
 
 /** User-facing explanations only; never include exception text or local security details. */
 public final class MetricMessages {
+    /** Nota de una gráfica integrada que muestra la temperatura del chip que comparte con la CPU. */
+    public static final String SHARED_CHIP_TEMPERATURE =
+            "Temperatura del chip, compartida con la CPU: esta gráfica integrada no tiene sensor propio.";
     private MetricMessages() {}
     public static String message(MetricState state) {
         return switch (state) {

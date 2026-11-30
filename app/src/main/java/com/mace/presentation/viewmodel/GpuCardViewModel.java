@@ -1,8 +1,10 @@
 package com.mace.presentation.viewmodel;
 
+import com.mace.domain.model.CpuReading;
 import com.mace.domain.model.GpuAdapterId;
 import com.mace.domain.model.GpuReading;
 import com.mace.domain.model.MetricState;
+import com.mace.domain.model.SharedDieGpus;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
@@ -23,6 +25,7 @@ public final class GpuCardViewModel {
     private final ReadOnlyStringWrapper provider = new ReadOnlyStringWrapper("Ninguno");
     private final ReadOnlyStringWrapper powerScope = new ReadOnlyStringWrapper("Ámbito desconocido");
     private final ReadOnlyBooleanWrapper inactive = new ReadOnlyBooleanWrapper(false);
+    private final ReadOnlyBooleanWrapper sharedTemperature = new ReadOnlyBooleanWrapper(false);
     private final ReadOnlyObjectWrapper<MetricDisplay> temperature = missing();
     private final ReadOnlyObjectWrapper<MetricDisplay> power = missing();
     private final ReadOnlyObjectWrapper<MetricDisplay> usage = missing();
@@ -43,6 +46,14 @@ public final class GpuCardViewModel {
     }
 
     void update(GpuReading next, long hardwareSequence) {
+        update(next, null, hardwareSequence);
+    }
+
+    /**
+     * @param cpu CPU del mismo sondeo, para mostrar la temperatura del chip en una gráfica
+     *            integrada sin sensor propio ({@link SharedDieGpus}); {@code null} si no se conoce
+     */
+    void update(GpuReading next, CpuReading cpu, long hardwareSequence) {
         Objects.requireNonNull(next, "next no puede ser null");
         if (!id.equals(next.adapterId())) {
             throw new IllegalArgumentException("La lectura pertenece a otra GPU: " + next.adapterId());
@@ -53,7 +64,10 @@ public final class GpuCardViewModel {
         provider.set(next.provider().label());
         powerScope.set(next.powerScope().label());
         inactive.set(next.isInactive());
-        temperature.set(MetricDisplay.decimal(next.temperatureCelsius(), "°C", 1));
+        // Antes que la temperatura: GpuCard decide su etiqueta al cambiar la temperatura.
+        sharedTemperature.set(cpu != null && SharedDieGpus.chipTemperature(next, cpu).isPresent());
+        temperature.set(cpu == null ? MetricDisplay.decimal(next.temperatureCelsius(), "°C", 1)
+                : temperatureDisplay(next, cpu));
         power.set(MetricDisplay.decimal(next.powerWatts(), "W", 1));
         usage.set(MetricDisplay.decimal(next.usagePercent(), "%", 1));
         fanRpm.set(MetricDisplay.whole(next.fanRpm(), "RPM"));
@@ -63,6 +77,13 @@ public final class GpuCardViewModel {
         temperatureHistory.append(hardwareSequence, next.temperatureCelsius());
         usageHistory.append(hardwareSequence, next.usagePercent());
         powerHistory.append(hardwareSequence, next.powerWatts());
+    }
+
+    /** Temperatura de la GPU o, en una integrada sin sensor, la del chip con su nota. */
+    static MetricDisplay temperatureDisplay(GpuReading gpu, CpuReading cpu) {
+        return SharedDieGpus.chipTemperature(gpu, cpu)
+                .map(chip -> MetricDisplay.decimal(chip, "°C", 1).withNote(MetricMessages.SHARED_CHIP_TEMPERATURE))
+                .orElseGet(() -> MetricDisplay.decimal(gpu.temperatureCelsius(), "°C", 1));
     }
 
     private static ReadOnlyObjectWrapper<MetricDisplay> missing() {
@@ -75,6 +96,8 @@ public final class GpuCardViewModel {
     public ReadOnlyStringProperty providerProperty() { return provider.getReadOnlyProperty(); }
     public ReadOnlyStringProperty powerScopeProperty() { return powerScope.getReadOnlyProperty(); }
     public ReadOnlyBooleanProperty inactiveProperty() { return inactive.getReadOnlyProperty(); }
+    /** {@code true} si la temperatura mostrada es la del chip compartido con la CPU. */
+    public ReadOnlyBooleanProperty sharedTemperatureProperty() { return sharedTemperature.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<MetricDisplay> temperatureProperty() { return temperature.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<MetricDisplay> powerProperty() { return power.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<MetricDisplay> usageProperty() { return usage.getReadOnlyProperty(); }
