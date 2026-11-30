@@ -4,6 +4,7 @@ import com.mace.domain.model.GpuReading;
 import com.mace.domain.model.GpuAdapterId;
 import com.mace.domain.model.MetricReading;
 import com.mace.domain.model.MonitoringSnapshot;
+import com.mace.domain.model.SharedDieGpus;
 import com.mace.presentation.viewmodel.MainDashboardViewModel;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
@@ -244,7 +245,9 @@ public final class HudPane extends VBox implements AutoCloseable {
         if (index >= 0 && index < count) {
             var gpu = hardware.gpus().get(index);
             add(Field.GPU_USAGE, "GPU uso", gpu.usagePercent(), "%");
-            add(Field.GPU_TEMP, "GPU temp", gpu.temperatureCelsius(), "°C");
+            var chip = SharedDieGpus.chipTemperature(gpu, cpu);
+            add(Field.GPU_TEMP, chip.isPresent() ? "GPU temp (chip)" : "GPU temp",
+                    chip.orElse(gpu.temperatureCelsius()), "°C");
             add(Field.GPU_POWER, "GPU potencia", gpu.powerWatts(), "W");
             if (choices.get(Field.GPU_MEMORY).isSelected())
                 addLine("GPU VRAM  " + (gpu.videoMemoryUsedBytes().isValid()

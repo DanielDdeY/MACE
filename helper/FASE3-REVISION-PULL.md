@@ -3,6 +3,11 @@
 Fecha: **29/11/2026, America/Lima**. Rango fijo **28a477e → 73918ec**.
 Lectura local sin red; no se atribuye intención ni aprobación al autor de un cambio.
 
+**Consolidación de Parte 5**, después de las Partes 2–4. HEAD **269dc70**.
+Actualiza los estados provisionales de la primera entrega con la evidencia
+posterior; conserva su tabla de commits y el CSV. No se repiten suites en este
+subpaso. Los intentos fallidos siguen registrados en el historial y evidencias.
+
 ## 1. Resumen ejecutivo
 
 - **Hecho:** pull local del 29/11 a las 01:43:11, fast-forward de 28a477e a 73918ec; reflogs de HEAD/rama/seguimiento y ORIG_HEAD coinciden.
@@ -15,13 +20,13 @@ Lectura local sin red; no se atribuye intención ni aprobación al autor de un c
 - **Empaquetado:** versión de app desde MACE_APP_VERSION y opciones de menú Preview; no cambia el manifiesto UAC de fuente.
 - **CI:** ahora prepara helper, dev/prod, Java y auditorías; añade herramientas y entrega de instalador, condicionado por variable para Releases. Ejecución real NO VERIFICADA.
 - **Documentación:** README describe esos workflows; se borran CONTEXTO.md y METODO_ENTREGA.md; política de firma y página index no cambian.
-- **Congelados:** fuente DLL 1.5.0, ABI 1.5, wire 2, helper 1.1.1, 4A y estados 9–16 intactos; 24 declaraciones y 24 símbolos esperados, layouts fuente sin cambios. PE nuevo NO VERIFICADO.
+- **Congelados:** fuente DLL 1.5.0, ABI 1.5, wire 2, helper 1.1.1, 4A y estados 9–16 intactos. DLL recién compiladas: versión PE 1.5.0.0, 24 exports en cada perfil y pruebas ABI/layout aprobadas; helper publicado PE 1.1.1.0.
 - **Candidata:** los ocho archivos parcheados son iguales a 8de433b; sus parches siguen aplicables con las opciones documentadas. Pero su Java no incluye lo importado: no representa automáticamente el árbol actual.
 - **Bloqueo Maven:** permanece; cero coordenadas nuevas de proyecto y ninguna descarga. No se reintentó Java/JUnit.
 - **Privacidad:** cero candidatos sensibles añadidos al texto del diff según patrones. HardwareReport sí puede generar equipo, hash completo y rutas; compartirlo sin sanear es un riesgo, no una filtración demostrada.
 - **Entrega:** workflow usa jpackage EXE/WiX 3 y publica condicionalmente; debe conciliarse con el diseño Inno y la revisión legal antes de tratarlo como aprobado.
-- **Pruebas de Parte 3: NO VERIFICADAS.** Se intentó el clon aislado; Git falló por sandbox y la repetición fuera de él fue rechazada. No se ejecutó nada en el checkout actual para sustituirlas.
-- Tracker: CI **cubierto parcialmente** por configuración; B01–B21 intactas, se añaden **B22 privacidad, B23 entrega y B24 base candidata**. Ningún punto previo se cierra por inferencia.
+- **Pruebas de Parte 3 VERIFICADAS:** helper 105/105, CTest dev 76/76 y prod 77/77, protección PASS, auditoría 181/0; clon local del código actual, token normal y feed offline. Java/JUnit no ejecutado; no valida la migración.
+- Tracker: CI **cubierto parcialmente** por configuración; **B14 cubierto parcialmente** por clon con espacios/helper/nativo, README y Java pendientes. B22 privacidad, B23 entrega y B24 base candidata siguen abiertos. 7 puntos B resueltos, 17 abiertos; ninguna clausura nueva.
 - **Sin push, contactos, instalaciones, PawnIO, servicios, elevación, HVCI, pruebas físicas ni avance de etapa.** No es asesoría legal.
 
 ### Estado y fiabilidad del rango
@@ -31,6 +36,11 @@ Inicio: rama `LHM_implementado`, seguimiento `origin/LHM_implementado`, HEAD
 Los cuatro TXT locales conocidos existen, están ignorados y **no versionados**.
 No se leen ni modifican sus contenidos. El CSV/informe de esta revisión se
 añaden después de esa fotografía inicial.
+
+Estado al consolidar: HEAD 269dc70, seguimiento local 73918ec, dos commits
+documentales por delante; índice limpio. Partes 2 y 3 permanecen sin seguimiento
+y sin editar. Esta entrega modifica únicamente el informe principal; no crea
+otro commit ni hace push. Los TXT continúan ignorados y no versionados.
 
 ORIG_HEAD apunta a 28a477e y el reflog anterior coincide con ese commit. También
 permanecen como antecesores los checkpoints 8de433b, b138489 y 3767f3d. Fiabilidad
@@ -204,6 +214,8 @@ automáticamente con la autorización de simulaciones CTest/Java.
 github.token (50), descarga PawnIO según política (114), instala WiX si falta
 (124), llama jpackage EXE y guarda binarios como artefactos (151–160).
 Si MACE_PUBLICAR_RELEASES=true puede crear/subir Releases (163–192).
+La subida usa `gh release upload --clobber` (189): puede reemplazar assets
+existentes. No se verificó que haya ocurrido ni se autoriza ejecutarla.
 **No contiene credenciales literales ni un servicio SignPath implementado**;
 el token referenciado es de ejecución de GitHub, no un secreto descubierto.
 **INFERENCIA/decisión:** debe conciliarse ese camino WiX 3 con Inno sujeto a
@@ -226,23 +238,32 @@ Inspección visual: no se observan datos personales de perfil/equipo/correo en e
 
 | Requisito | Evidencia y alcance |
 |---|---|
-| Versiones/4A/protocolo | 20 archivos críticos comparados, 20 idénticos; CMake 1.5.0, ABI 1.5, csproj 1.1.1 y WireProtocol 2. Transporte/reintentos/receptor sin cambio neto. |
+| Versiones/4A/protocolo | Parte 2 amplió de 20 a **66 archivos del núcleo**, todos idénticos; CMake 1.5.0, ABI 1.5, csproj 1.1.1 y WireProtocol 2. Transporte/reintentos/receptor sin cambio neto. |
 | Estados 9–16 | NOT_ELEVATED, PAWNIO_MISSING/STOPPED, REBOOT_REQUIRED, HELPER_UNAVAILABLE/RETRYING/UNTRUSTED/CONTAINMENT_FAILED conservan 9–16. |
-| Layouts/exports | Cabeceras y tests sin cambios: CPU 56, GPU 104, inventario 296, legado 28; 24 CP_ declaradas y 24 esperadas en test. El test comprueba presencia; no es una medición PE ni exclusión de símbolos extra. DLL nueva NO VERIFICADA. |
+| Layouts/exports | Fuente intacta: CPU 56, GPU 104, inventario 296, legado 28. En Parte 3 abi_layouts/abi_exports pasaron dev/prod; lectura independiente de PE contó **24 funciones y 24 nombres** en ambas DLL. Versiones medidas 1.5.0.0 y ABI consultada 1.5; no se deduce el conteo solo del test de presencia. |
 | Binarios/tamaño | Ningún EXE/DLL/JAR/ZIP/MSI/PDB/SYS/LIB/nupkg añadido, ni blobs nuevos >1 MiB entre 161 versiones de blob examinadas. Único binario neto: PNG de 35 186 bytes. No setup/SDK nuevo en Git. |
 | Datos/secretos | 0 candidatos sensibles en líneas añadidas del diff según patrones; sin perfiles concretos, SID, correos, PAT, claves privadas o credenciales detectadas. Dos coincidencias en historia importada eran rutas de ejemplo con marcador genérico, no identidades. No es una auditoría exhaustiva de secretos. |
 | LICENSE/terceros | LICENSE de 1067 bytes igual a 7be9ab0 y BASE; THIRD-PARTY-NOTICES intacto/borrador. Sin nuevas rutas vendor/third-party ni cambios de POM, tres csproj, tres locks o global.json (8 archivos). No se acredita jurídicamente la procedencia de código/captura por inspeccionar Git. |
 | Dependencias CI | setup-dotnet@v4, setup-python@v5, upload-artifact@v4 y Chocolatey/WiX aparecen en el flujo; son herramientas/servicios CI, no nuevas coordenadas del lote Maven/NuGet. No se descargan aquí. |
 | HTTP/sockets de producto | 164 fuentes en Paso C/BASE → 175 actuales, 0 coincidencias en los tres escaneos con patrón explícito equivalente. Alcance reconstruido: Java main + C/H de native/src + C# helper sin Tests. Regex original no quedó guardado; no se asegura identidad literal de expresión. No cubre red indirecta ni scripts/Actions. |
 | Red declarada en CI | Setup de herramientas, restore/Maven, Invoke-WebRequest PawnIO, Chocolatey, artefactos y gh release: configuración con red, no ejecutada en esta revisión. No confundirla con los 0 clientes de fuente Java/C/C#. |
-| Entorno/UAC | Guardas Java/C de producción y app.manifest idénticos. Nueva variable de build MACE_APP_VERSION; nuevo control de publicación MACE_PUBLICAR_RELEASES. Sin anulación de DLL/helper nueva ni elevación Windows nueva en el diff efectivo. |
+| Entorno/UAC | Guardas Java/C de producción y app.manifest idénticos. lhm_actual_production_ignores_environment pasó en Parte 3 con la DLL producción real; Java no se ejecutó. MACE_APP_VERSION afecta build y MACE_PUBLICAR_RELEASES entrega. Sin anulación de carga o UAC nueva en el diff. |
 | Política/página | CODE_SIGNING_POLICY.md y docs/index.html idénticos al Paso C; CONTRIBUTING/LICENSE sin cambio neto. README cambia solo CI/entrega: describe configuración y sus límites; ejecución/cuenta/variables no verificadas. No nueva afirmación de SignPath activo. |
 
-La comparación de fuentes no ejecuta check-protected-telemetry ni
-audit-retired-providers; sus aprobados anteriores no se reaplican.
+La comparación de fuentes de Partes 1/2 no ejecutó los dos scripts. En Parte 3
+se ejecutaron **en su clon**, con PASS y 181/0; son resultados nuevos de esa
+campaña, no aprobados históricos reutilizados para una candidata diferente.
 No se hicieron consultas remotas, revisiones de vulnerabilidades, contratos,
 firmas o licencias externas. Metadatos de autor permanecen en Git; el mapeo
 de pseudónimos se guarda solo privado/ignorado, sin correos en esta entrega.
+
+**Límite adicional de la receta pública:** app/lib/README.txt propone iniciar
+HardwareReport pasando la DLL como argumento, sin pins de propiedades JVM.
+Por lectura del POM (production predeterminado), NativeFunctions.load y
+NativeLibraryIntegrity.productionParameters, una JVM limpia con ese JAR
+fallaría cerrada por falta de parámetros. **INFERENCIA, NO VERIFICADA por
+ejecución**; no se debilita el cargador. Queda dentro de B14/B22. Los tests
+de render del diagnóstico no acreditan esa invocación real.
 
 ## 4. Impacto sobre la Etapa 4, sin cambiar su plan
 
@@ -268,12 +289,13 @@ el orden aprobado fue Mono completo + común CONSERVAR + DISABLE-TRANSITIVE.
 **Seguro por comparación:** POM, Directory.Build.props, tres csproj, dos locks
 y stage-runtime.ps1 son idénticos entre 8de433b y 73918ec; los ocho patch files
 tampoco cambiaron. Cero nuevas coordenadas/plugins de proyecto frente al lote
-192 JAR/28 NuGet. Ninguna resolución ejecutada o nueva coordenada descargada.
+192 JAR/28 NuGet. No se ejecuta resolución Maven ni se descarga nada nuevo.
+Parte 3 sí hizo restore NuGet bloqueado desde el feed local ya autorizado.
 El faltante commons-io 2.15.1 y las 17 advertencias siguen documentados, sin
 afirmar que agoten los faltantes posibles.
 
 **Seguro por lectura de estado:** candidata existente 0352f582, fuente limpia,
-sin app-image. Referencia conserva 370 archivos y todos los hashes de la
+sin app-image. Referencia conserva 370 archivos, **147.787.297 bytes** y todos los hashes de la
 instantánea previa. No se altera ni se regenera ninguna de las dos.
 
 **Límite:** las nuevas clases Java alterarán el JAR si se incluyen; batch y
@@ -281,85 +303,109 @@ menú Preview pueden alterar configuración/PE/instalador. No se pueden reutiliz
 hashes/conteos de una imagen no construida ni inferir identidad de bytes de una
 recompilación. Stage, manifiestos, reglas de admisión de imagen y pins de fuente
 no cambian en el pull; las nuevas salidas necesitarían medir/verificar sus pins.
-No viajarán por inferencia los 183 JAR de herramientas/pruebas o assets Mono.
+La ausencia de los 183 JAR de herramientas/pruebas y de los tres activos Mono
+sigue siendo un requisito para la nueva imagen, **NO VERIFICADO** sin crearla.
 
 Opciones para el usuario: mantener candidata para su base histórica y tratar
 esta integración aparte, o aprobar actualizar su base/conjunto de cambios y
 la revalidación correspondiente. Ninguna se elige ni ejecuta aquí. Antes de
 continuar, concretar qué código debe representar el artefacto final (**B24**).
 
-### Pruebas solicitadas, no ejecutadas
+### Pruebas de Parte 3: resultados finales
 
-Procedían por los cambios Java/pruebas nativas. Preflight: token normal,
-0 MACE/Preview/helper activos. Clon local independiente bajo native/build,
-desde objetos locales, falló: sh de Git no pudo crear su signal pipe (Win32 5).
-La solicitud de repetir la creación fuera del sandbox fue **rechazada**;
-no se indicó otro motivo. No se eludió con copias alternativas ni se ejecutaron
-pruebas en el checkout actual. No se creó un clon utilizable.
+**Antecedente conservado:** el primer intento de la entrega inicial falló al
+crear el clon por signal pipe de Git (Win32 5); su repetición fuera del sandbox
+fue rechazada entonces. No se sustituyó por pruebas en el checkout actual.
+Al continuar Parte 3 se aprobó una nueva ejecución fuera del sandbox, **sin
+elevación Windows**, y el clon local independiente sí se creó correctamente.
+Ese bloqueo inicial deja de ser el resultado final; los logs se conservan.
 
-| Suite | Referencia histórica | Esta revisión |
-|---|---|---|
-| Helper | 105 | **NO VERIFICADO**, 0 checks ejecutados |
-| CTest dev/prod | 76/77 | **NO VERIFICADO**, 0 casos ejecutados |
-| Protección | Aprobado histórico | **NO VERIFICADO**, script no ejecutado |
-| Proveedores retirados | 181 aceptadas/0 inesperadas | **NO VERIFICADO**, sin nuevo conteo |
-| Java/JUnit | 347 + 1 omitida histórica | **NO EJECUTADO**, prohibido en este encargo y bloqueado offline |
+Fuente del clon **6c2e51c**, producto de **73918ec**, sin aplicar los parches:
+`native/build/revision-pull-parte3-20261129-01/source`. No es la candidata
+0352f58. Preflight repetido: token normal y 0 MACE/Preview/helper activos.
+SDK .NET **10.0.401**, runtime **10.0.12**, MSVC **19.51.36257.0**, x64.
 
-La diferencia no es una caída de esas suites: falta ejecución permitida en
-un clon operativo. No se atribuye al código de producto. Pruebas/admin/UI/
-hardware actuales y nuevos conteos de imagen siguen NO VERIFICADOS.
+| Suite | Histórico | Parte 3, consola normal | Diferencia y límite |
+|---|---:|---|---|
+| Helper | 105 | **105/105**, salida 0 | 0; checks simulados, sin argumentos de helper físico. |
+| CTest desarrollo | 76 | **76/76**, salida 0 | 0; fuentes actuales con fixtures auditados. |
+| CTest producción | 77 | **77/77**, salida 0 | 0; incluye rechazo de anulaciones en la DLL producción real. |
+| Protección | PASS | **PASS**, salida 0 | Sin diferencia; respaldo protegido intacto. |
+| Proveedores retirados | 181/0 | **181 aceptadas / 0 inesperadas**, salida 0 | 0; TSV de 181 filas, sin relajar reglas. |
+| Java/JUnit | 347 + 1 omitida | **0 ejecutadas; NO VERIFICADO** | Exclusión expresa; no se ejecutó Maven ni se probó Java nuevo. |
+| Payload/imagen/administrador | Evidencia histórica separada | **NO VERIFICADO aquí** | No se extrapolan resultados de otra campaña. |
+
+Se cotejaron los 28 nupkg del feed local con el índice autorizado; restore
+locked-mode, sin fuentes remotas. `NuGetAudit=false` y
+`DisableTransitiveFrameworkReferenceDownloads=true` se pasaron solo por CLI,
+sin editar producto: no se valida con ello la receta predeterminada de CI ni
+se acredita ausencia de vulnerabilidades. No hubo captura global de tráfico
+del sistema; la configuración y comandos usados no habilitaron descargas.
+
+Helper publicado, **sin ejecutarlo físicamente**: PE **1.1.1.0**, 207 archivos,
+205 entradas artifact-manifest y 202 runtime. Conserva los tres activos Mono
+porque esta fuente está sin parchear; no es una reversión de la elección del
+usuario para la candidata. Su pin coincide con el compilado en la DLL
+producción; mace_native no recibió hooks ni inyección de auditoría. Firma
+Authenticode sigue desactivada como build de prueba, no una release firmada.
+
+El arnés externo registra PID/creación antes de cerrar procesos propios.
+**583 identidades**, 0 supervivientes y 0 consultas sin resolver al final;
+supervisor con 0 terminaciones. Cuatro peticiones explícitas TerminateProcess:
+una por perfil en lhm_job_abrupt-parent y lhm_security_relaunch. Otros procesos
+terminan por salida, EOF o cierre de sus jobs; no se atribuye a cada uno una
+causa solo por su desaparición. Registros por caso privados e ignorados.
+
+Incidencias del arnés preservadas: faltó crear su carpeta privada test-audit
+antes del primer wrapper; se corrigió esa preparación y se repitió. Hubo un
+alias de codificación incorrecto en el lector final del TSV, corregido sin
+repetir suites. Ningún fallo de aserción del producto fue ocultado ni se
+cambiaron criterios. Las fuentes seguidas del clon quedaron limpias.
 
 ## 5. Cambios del tracker
 
 El pull **no modificó** PENDIENTE-FASE-3B.md; no hubo fusión de ese archivo.
-Se preservan literalmente **las 21 filas B01–B21**. Solo se actualiza la entrada
-de CI y se añaden B22–B24 con evidencia; se ajustan conteos/nota de actualización.
-CI queda **cubierto parcialmente por configuración**, no cubierto y verificado.
-No se cierra ninguna fila histórica ni se transforma un commit ajeno en aprobación.
+La primera entrega preservó B01–B21, actualizó CI y añadió B22–B24 con
+evidencia. Después, Parte 4 cambió **solo B14 a cubierto parcialmente** por
+la evidencia limitada de Parte 3; las otras 23 filas y CI quedaron idénticos.
+CI sigue **cubierto parcialmente por configuración**, con Actions NO VERIFICADO.
+**7 puntos B resueltos y 17 abiertos**, más CI. No se cierra ningún punto
+adicional ni se transforma un commit ajeno en aprobación.
 
 | Punto | Contraste con lo nuevo |
 |---|---|
-| B01 | Metadatos no cambian; aplicación limitada a candidata sigue igual. |
-| B02 | Avisos intactos/borrador; no cubierto. |
-| B03 | Sin evidencia legal nueva suficiente; no cubierto. |
-| B04 | Procedencia histórica Mono no cambia; no cubierto. |
-| B05 | Ceros físicos anteriores no se repiten ni amplían. |
-| B06 | Detector no cambia; se mantiene su evidencia anterior. |
-| B07 | Motivos ya aplicados; no se reaplica parche. |
-| B08 | Exclusión solo candidata, sin integración nueva en producto. |
-| B09 | No nueva verificación de herramientas; conserva estado anterior. |
-| B10 | Código/tests Java añadidos, sin ejecución; no cubierto. |
-| B11 | Coordenadas iguales; faltante offline no resuelto. |
-| B12 | Base candidata ya no representa todo el árbol actual; B24 registra decisión pendiente. |
-| B13 | Sin nuevas suites; objetivos históricos no son resultados. |
-| B14 | Nuevos comandos del diagnóstico no probados; no cubierto. |
-| B15 | Ninguna conformidad jurídica nueva; no cubierto. |
-| B16 | Workflow instalador no acredita admisión Inno/terceros ni SignPath. |
-| B17 | Sin designación/revisión cualificada nueva. |
-| B18 | El pull no acredita acciones de releases; conserva confirmación anterior. |
-| B19 | Sin cuenta/MFA/configuración SignPath acreditados. |
-| B20 | Escaneo estático equivalente 175/0; sin captura dinámica; riesgo nuevo B22. |
-| B21 | Nuevas afirmaciones de documento hardware no son pruebas de esta candidata; no cerrar. |
+| B14 | **cubierto parcialmente**: clon con espacios/helper/nativo verificados sobre 6c2e51c; comandos README y Java siguen NO VERIFICADOS. Cambio documental en 269dc70. |
 | CI | **Actualizado, cubierto parcialmente** por f75aa781/757417ac/73918ec; Actions NO VERIFICADO. |
 | B22 | **Nuevo:** privacidad/escritura del diagnóstico, 9344bc32 incorporado por f75aa781. |
 | B23 | **Nuevo:** revisar diseño y permisos/entrega del instalador, f75aa781/757417ac. |
 | B24 | **Nuevo:** decidir base/cobertura de candidata ante el código importado, f75aa781. |
 
-Un único commit de documentación agrupa este informe, el CSV y el tracker;
-su hash se comunica al cerrar. No incluye logs, mapeos, scripts privados o TXT.
+**B01–B13 y B15–B21, sin cambio de filas.** En especial B11 sigue bloqueado
+por Surefire; B12 sin imagen y B13 sin regresión completa de la candidata.
+Las confirmaciones físicas anteriores y los pendientes legales no se amplían.
+El contraste individual de los 24 puntos queda en el informe de Parte 4.
+
+Commits documentales de la revisión: **6c2e51c** (informe inicial, CSV y
+CI/B22–B24) y **269dc70** (fila B14 e informe separado de Parte 4). Se
+conserva el historial; no se hace amend. Esta consolidación de Parte 5
+modifica solo este Markdown y **queda sin commit adicional**, conforme al
+límite de commits del encargo. No incluye logs, índices o TXT ni hace push.
+Los informes de Partes 2 y 3 siguen sin seguimiento, sin modificar ni añadir.
 
 ## 6. NO VERIFICADO y decisiones necesarias
 
-- Ejecución de las cinco comprobaciones de Parte 3, bloqueada por clon/sandbox;
-  la repetición fuera del sandbox fue rechazada, sin intentar otro camino.
+- Java/JUnit y comandos README, incluidos los del diagnóstico: no ejecutados.
+  El bloqueo de resolución offline sigue pendiente de autorización de insumos.
 - Runs/resultados/configuración remotos de CI, variable de Releases, permisos
   efectivos, protecciones, publicaciones, despliegue de página y firmas reales.
 - Conflictos manuales del merge previo, historia remota fuera del reflog y
   procedencia jurídica de aportaciones/captura. No deducir intención de títulos.
 - Funcionamiento/render/física de Java nuevo, diagnósticos, atomicidad bajo
   fallos, privacidad dinámica y afirmaciones de hardware importadas.
-- PE/imagen nuevos, payload, pins/conteos nuevos, compatibilidad de la nueva
-  combinación de herramientas, licencias/admisión externas y cierre del lote.
+- Nueva imagen candidata/payload, pins/conteos de esa imagen y compatibilidad
+  de la migración. Las DLL de pruebas actuales y su pin sí se verificaron;
+  no representan la futura imagen Java 25. Administrador y elevación mixta
+  no se probaron aquí. Licencias/admisión externas y cierre del lote pendientes.
 
 Decidir **qué base/conjunto de cambios debe validar la candidata**; revisar
 el flujo WiX/jpackage antes de adoptarlo como instalador o habilitar entregas;
@@ -370,7 +416,9 @@ No se avanza a Etapa 4, suplemento Maven, candidata, 3.2/3.3.
 
 ## 7. Reproducción local sin red ni administrador
 
-Desde la raíz del repositorio. Estos comandos son de **lectura estática**;
+### 7.1. Comprobaciones estáticas
+
+Desde la raíz del repositorio. Los siguientes comandos son de **lectura estática**;
 no invocan scripts de build, producto o suites. No ejecutar los workflows ni
 Build-Helper como supuesto procedimiento offline: contienen restauraciones.
 El rango se fija en TIP del pull, no HEAD posterior al commit documental.
@@ -449,3 +497,44 @@ Esperado: **175/0**; con 4cf5161 o 28a477e, **164/0**. No cubre terceros,
 scripts o tráfico indirecto. No se vuelcan en consola líneas sospechosas.
 Los índices de evidencias/digests y el mapeo de autores están solo en la raíz
 ignorada de revisión bajo native/build. No se requiere elevar ni consultar red.
+
+### 7.2. Resultados y repetición local de las suites ya construidas
+
+Las siguientes lecturas muestran solo los conteos públicos, no rutas o hashes
+privados. Son archivos ya generados por Parte 3; leerlos no repite pruebas:
+
+```powershell
+$Revision='native/build/revision-pull-parte3-20261129-01'
+Get-Content "$Revision/evidence/helper-unit-summary.json"
+Get-Content "$Revision/evidence/ctest-dev-summary.json"
+Get-Content "$Revision/evidence/ctest-prod-summary.json"
+Get-Content "$Revision/evidence/audits-summary.json"
+```
+
+**Opcional, ejecutado por el usuario**, consola normal y sin MACE/Preview/helper
+activos: repetir los checks simulados y auditorías de ese clon ya construido.
+No ejecutar Java, el helper físico, instaladores o workflows. El wrapper verifica
+precondiciones y no elimina supervivientes; si se detiene, no sustituirlo por
+terminaciones globales ni por ctest directo sin instrumentación.
+
+```powershell
+python -B "$Revision/runtime/ejecutar-regresion-candidata.py" helper
+python -B "$Revision/runtime/ejecutar-regresion-candidata.py" native
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File `
+  "$Revision/source/native/scripts/check-protected-telemetry.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File `
+  "$Revision/source/native/scripts/audit-retired-providers.ps1" `
+  -ReportPath "$Revision/evidence/referencias-repeticion.tsv"
+```
+
+El wrapper native **omite casos ya aprobados**: su salida KEEP_PASSED no es una
+nueva ejecución completa. Las copias instrumentadas y binarios son privados,
+ignorados y específicos de este entorno; estos comandos no son un bootstrap
+desde Git ni instrucciones probadas para otro equipo. Una campaña nueva exigiría
+otra raíz aislada y preparar su feed autorizado; no se descarga ni se construye
+nada por estas instrucciones. No se ejecutan estos comandos en Parte 5.
+
+Detalles por subpaso: FASE3-REVISION-PULL-PARTE2.md, Parte 3 y
+[Parte 4](FASE3-REVISION-PULL-PARTE4.md). Los dos primeros son documentos locales
+sin seguimiento al consolidar; los conteos y límites necesarios quedan
+recogidos también en este informe principal, sin depender de esos archivos.

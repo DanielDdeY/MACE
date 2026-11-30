@@ -1,9 +1,10 @@
 # Estado de 3B y del Paso C de 3.1c
 
-Actualización documental: **2026-11-26**, America/Lima. Partida de esta
-actualización: **3767f3d**, rama `LHM_implementado`. Registro original del
-25/11/2026, partida d44f7bc. Solo se actualiza este Markdown: no se ejecutan
-pruebas, builds, descargas ni producto y no se cambia la imagen de referencia.
+Registro de la actualización documental del **2026-11-26**, America/Lima:
+partida **3767f3d**, rama `LHM_implementado`; registro original del 25/11,
+partida d44f7bc. Aquella entrega solo actualizó este Markdown, sin pruebas,
+builds o descargas. Los avances posteriores se distinguen por fecha y fuente;
+la imagen de referencia no se sustituye.
 
 Se distinguen **7 puntos B resueltos** y **17 todavía abiertos**, además del
 pendiente de CI. «Implementado en candidata aislada» no significa integrado en
@@ -14,17 +15,25 @@ el checkout principal, distribuido, firmado o validado físicamente.
 > B01–B21 conservan sus filas. No se cambian las decisiones del usuario ni
 > se cierra la Etapa 4. Informe: [FASE3-REVISION-PULL.md](FASE3-REVISION-PULL.md).
 
+> **Candidata sobre HEAD, 29/11/2026:** el usuario decide base actual y confirma
+> que las dos guías raíz siguen borradas. Base **269dc70a**, candidata aislada
+> **a3324b23**, ocho archivos parcheados idénticos por hash a la histórica.
+> Suplemento ampliado por el usuario a **120 archivos incluidos checksums**;
+> medidos 105. JUnit termina 352 aprobados, 13 fallidos y 1 omitido: parada
+> obligatoria por rutas históricas del arnés, sin corregir ni crear imagen.
+> Evidencia: [FASE3-CANDIDATA-HEAD-RESULTADOS.md](FASE3-CANDIDATA-HEAD-RESULTADOS.md).
+
 ## IMPLEMENTADO
 
 ### Puntos B resueltos, con alcance exacto
 
 | ID | Implementado / resuelto | Evidencia y límite |
 |---|---|---|
-| B01 | [x] Metadatos MIT del POM y los tres csproj aplicados **solo en la candidata aislada** | Commit candidato **0352f58**; helper publicado y DLL compiladas. La cadena completa de hashes de una imagen nueva sigue pendiente en B12/B13. El producto y la imagen de referencia no se sustituyen. |
+| B01 | [x] Metadatos MIT del POM y los tres csproj aplicados **solo en candidatas aisladas** | Histórica **0352f58** y nueva **a3324b23** sobre 269dc70a; ocho archivos parcheados idénticos por hash. Helper publicado y DLL compiladas, sin integrar en producto. La cadena de hashes de una imagen nueva sigue pendiente en B12/B13; referencia intacta. Evidencia: FASE3-CANDIDATA-HEAD-RESULTADOS.md. |
 | B05 | [x] Los cuatro ensayos físicos Mono terminaron con **código 0, confirmado por el usuario** | Read, Read RequireCpu, Reconnect RequireCpu y CloseEarly. Superan los cuatro códigos 2 históricos; no se inventan logs, tokens individuales, mediciones ni hardware. Son ensayos del experimento anterior, no de la nueva candidata. |
 | B06 | [x] Detección del helper corregida en el arnés | Commit **530f0ec**, equivalencia estricta de rutas DOS con/sin prefijo extendido; 35 comprobaciones documentadas y cuatro ensayos físicos posteriores con 0 comunicados por el usuario. No se atribuye a ese defecto la causa individual de cada código 2 histórico. |
 | B07 | [x] MONO-MOTIVOS autorizado y aplicado al script | Commit **808d3bc**; motivos/etapas de salidas ordinarias 2 y contadores de descubrimiento, sin cambiar criterios, filtros ni plazos. No volver a aplicar el parche histórico. |
-| B08 | [x] Exclusión Mono elegida y aplicada **en la candidata aislada** | Elección explícita del usuario tras los cuatro ceros; MONO-EXPERIMENTO-COMPLETO aplicado en **0352f58**. Ambas publicaciones del helper carecen de los tres binarios Mono; no existe todavía imagen candidata. La licencia histórica no queda acreditada por excluirlos. |
+| B08 | [x] Exclusión Mono elegida y aplicada **en candidatas aisladas** | Elección del usuario tras los cuatro ceros; histórica **0352f58**, nueva **a3324b23**. En la nueva campaña, dos publicaciones de 204 archivos, 0 diferencias, sin los tres activos Mono; no hay imagen candidata. La licencia histórica no queda acreditada por excluirlos. Evidencia: FASE3-CANDIDATA-HEAD-RESULTADOS.md. |
 | B09 | [x] Temurin **25.0.5.1+2** obtenido, verificado y usado de forma aislada | ZIP y archivos extraídos cotejados; Maven 3.9.16 y compilación Java development con esa JVM. Sin cambiar JDK instalado ni JAVA_HOME/PATH del usuario o máquina. No acredita UI o migración final de la imagen. |
 | B18 | [x] Confirmación del usuario recibida: releases v1.0.0, v1.1.0-rc3 y v1.1.0 marcadas como borrador | Confirmación explícita en prompt_mace_cierre_pendientes_3b.md y registro en FASE3-ETAPA1-MONO.md. No se consultó de nuevo el remoto, no se inventarían sus binarios y siguen siendo anteriores a LHM. |
 
@@ -82,29 +91,26 @@ el checkout principal, distribuido, firmado o validado físicamente.
 
 ## PENDIENTE
 
-Las **14 filas históricas conservan literalmente su redacción original**,
-como solicita el usuario. Sus expresiones de estado son las del registro del
-25/11; no anulan los avances parciales acreditados arriba. En particular:
-B11 sigue abierto por resolución incompleta; B12 por falta de imagen validada;
-B13 por regresión incompleta. No interpretar «solo diseñada» o «no ejecutada»
-de esas filas históricas como negación de las compilaciones y suites parciales
-ya realizadas. No se cambian aquí sus requisitos, acciones ni bloqueos.
+Las entregas históricas y sus resultados se conservan como registros fechados.
+Esta actualización solo cambia las filas respaldadas por las decisiones y
+evidencias de la nueva campaña; no cierra los requisitos todavía no probados.
 
-**Bloqueo actual de B11/B12/B13:** falta
-`commons-io:commons-io:jar:2.15.1` en la caché aislada; Surefire sale con 1 antes
-de JUnit y hay 17 advertencias de POM ausente. Etapa 4 detenida, sin descargas
-nuevas ni app-image. Se espera autorización de un suplemento cerrado, sin
-Maven online ni ampliaciones implícitas del lote.
+**Bloqueo actual de B12/B13:** el suplemento autorizado resolvió la compuerta
+Maven y permitió JUnit; el JAR commons-io 2.15.1 ya está verificado en la caché
+aislada. Ahora fallan 13 precondiciones de NativeProductionPolicyTest por rutas
+históricas del arnés. No es un fallo atribuido a la migración. El usuario exige
+detenerse: corrección propuesta sin aplicar y sin repetir pruebas ni crear
+imagen. B11 sigue parcial: no se certifica la receta de packaging aún no ejecutada.
 
 | ID | Pendiente / estado exacto | Evidencia o acción para cerrarlo | Qué bloquea |
 |---|---|---|---|
 | B02 | THIRD-PARTY-NOTICES **BORRADOR** | Acreditar componentes/versiones del payload final, textos, avisos y fuentes aplicables; revisión cualificada | Avisos definitivos y distribución binaria |
 | B03 | Inventario legal **PROVISIONAL**, no dictamen | Revisión de las 16 filas históricas con evidencia insuficiente y cuatro cotejos NV; LICENSE local ya incorporada no acredita todo el paquete | Cierre legal y solicitud respaldada como conforme |
 | B04 | Licencia/fuentes históricas Mono 1.0.0 y dos activos nativos **NO VERIFICADO** | Evidencia del paquete exacto, correspondencia de fuentes y revisión; no asignar licencia por nombre | Dar por acreditada su redistribución o el cumplimiento SignPath |
-| B10 | JavaFX/AtlantaFX y Mockito/Byte Buddy nuevos **NO VERIFICADO por ejecución** | dependency:tree antes de compilar, regresión UI/FFM/tests; 25.0.5.1 solo alternativa a presentar si 27 falla de forma no corregible, nunca cambio automático | Declarar compatible o verificada la combinación elegida |
-| B11 | Cierre completo Maven/plugins/SDK **NO VERIFICADO** | Aprobar resolución e índice cerrado; 28 entradas NuGet propuestas no equivalen a todo el tráfico de un caché frío; no descargas desconocidas implícitas | Declarar lista de transferencia exhaustiva o construir offline sin faltantes |
-| B12 | Candidata unificada **SOLO DISEÑADA**, diffs alternativos sin aplicar | Elegir variante cuando corresponda, aprobar insumos/diffs; construir una vez en raíz nueva, medir manifiestos/pins y comprobar | Afirmar que existe candidata validada o reemplazar imagen congelada |
-| B13 | Regresión de candidata **NO EJECUTADA** | Objetivos históricos: helper 105; CTest 76/77; Java 347 + 1 omitida histórica; payload 8 y rechazo dev; protección y auditoría 181/0. Registrar cifras reales, contexto y diferencias | Aprobación técnica de nuevos bytes. No convertir objetivos en resultados |
+| B10 | **cubierto parcialmente**: compilación y JUnit con Java 25/JavaFX 27/Mockito nuevos; validación completa/UI pendiente | En a3324b23, tree y test-compile con 0; JUnit 366 totales, 352 aprobados, 13 fallos de precondición del arnés y 1 omitido. No demuestra regresión de migración ni valida toda la combinación. Fuente: FASE3-CANDIDATA-HEAD-RESULTADOS.md. JavaFX 25.0.5.1 sigue solo alternativa sujeta a aprobación | Declarar compatible o verificada por completo la combinación elegida |
+| B11 | **cubierto parcialmente**: suplemento, tree, restore y ejecución de Surefire offline; cierre completo NO VERIFICADO | Ampliación explícita del usuario a 120 archivos incluidos checksums y 30 MB; 105 archivos/1.198.953 bytes, 34 POM + commons-io 2.15.1 JAR y 70 checksums. Índice FASE3-SUPLEMENTO-MAVEN.csv. Tree y locked restore 0; ninguna descarga implícita. Packaging/plugins restantes aún no ejecutados; no se promete caché frío exhaustivo | Declarar lista de transferencia completa y todos los goals offline verificados |
+| B12 | **CONSTRUIDA PARCIALMENTE** sobre HEAD 269dc70a, candidata a3324b23; sin imagen | Secuencia aprobada reaplicada solo en nueva raíz, ocho archivos parcheados idénticos a 0352f58. Helper publicado dos veces: 204 archivos/0 diferencias; DLL dev/prod compiladas. DETENIDA por B13 antes de payload e imagen. FASE3-CANDIDATA-HEAD-RESULTADOS.md | Afirmar que existe candidata validada o reemplazar imagen congelada |
+| B13 | **FALLO OBSERVADO del arnés; regresión detenida** | JUnit 366: 352 aprobados, 13 fallidos por ruta fija de fixtures en NativeProductionPolicyTest, 0 errores y 1 omitido; fuente del test idéntica a 8de433b. B13-ARNES-RUTAS-CANDIDATA-PROPUESTA.patch sin aplicar. No se ejecutaron helper/CTest/payload/protección/auditoría de esta nueva campaña; no reutilizar 105/76/77/181 históricos. Requiere aprobar el arreglo privado antes de continuar | Aprobación técnica de nuevos bytes y creación de imagen; no convertir objetivos ni aprobados parciales en regresión completa |
 | B14 | **cubierto parcialmente**: clon local con espacios, helper y nativo verificados; comandos README y Java **NO VERIFICADOS** | Fuente **6c2e51c** (producto de **73918ec**), clon independiente de Parte 3 sin parches: helper 105/105, CTest dev 76/76 y prod 77/77, protección PASS y auditoría 181/0, sin administrador ni red. Evidencia: FASE3-REVISION-PULL-PARTE3.md y FASE3-REVISION-PULL-PARTE4.md. Falta comprobar los comandos publicados del README y la receta Java; la instrumentación privada no es un bootstrap reproducible desde Git. No acredita la candidata 0352f58 ni un caché frío completo | Publicar comandos README/Java no probados como instrucciones comprobadas; no bloquea redactar C con límites explícitos |
 | B15 | PawnIO setup/módulos, CRT/IGCL/NVML y subcomponentes Java/.NET **REVISIÓN PENDIENTE** | Fuentes/permisos y obligaciones de versiones exactas, biblioteca de sistema vs binario copiado; revisión cualificada | Distribución jurídica conforme; firma upstream no sustituye permiso |
 | B16 | Inno, motor/desinstalador y terceros sin refirma **ADMISIÓN NO VERIFICADA** | Preguntas preparadas; usuario decide presentarlas. No enviada solicitud ni atribuir respuesta a precedentes | Declarar aceptado el paquete o prometer cobertura de firma |
@@ -112,9 +118,9 @@ Maven online ni ampliaciones implícitas del lote.
 | B19 | 2FA/cuenta/admisión/configuración real SignPath **NO VERIFICADO** | Solo fases posteriores y acciones expresamente autorizadas del usuario | Afirmar firma activa, solicitud presentada o cumplimiento técnico del servicio |
 | B20 | Privacidad integral/dinámica de terceros **NO VERIFICADO** | Existe auditoría estática del código propio y escrituras locales; no captura completa de red de runtimes/drivers/instaladores | Promesas absolutas de ausencia de red o de todo tratamiento de datos |
 | B21 | VM limpia, HVCI, Intel/NVIDIA con combinación nueva, 3010 real y recuperación PawnIO por parada/instalación **NO VERIFICADO** | Pruebas futuras del usuario con entorno y permisos aprobados. Parada rechazada con 1052 no prueba recuperación real | Cobertura física/publicación como validada; no bloquea redactar política provisional |
-| B22 | **PENDIENTE NUEVO — privacidad y escritura del diagnóstico HardwareReport** | Hecho: `9344bc32`, incorporado en `f75aa781`, añade `app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java`: nombre de equipo, hash completo, nombre de archivo derivado del equipo y ruta absoluta en consola; escritura directa con Files.writeString. Revisar saneado, riesgo de truncado y documentación de uso; no se ejecutó ni se constató filtración real | Compartir ese diagnóstico como informe saneado y dar por completo el inventario de escrituras/privacidad |
-| B23 | **PENDIENTE NUEVO — revisar instalador y publicación incorporados** | Hecho: `f75aa781`/`757417ac`, `.github/workflows/release-installer.yml`, usa jpackage EXE/WiX 3, descarga PawnIO, instala herramienta si falta, guarda binarios como artefactos y permite Releases con MACE_PUBLICAR_RELEASES=true y contents:write. Conciliar con el diseño Inno sujeto a consulta, revisión legal y aprobaciones; configuración y ejecución remotas NO VERIFICADAS | Considerar aprobado/validado ese flujo de entrega o habilitarlo como sustituto del instalador previsto |
-| B24 | **PENDIENTE NUEVO — acordar la base y cobertura de la candidata tras el pull** | Hecho: los ocho archivos parcheados no cambiaron desde 8de433b, pero `f75aa781` incorpora código Java y empaquetado que no existen en la candidata 0352f58. Decidir qué base/conjunto de cambios debe cubrir; después aprobar actualización y revalidación necesarias. No se modificó la candidata | Atribuir la validación de la candidata anterior al código actual y continuar su plan sin revisar este desfase |
+| B22 | **Propuesta preparada, sin aplicar — privacidad/escritura del diagnóstico** | El riesgo de 9344bc32/f75aa781 sigue vivo. B22-DIAGNOSTICO-SANEADO-PROPUESTA.patch elimina equipo de salida, abrevia hash, usa nombre relativo aleatorio y publicación completa sin reemplazo; propone corregir app/lib/README.txt y su test. Solo check textual. HardwareReport.main no ejecutado; producto intacto. Detalle y límites de atomicidad: FASE3-B22-B23-PROPUESTAS.md | Compartir el diagnóstico como saneado o declarar completo el inventario de privacidad; aprobación e implementación pendientes |
+| B23 | **Propuesta preparada, sin aplicar — bloquear entrega** | B23-ENTREGA-BLOQUEADA-PROPUESTA.patch retira tags, build, descarga PawnIO, uploads y Releases/--clobber; deja aviso manual sin permisos de publicación. No modifica el workflow real ni implementa Inno. Usuario revisa variable, permisos y ejecuciones en GitHub; siguen NO VERIFICADOS. FASE3-B22-B23-PROPUESTAS.md | Considerar bloqueado en remoto o aprobado el flujo; aplicación de la pausa, revisión legal y diseño final pendientes |
+| B24 | **cubierto parcialmente — base decidida y nueva fuente creada; revalidación pendiente** | El usuario elige HEAD actual: git rev-parse inicial 269dc70a; clon nuevo con migración a3324b23 y código importado. Ocho archivos parcheados idénticos a 0352f58 por hash; esta queda histórica. Nueva compilación y JUnit medidos, con parada por B13 antes de imagen. FASE3-CANDIDATA-HEAD-RESULTADOS.md | Atribuir aprobación completa a la nueva candidata o reutilizar evidencias con entradas distintas |
 
 **Pendiente de CI — cubierto parcialmente (configuración), ejecución NO VERIFICADA:**
 el pull hasta **73918ec** incorpora `build-and-test.yml` con helper, nativo

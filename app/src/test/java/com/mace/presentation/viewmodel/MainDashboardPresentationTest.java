@@ -5,9 +5,18 @@ import com.mace.application.usecase.MonitoringService;
 import com.mace.application.usecase.PollSystemMetricsService;
 import com.mace.application.usecase.ProcessInspectionService;
 import com.mace.application.usecase.TerminateProcessService;
+import com.mace.domain.DomainFixtures;
 import com.mace.domain.model.AlertLevel;
 import com.mace.domain.model.BlackboxStats;
+import com.mace.domain.model.CpuReading;
+import com.mace.domain.model.CpuVendor;
+import com.mace.domain.model.GpuAdapter;
 import com.mace.domain.model.GpuAdapterId;
+import com.mace.domain.model.GpuReading;
+import com.mace.domain.model.LongMetricReading;
+import com.mace.domain.model.MetricReading;
+import com.mace.domain.model.PowerScope;
+import com.mace.domain.model.SensorProvider;
 import com.mace.domain.model.HardwareSnapshot;
 import com.mace.domain.model.HangAlert;
 import com.mace.domain.model.LeakAlert;
@@ -177,6 +186,56 @@ class MainDashboardPresentationTest {
             assertEquals(response, fixture.viewModel.responsivenessProperty().get().get(process.identity()));
             assertTrue(fixture.processes.currentIdentityOf(process.pid().value()).isPresent());
         }
+    }
+
+    @Test
+    void graficaIntegradaSinSensorMuestraLaTemperaturaDelChipSinTocarLaLecturaOriginal() {
+        try (Fixture fixture = new Fixture()) {
+            CpuReading ryzen = new CpuReading(CpuVendor.AMD, SensorProvider.LHM, PowerScope.CPU_PACKAGE,
+                    MetricReading.valid(47.4), MetricReading.valid(2.8), MetricReading.valid(41.2), 1L);
+            GpuReading renoir = integratedRadeon(0x1636);
+            fixture.publish(snapshot(1, 1, DomainFixtures.snapshot(ryzen, renoir)));
+
+            MetricDisplay summary = fixture.viewModel.gpuSummaryTemperatureDisplayProperty().get();
+            assertEquals(47.4, summary.value().orElseThrow());
+            assertEquals(MetricMessages.SHARED_CHIP_TEMPERATURE, summary.message());
+            GpuCardViewModel card = fixture.viewModel.gpuCards().getFirst();
+            assertTrue(card.sharedTemperatureProperty().get());
+            assertEquals("47.4 °C", card.temperatureProperty().get().text());
+            assertEquals(MetricState.UNSUPPORTED, card.fanRpmProperty().get().state());
+            assertEquals("Este equipo no tiene este sensor.", card.fanRpmProperty().get().message());
+            // Alertas, caja negra e historial siguen viendo la GPU sin sensor.
+            assertEquals(MetricState.UNSUPPORTED, card.readingProperty().get().temperatureCelsius().state());
+            assertEquals(MetricState.UNSUPPORTED, fixture.viewModel.latestSnapshotProperty().get()
+                    .hardware().gpus().getFirst().temperatureCelsius().state());
+
+            // Un sensor propio (GPU dedicada) tiene prioridad en el resumen.
+            GpuReading dedicated = DomainFixtures.gpu(DomainFixtures.gpuAdapter(9, 1, "NVIDIA GeForce"), 61.0);
+            fixture.publish(snapshot(2, 2, DomainFixtures.snapshot(ryzen, renoir, dedicated)));
+            assertEquals(61.0, fixture.viewModel.gpuSummaryTemperatureDisplayProperty().get().value().orElseThrow());
+            assertEquals("", fixture.viewModel.gpuSummaryTemperatureDisplayProperty().get().message());
+
+            // Una Radeon dedicada sin sensor en un Ryzen no hereda la temperatura de la CPU.
+            fixture.publish(snapshot(3, 3, DomainFixtures.snapshot(ryzen, integratedRadeon(0x7340))));
+            assertEquals(MetricState.UNSUPPORTED, fixture.viewModel.gpuSummaryTemperatureDisplayProperty().get().state());
+            assertFalse(fixture.viewModel.gpuCards().getFirst().sharedTemperatureProperty().get());
+        }
+    }
+
+    @Test
+    void soloUnValorValidoPuedeLlevarNota() {
+        assertThrows(IllegalArgumentException.class,
+                () -> MetricDisplay.unavailable(MetricState.UNSUPPORTED).withNote("nota"));
+    }
+
+    private static GpuReading integratedRadeon(int deviceId) {
+        GpuAdapter adapter = new GpuAdapter(new GpuAdapterId(deviceId, 0), 0x1002, deviceId, 0, 0, 0, 0,
+                "AMD Radeon(TM) Graphics");
+        MetricReading unsupported = MetricReading.unavailable(MetricState.UNSUPPORTED);
+        LongMetricReading noFan = LongMetricReading.unavailable(MetricState.UNSUPPORTED);
+        return new GpuReading(adapter, SensorProvider.LHM, PowerScope.UNKNOWN, unsupported, unsupported,
+                MetricReading.valid(6), noFan, noFan, LongMetricReading.valid(358L << 20),
+                LongMetricReading.valid(512L << 20), 1L);
     }
 
     private static MonitoringSnapshot snapshot(long sequence, long hardwareSequence, HardwareSnapshot hardware) {
