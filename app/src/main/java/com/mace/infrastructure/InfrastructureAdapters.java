@@ -1,7 +1,9 @@
 package com.mace.infrastructure;
 
+import com.mace.domain.model.DeviceIdentity;
 import com.mace.domain.port.out.BlackboxHistoryPort;
 import com.mace.domain.port.out.BlackboxSinkPort;
+import com.mace.domain.port.out.DeviceIdentityPort;
 import com.mace.domain.port.out.HardwareSensorsPort;
 import com.mace.domain.port.out.ProcessLifecyclePort;
 import com.mace.infrastructure.mock.MockProcessAdapter;
@@ -14,6 +16,7 @@ import com.mace.infrastructure.nativebridge.NativeBlackboxRing;
 import com.mace.infrastructure.nativebridge.NativeFunctions;
 import com.mace.infrastructure.nativebridge.NativeLibraryException;
 import com.mace.infrastructure.nativebridge.NativeLoadProfile;
+import com.mace.infrastructure.system.WindowsDeviceIdentityAdapter;
 import com.mace.infrastructure.telemetry.BlackboxRing;
 import com.mace.infrastructure.telemetry.BlackboxSettings;
 import com.mace.infrastructure.telemetry.FileBlackboxHistoryAdapter;
@@ -208,6 +211,16 @@ public final class InfrastructureAdapters implements AutoCloseable {
     /** ABI y versión de compilación anunciados por la DLL. */
     public Optional<AbiInfo> abiInfo() {
         return nativeFunctions == null ? Optional.empty() : Optional.of(nativeFunctions.abiInfo());
+    }
+
+    /**
+     * Identidad del equipo para la vista. Con datos reales se lee del registro de Windows; con
+     * datos simulados el equipo se presenta como simulado para no mezclar el procesador real con
+     * lecturas inventadas.
+     */
+    public DeviceIdentityPort deviceIdentity() {
+        if (isNative()) return new WindowsDeviceIdentityAdapter();
+        return () -> new DeviceIdentity("", "Equipo simulado", "", System.getProperty("os.name", ""));
     }
 
     /** Texto para la UI: «Datos reales · DLL 1.4.2 (ABI 1.4)» o «Datos simulados · NORMAL». */
