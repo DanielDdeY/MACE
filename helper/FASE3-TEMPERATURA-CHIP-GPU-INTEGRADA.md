@@ -12,7 +12,9 @@ manifiestos ni el instalador.
 En una gráfica integrada confirmada que no tiene sensor de temperatura, MACE muestra la temperatura
 del chip que comparte con la CPU, con una nota que lo dice. Las alertas, la caja negra y el historial
 siguen recibiendo la lectura original de la GPU (`UNSUPPORTED`). La única gráfica confirmada es la
-AMD Renoir (`0x1636`), comprobada en el equipo del compañero.
+AMD Renoir (`0x1636`), comprobada en el equipo del compañero. Con el instalador
+`mace-instalador-prueba-13`, el compañero ve la temperatura del chip en la vista GPU y en el Panel
+Principal (verificado por el usuario).
 
 ## Estado del informe anterior
 
@@ -56,8 +58,11 @@ Entorno local: Temurin 25.0.3, Maven sin conexión, `JAVA_TOOL_OPTIONS=-Dnet.byt
 |---|---|---|
 | VERIFICADO | Pruebas de dominio y presentación relacionadas (8 clases) | 39/39 |
 | VERIFICADO | `mvn -o -f app/pom.xml test` | 368 pruebas: 347 correctas, 8 omitidas, 13 fallos de `NativeProductionPolicyTest` (necesita la DLL de producción, que solo se compila en Actions), 0 errores |
-| NO VERIFICADO | CI con JDK 22 | Requiere push |
-| NO VERIFICADO | Vista real en el equipo Renoir | Requiere el instalador nuevo de Actions y la prueba del compañero |
+| VERIFICADO — AUTOMATIZADO | CI de 64b32ea y 980a35e (run 46345353063, JDK 22) | 379 pruebas, 0 fallos, 1 omitida; `SharedDieGpusTest` 4/4, `MainDashboardPresentationTest` 8/8 |
+| VERIFICADO — AUTOMATIZADO | Entrega continua (run 46345353083) | Artefacto `mace-instalador-prueba-13`, 68 MiB, caduca el 2026-12-03 |
+| VERIFICADO POR EL USUARIO | `prueba-13` en el Ryzen 3 4300U, Panel Principal | Temperatura CPU 50,9 °C y Temperatura GPU 50,9 °C con la nota del chip compartido |
+| VERIFICADO POR EL USUARIO | `prueba-13`, vista GPU | Temperatura 51,8 °C con la nota; etiqueta «Temperatura compartida con la CPU»; uso 8,0 %; ventilador y velocidad N/D con «Este equipo no tiene este sensor.»; VRAM 0,3 / 0,5 GiB |
+| NO VERIFICADO | Línea `GPU temp (chip)` del Micro-HUD en ese equipo | No se envió captura del Micro-HUD |
 
 ## Riesgos y NO VERIFICADO
 
