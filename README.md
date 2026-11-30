@@ -1,96 +1,169 @@
 # MACE
 
-[![CI](https://github.com/DanielDdeY/MACE/actions/workflows/build-and-test.yml/badge.svg?branch=main)](https://github.com/DanielDdeY/MACE/actions/workflows/build-and-test.yml)
-[![Entrega continua](https://github.com/DanielDdeY/MACE/actions/workflows/release-installer.yml/badge.svg)](https://github.com/DanielDdeY/MACE/actions/workflows/release-installer.yml)
-[![Última versión](https://img.shields.io/github/v/release/DanielDdeY/MACE?include_prereleases&label=versi%C3%B3n)](https://github.com/DanielDdeY/MACE/releases)
+Monitor de hardware y gestor manual de procesos para Windows 10/11 x64.
+La capa nativa en C obtiene datos de CPU, GPU, RAM y procesos; Java/JavaFX
+presenta las métricas, sus estados, las alertas y el historial local.
+La disponibilidad de cada sensor depende del equipo y de sus proveedores:
+una lectura no disponible se muestra como **N/D**.
 
-Monitor de hardware y gestor manual de procesos para Windows 10/11 x64. La capa nativa en C/C++ detecta CPU, GPU integradas y dedicadas, RAM y procesos; Java 22 y JavaFX presentan las lecturas, alertas, historial y caja negra persistente. MACE nunca finaliza procesos automáticamente. El Micro-HUD muestra las métricas principales en una ventana compacta superpuesta. El consumo eléctrico total del equipo todavía no se muestra.
+**Estado al 25/11/2026:** preparación de la solicitud a SignPath Foundation;
+aprobación no acreditada y builds de prueba sin firma de MACE. No publicar
+nuevas releases con binarios de terceros hasta cerrar la revisión legal.
+Esta restricción no impide mantener público el código fuente.
 
-## Características
+## Características y límites
 
-Uso de CPU, RAM y GPU. 
-Temperatura y potencia de CPU, y temperatura, potencia y ventilador de algunas GPU.
-Sin instalación manual de controladores ni SDK por parte del usuario: el instalador de MACE incluye lo necesario. 
+- Uso de CPU y RAM mediante Windows; enumeración y gestión manual de procesos.
+- Temperatura/potencia CPU mediante el helper LibreHardwareMonitor, cuando
+  existen sensores compatibles, acceso suficiente y PawnIO operativo.
+- GPU NVIDIA mediante NVML, Intel mediante IGCL y LHM como respaldo; Radeon
+  mediante LHM, con límites de cobertura y ámbito de potencia documentados.
+- Micro-HUD para escritorio, alertas e historial/caja negra local. Superposición
+  sobre juegos de pantalla completa: **NO VERIFICADO**.
+- La finalización de programas del usuario requiere su confirmación. MACE
+  gestiona automáticamente el cierre/recuperación de su propio helper.
 
-## Requisitos
+No se ofrece consumo eléctrico total del equipo ni compatibilidad universal
+de sensores. Preview y datos simulados no acreditan funcionamiento físico.
+Consultar [compatibilidad y límites nativos](native/docs/HARDWARE_COMPATIBILITY.md).
 
-Windows 10 o 11, x64.
-Permisos de administrador: MACE los solicita al abrirse para leer sensores de CPU.
+## Requisitos y ejecutables
 
-## Ejecutables
+Windows 10/11 de 64 bits y controladores del fabricante compatibles.
+El launcher principal solicita elevación; eso no garantiza por sí solo una
+lectura válida. CPU puede quedar en N/D si falta PawnIO, permisos o un sensor.
+El helper es autocontenido: no se exige instalar un SDK .NET para ejecutarlo.
 
-El empaquetado `app-image` genera dos accesos en `packaging/dist/MACE/`:
+El empaquetado app-image contiene:
 
-- `MACE.exe`: datos reales con la DLL verificada; solicita permisos de administrador mediante su manifiesto.
-- `MACE-Preview.exe`: escenario simulado para revisar la interfaz sin DLL ni permisos de administrador.
+| Archivo | Función |
+|---|---|
+| `MACE.exe` | Interfaz con telemetría real; manifiesto requireAdministrator |
+| `MACE-Preview.exe` | Interfaz simulada, sin cargar la DLL de sensores ni solicitar administrador |
+| `app/mace_native.dll` | Biblioteca nativa, ABI 1.5 |
+| `app/lhm/` | Helper 1.1.1, protocolo privado 2 y runtime/dependencias |
+| `runtime/`, `app/*.jar` | Java y dependencias de la aplicación |
+| `app/prerequisites/PawnIO_setup.exe` | Instalador oficial intacto, con pin y firma upstream verificados por el empaquetado |
 
-Distribuya la **carpeta MACE completa** o comprímala como ZIP; los ejecutables solos no contienen el runtime ni las dependencias. Los binarios generados se excluyen del repositorio Git.
+La carpeta completa es necesaria; copiar un launcher aislado no incluye su
+runtime. El flujo actual de MACE no ejecuta el instalador de PawnIO por sí
+solo. El instalador definitivo Inno y el encadenamiento automático de PawnIO
+**no están implementados/validados como resultado de este paso**; no se
+promete instalación automática ni que no haga falta preparar ese requisito.
 
-## Descarga
+## Descargas y estado de las releases
 
-La página de descarga es <https://danielddey.github.io/MACE/> (carpeta `docs/`, publicada por GitHub Pages en cada cambio de `main`). Ofrece el `MACE-Setup.exe` de la última versión estable de [Releases](https://github.com/DanielDdeY/MACE/releases).
+El contenido de la página de descargas está en [docs/index.html](docs/index.html).
+La URL indicada por el borrador es <https://danielddey.github.io/MACE/>;
+su despliegue actualizado queda pendiente de la integración/publicación por
+el mantenedor. Esta entrega solo modifica la rama de trabajo.
 
-Sin pasos extra, MACE muestra uso de CPU, RAM, procesos y GPU NVIDIA/Intel. La temperatura y la potencia de la CPU son **opcionales**: requieren el controlador PawnIO (su instalador oficial va incluido, sin modificar, en `app\prerequisites\`; MACE nunca lo ejecuta por su cuenta) y abrir MACE como administrador.
+Las releases `v1.0.0`, `v1.1.0-rc3` y `v1.1.0` son anteriores a LHM según el
+usuario y **no son base validada de la nueva distribución**. El mantenedor
+las pasó a borrador (confirmado por el usuario; B18).
 
-## Flujo de trabajo del equipo
+Plataformas: **Windows 10/11 x64** con instalador en pruebas
+([installer/](installer/README.md), aún sin publicar); **Linux** en
+planificación (hito v1.2, requiere una capa nativa propia); macOS no previsto.
+[Historial de releases](https://github.com/DanielDdeY/MACE/releases).
+No se ofrece automáticamente una de ellas como nueva candidata LHM.
 
-1. **Issue**: toda tarea o error se registra con la plantilla correspondiente, una etiqueta de tipo (`bug`, `enhancement`, `documentation`) y de área (`area:native`, `area:java`, `area:ui`, `area:ci-cd`), un responsable y un hito (`v1.1 Windows completo`, `v1.2 Linux`).
-2. **Rama**: se trabaja en una rama por issue (`feat/…`, `fix/…`, `docs/…`, `ci/…`), nunca directamente en `main`.
-3. **Pull request**: usa la plantilla, enlaza el issue con `Closes #N` (se cierra solo al fusionar) y pide revisión a otro integrante.
-4. **CI**: el PR solo se fusiona con el check en verde.
-5. **Entrega**: un tag de versión publica la Release automáticamente.
+## Code signing policy
 
-## Integración continua (CI)
+[Política de firma y privacidad](CODE_SIGNING_POLICY.md).
 
-`.github/workflows/build-and-test.yml` se ejecuta en cada push y pull request a `main`, en Windows con MSVC, JDK 22 y el SDK de .NET de `helper/global.json`:
-
-| Paso | Script | Comprueba |
-|---|---|---|
-| 1 | `helper/Build-Helper.ps1` | Restauración bloqueada, pruebas y publicación del helper LibreHardwareMonitor |
-| 2 | `native/scripts/test-lhm1b.ps1` | DLL perfil desarrollo y sus pruebas CTest |
-| 3 | `native/scripts/build-native.ps1` | DLL perfil producción ligada al manifiesto del helper y sus pruebas CTest |
-| 4 | `native/scripts/test-java-regression.ps1` | Pruebas JUnit de Java contra la DLL real |
-| 5 | `native/scripts/check-protected-telemetry.ps1` | Que no cambie el código de telemetría protegido (NVML, IGCL, DXGI, ABI) |
-| 6 | `native/scripts/audit-retired-providers.ps1` | Que no vuelvan proveedores de hardware retirados |
-
-Los informes de pruebas quedan como artefacto de cada ejecución en la pestaña *Actions*. No instala controladores, no se eleva y no publica binarios.
-
-## Entrega continua (CD)
-
-`.github/workflows/release-installer.yml` publica una versión al subir un tag:
-
-```powershell
-git tag v1.1.0-rc1; git push origin v1.1.0-rc1   # pre-release de prueba
-git tag v1.1.0;     git push origin v1.1.0       # versión estable (la ofrece la página de descarga)
-```
-
-```text
-tag v* ─► CI completo (compuerta) ─► helper LHM ─► DLL de producción ligada al helper
-       ─► verificación de hash, ABI y contenido ─► MACE-Setup.exe + MACE-portable.zip
-       ─► GitHub Release con SHA256SUMS ─► página de descarga (versiones estables)
-```
-
-Si cualquier prueba falla no se publica nada. Los tags con sufijo (`-rc1`, `-beta`) se publican como *pre-release* y no sustituyen la versión que ofrece la página. Pendiente: firma de código (Windows SmartScreen puede advertir) y la revisión de redistribución de PawnIO (`packaging/pawnio-2.2.0.json`).
+SignPath Foundation es el programa elegido; no consta confirmación de una
+solicitud presentada ni aceptación del proyecto. La atribución al servicio,
+los artefactos previstos y el orden de firma se describen allí de forma
+condicionada. Una suma SHA-256 identifica bytes: no sustituye una firma del
+editor, la revisión legal o una prueba funcional.
 
 ## Compilar desde el código fuente
 
-Se necesita Windows x64, Visual Studio 2022 o 2026 con MSVC y Windows SDK, CMake 3.28+, JDK 22+ y Maven. Desde la raíz del proyecto:
+**NO VERIFICADO en un clon limpio**, incluida una ruta con espacios.
+No se ha construido ni descargado nada para validar esta sección en el Paso C.
+Los procedimientos enlazados son referencias de preparación, no una receta
+certificada de release ni autorización para descargar, instalar o publicar.
 
-```powershell
-.\native\scripts\package-native.ps1
-.\packaging\package-windows.bat app-image
-```
+La fuente actual declara C17/MSVC x64, CMake 3.28+, Java release **22**,
+JavaFX **22.0.2**, AtlantaFX **2.0.1**, Mockito **5.12.0** y .NET SDK **10.0.401**
+con runtime autocontenido **10.0.12**. También se necesitan Windows SDK y Maven.
+La imagen congelada conserva su Java anterior; no se ha migrado al JDK nuevo.
 
-`package-native.ps1` compila `mace_native.dll` y el diagnóstico manual `test_mace.exe`, los agrupa en `native/dist/` y registra sus hashes. El empaquetador Windows toma el paquete nativo más reciente, comprueba su hash y ABI frente a Java, y crea ambos lanzadores. Puede fijar el paquete exacto con `MACE_NATIVE_LIB` apuntando a `bin\mace_native.dll`. Si modifica `app/`, ejecute de nuevo `package-windows.bat app-image` para actualizar los ejecutables.
+La combinación seleccionada para una candidata futura es **Temurin 25 LTS**,
+JavaFX **27.0.1.1 JAR** provisional, Mockito **5.20.0** y Byte Buddy **1.17.7**.
+La build concreta de Temurin, las descargas y los diffs siguen pendientes de
+aprobación. Compatibilidad AtlantaFX, dependency:tree y regresión de esa
+combinación: **NO VERIFICADO**. No confundir selección con implementación.
 
-La temperatura y la potencia de la CPU (Intel y AMD) y las lecturas de GPU Radeon se obtienen mediante el helper LibreHardwareMonitor (`helper/`), que se compila con el SDK de .NET indicado en `helper/global.json`. En ejecución, esas lecturas requieren el controlador PawnIO instalado y abrir MACE como administrador; sin ellos la interfaz muestra el motivo (por ejemplo, «Ejecuta MACE como administrador») en lugar de inventar valores. Las GPU NVIDIA usan NVML y las GPU Intel IGCL, con LibreHardwareMonitor como respaldo. El uso de CPU y la RAM provienen de Windows. Consulte [compatibilidad nativa](native/docs/HARDWARE_COMPATIBILITY.md).
+Preparación documentada:
 
-Para revisar el hardware sin abrir Java, ejecute `test_mace.exe` junto a la DLL del mismo paquete nativo; `native/test_main.c` es la única prueba manual nativa mantenida. Las pruebas automatizadas Java se conservan en `app/src/test/` y se ejecutan con `mvn -f app/pom.xml test`. La [guía de diagnóstico](native/docs/TEAM_DIAGNOSTIC_GUIDE.md) describe las opciones y estados de los sensores.
+1. Aprobar insumos, diffs y una variante Mono; la exclusión no se integra en
+   ninguna candidata hasta obtener los resultados físicos código 0 exigidos.
+2. Publicar primero el helper final y verificar su manifiesto; compilar después
+   la DLL de producción ligada a él. La DLL de desarrollo no se distribuye.
+3. Usar la DLL final, PawnIO oficial intacto y avisos en el staging; crear
+   runtime, launchers y app-image antes de cualquier instalador.
+4. Ejecutar la regresión con las precondiciones de integración, distinguir
+   simulación/hardware y validar manifiestos, pins y contenido del paquete.
 
-## Componentes de terceros
+Ver [plan aislado con dos variantes](helper/FASE3-PLAN-CANDIDATA-AISLADA.md),
+[comandos futuros NO VERIFICADOS](helper/FASE3-CANDIDATA-COMANDOS.md) y
+[descargas propuestas, no autorizadas por este README](helper/FASE3-CANDIDATA-DESCARGAS.md).
+El [procedimiento histórico de empaquetado](packaging/README.md) describe la
+imagen anterior; tampoco acredita por sí solo un clon limpio de la candidata.
+No se presentan los dos comandos aislados del borrador como receta completa.
 
-MACE incluye o utiliza componentes de terceros con sus propias licencias, entre ellos LibreHardwareMonitor (MPL-2.0) y el controlador PawnIO. La lista completa está en THIRD-PARTY-NOTICES.txt.
+## CI y contribuciones
 
-## Licencia
+[`build-and-test.yml`](.github/workflows/build-and-test.yml) se ejecuta en cada
+push a `main`, `develop`, `LHM_implementado` y `ci/**`, y en cada pull request a
+`main`/`develop`, en Windows con MSVC, JDK 22 (el `maven.compiler.release` del
+POM actual) y el SDK .NET fijado en `helper/global.json`:
 
-MACE se distribuye bajo la licencia MIT. Los componentes de terceros conservan sus licencias originales.
+| Job / paso | Script | Comprueba |
+|---|---|---|
+| build-and-verify 1 | `helper/Build-Helper.ps1` | Restore bloqueado, pruebas y publicación sin firma del helper LHM |
+| build-and-verify 2 | `native/scripts/test-lhm1b.ps1` | DLL perfil desarrollo y CTest |
+| build-and-verify 3 | `native/scripts/build-native.ps1` | DLL perfil producción ligada al manifiesto del helper publicado y CTest |
+| build-and-verify 4 | `native/scripts/test-java-regression.ps1` | JUnit contra la DLL de desarrollo |
+| build-and-verify 5–6 | `check-protected-telemetry.ps1`, `audit-retired-providers.ps1` | Telemetría protegida y proveedores retirados |
+| herramientas-auditoria | `helper/auditoria-licencias/test-*.py`, `test-mono-discovery.ps1` | Pruebas offline de las compuertas de descarga/metadatos y del arnés Mono, sintaxis Python y Windows PowerShell 5.1 |
+
+El CI no instala PawnIO, no se eleva, no usa hardware físico ni publica
+binarios: solo sube informes de pruebas. Un check verde **no acredita** la
+candidata Temurin 25/JavaFX 27 (sus parches de `helper/pendientes/` no están
+aplicados a esta rama), UI, administrador, hardware nuevo, licencias ni firma.
+
+[`release-installer.yml`](.github/workflows/release-installer.yml) construye el
+instalador sin firma desde un tag `v*` tras pasar el CI. **No publica GitHub
+Releases** mientras la variable de repositorio `MACE_PUBLICAR_RELEASES` no valga
+`true`; hasta entonces deja el resultado como artefacto de prueba del run, con
+retención corta. Activar esa variable corresponde al mantenedor después de la
+revisión legal. No hay pipeline SignPath implementado.
+
+Para aportar cambios, ver [CONTRIBUTING.md](CONTRIBUTING.md) y las plantillas
+del repositorio. DCO no adoptado por ahora. La integración a main la decide
+el mantenedor; no se presume configuración de protecciones o checks obligatorios.
+
+## Privacidad
+
+MACE consulta información de hardware y procesos y conserva caja negra y
+preferencias localmente. La revisión estática del código propio no identificó
+un cliente que envíe automáticamente esas métricas a un servidor. **No se ha
+verificado mediante una captura exhaustiva el tráfico o diagnóstico de terceros**,
+incluidos runtimes, controladores y sistema operativo.
+
+Los datos de procesos e informes pueden ser sensibles: revisar antes de
+compartir por [GitHub Issues](https://github.com/DanielDdeY/MACE/issues).
+No adjuntar perfiles, identidades locales, correos, SID, secretos o datos de
+máquina. Modelos CPU/GPU y mediciones pueden compartirse según la decisión
+del mantenedor. Alcance y límites en la [política](CODE_SIGNING_POLICY.md#privacidad).
+
+## Licencias
+
+Código propio bajo [MIT](LICENSE), copyright declarado en ese archivo.
+Los terceros conservan sus términos: MIT no los relicencia ni acredita su
+redistribución. [THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt) sigue
+**como borrador**, no como lista final jurídicamente aprobada. La revisión
+cualificada y los [pendientes de B](helper/PENDIENTE-FASE-3B.md) siguen abiertos.

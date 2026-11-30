@@ -63,6 +63,11 @@ class SensorReasonTest {
         assertEquals("El componente de sensores no pudo verificarse. Repara la instalación de MACE.",
                 MetricMessages.message(MetricState.HELPER_UNTRUSTED));
     }
+    @Test void unsupportedSaysTheDeviceHasNoSensor() {
+        assertEquals("Este equipo no tiene este sensor.",MetricMessages.message(MetricState.UNSUPPORTED));
+        assertEquals("Este equipo no tiene este sensor.",
+                MetricDisplay.whole(LongMetricReading.unavailable(MetricState.UNSUPPORTED),"RPM").message());
+    }
     @Test void abi14And15AcceptedWithoutChangingProviderIds() {
         MetricState[] original={MetricState.VALID,MetricState.NO_DEVICE,MetricState.NO_PROVIDER,MetricState.UNSUPPORTED,
                 MetricState.ACCESS_DENIED,MetricState.WARMING_UP,MetricState.READ_FAILED,MetricState.DEVICE_INACTIVE,MetricState.NOT_INITIALIZED};

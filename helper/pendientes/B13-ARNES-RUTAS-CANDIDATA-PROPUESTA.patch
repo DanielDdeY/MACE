@@ -1,0 +1,26 @@
+diff --git a/helper/auditoria-licencias/preparar-java-audit-candidata.py b/helper/auditoria-licencias/preparar-java-audit-candidata.py
+--- a/helper/auditoria-licencias/preparar-java-audit-candidata.py
++++ b/helper/auditoria-licencias/preparar-java-audit-candidata.py
+@@ -62,6 +62,10 @@
+                 .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();''','''return com.mace.testaudit.CandidateAudit.start(new ProcessBuilder(java, source.toString()).redirectErrorStream(true)
+                 .redirectOutput(ProcessBuilder.Redirect.DISCARD));''')],
+  'com/mace/infrastructure/nativebridge/NativeProductionPolicyTest.java':[
++ ('Path dll = repo.resolve("native/build/fase2-paso4b/prod/Release/mace_native.dll");',
++  'String productionDll = System.getProperty("mace.test.productionDll");\n        if (productionDll == null || productionDll.isBlank()) throw new AssertionError("Candidate production fixture parameter is required");\n        Path dll = Path.of(productionDll);'),
++ ('Path foreignHelper = repo.resolve("native/build/fase2-paso4b/dev/Release/lhm_fake_helper.exe");',
++  'String helperFixture = System.getProperty("mace.test.foreignHelper");\n        if (helperFixture == null || helperFixture.isBlank()) throw new AssertionError("Candidate helper fixture parameter is required");\n        Path foreignHelper = Path.of(helperFixture);'),
+  ('Process child = builder.redirectOutput(output.toFile()).start();','Process child = com.mace.testaudit.CandidateAudit.start(builder.redirectOutput(output.toFile()));')]
+ }
+ overlays=[]
+diff --git a/helper/auditoria-licencias/ejecutar-regresion-candidata.py b/helper/auditoria-licencias/ejecutar-regresion-candidata.py
+--- a/helper/auditoria-licencias/ejecutar-regresion-candidata.py
++++ b/helper/auditoria-licencias/ejecutar-regresion-candidata.py
+@@ -79,7 +79,7 @@
+     env['MACE_NATIVE_LIB']=str(dll);env['MACE_NATIVE_SHA256']=hashlib.sha256(dll.read_bytes()).hexdigest()
+     env['MACE_LHM_HELPER']=str(ROOT/'no-real-helper.exe')
+     env['MACE_WATCHDOG_FAKE_HELPER']=str(ROOT/'native/dev/Release/lhm_fake_helper.exe')
+-    audited('java-development',command+['-Pdevelopment','-Dmace.build.directory=target/candidate-development','initialize','org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test'],SOURCE/'app',env)
++    audited('java-development',command+['-Pdevelopment','-Dmace.build.directory=target/candidate-development','-Dmace.test.productionDll='+str(ROOT/'native/prod/Release/mace_native.dll'),'-Dmace.test.foreignHelper='+str(ROOT/'native/dev/Release/lhm_fake_helper.exe'),'initialize','org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test'],SOURCE/'app',env)
+     reports=list((SOURCE/'app/target/candidate-development/surefire-reports').glob('TEST-*.xml'))
+     totals={key:0 for key in ('tests','failures','errors','skipped')}
+     for report in reports:
