@@ -25,6 +25,7 @@ public final class GpuCard extends VBox implements AutoCloseable {
     private AlertLevel thermalLevel = AlertLevel.NONE;
     private final ChangeListener<MetricDisplay> temperatureListener = (obs, previous, next) -> refreshStatus();
     private final ChangeListener<Boolean> inactiveListener = (obs, previous, next) -> refreshStatus();
+    private final ChangeListener<Boolean> sharedListener = (obs, previous, next) -> refreshStatus();
 
     public GpuCard(GpuCardViewModel model) {
         this.model = Objects.requireNonNull(model, "model no puede ser null");
@@ -54,6 +55,7 @@ public final class GpuCard extends VBox implements AutoCloseable {
         getChildren().add(grid);
         model.temperatureProperty().addListener(temperatureListener);
         model.inactiveProperty().addListener(inactiveListener);
+        model.sharedTemperatureProperty().addListener(sharedListener);
         setThermalStatus(AlertLevel.NONE);
     }
 
@@ -72,6 +74,10 @@ public final class GpuCard extends VBox implements AutoCloseable {
         } else if (!model.temperatureProperty().get().isValid()) {
             status.setText(model.temperatureProperty().get().text());
             status.getStyleClass().add("status-muted");
+        } else if (model.sharedTemperatureProperty().get()) {
+            // Las alertas térmicas de este chip salen por la CPU: aquí no se evalúan de nuevo.
+            status.setText("Temperatura compartida con la CPU");
+            status.getStyleClass().add("status-muted");
         } else if (thermalLevel == AlertLevel.CRITICAL) {
             status.setText("Crítico");
             status.getStyleClass().add("status-critical");
@@ -88,6 +94,7 @@ public final class GpuCard extends VBox implements AutoCloseable {
     public void close() {
         model.temperatureProperty().removeListener(temperatureListener);
         model.inactiveProperty().removeListener(inactiveListener);
+        model.sharedTemperatureProperty().removeListener(sharedListener);
         name.textProperty().unbind();
         provider.textProperty().unbind();
         metrics.forEach(MetricCard::close);

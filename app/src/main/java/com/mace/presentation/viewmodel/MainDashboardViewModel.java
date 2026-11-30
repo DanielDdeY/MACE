@@ -12,6 +12,7 @@ import com.mace.domain.model.MonitoringSnapshot;
 import com.mace.domain.model.ProcessEntry;
 import com.mace.domain.model.ProcessIdentity;
 import com.mace.domain.model.ResponsivenessResult;
+import com.mace.domain.model.SharedDieGpus;
 import com.mace.domain.port.out.MonitoringPublisherPort;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -191,13 +192,16 @@ public final class MainDashboardViewModel implements AutoCloseable {
         memoryUsedPercentDisplay.set(MetricDisplay.decimal(memory.usedPercent(), "%", 1));
         memoryUsedPercentPoints.append(sequence, memory.usedPercent());
 
+        // Un sensor propio de GPU tiene prioridad sobre la temperatura de un chip compartido.
         GpuReading summaryGpu = snapshot.gpus().stream()
                 .filter(gpu -> gpu.temperatureCelsius().isValid())
                 .max(java.util.Comparator.comparingDouble(gpu -> gpu.temperatureCelsius().value()))
+                .or(() -> snapshot.gpus().stream()
+                        .filter(gpu -> SharedDieGpus.chipTemperature(gpu, cpu).isPresent()).findFirst())
                 .orElseGet(() -> snapshot.gpus().isEmpty() ? null : snapshot.gpus().getFirst());
         gpuSummaryTemperatureDisplay.set(summaryGpu == null
                 ? MetricDisplay.unavailable(MetricState.NO_DEVICE)
-                : MetricDisplay.decimal(summaryGpu.temperatureCelsius(), "°C", 1));
+                : GpuCardViewModel.temperatureDisplay(summaryGpu, cpu));
         gpuSummaryName.set(summaryGpu == null ? "No se detectaron GPU físicas"
                 : summaryGpu.adapter().displayName());
 
@@ -207,7 +211,7 @@ public final class MainDashboardViewModel implements AutoCloseable {
             if (card == null) {
                 card = new GpuCardViewModel(reading.adapterId(), HISTORY_SIZE);
             }
-            card.update(reading, sequence);
+            card.update(reading, cpu, sequence);
             nextCards.put(reading.adapterId(), card);
         }
         gpuCardsById.clear();

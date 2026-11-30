@@ -123,3 +123,7 @@ CMakeUserPresets.json
 .env.*
 !.env.example
 !.env.sample
+
+# Compilacion del coordinador PawnIO del instalador
+installer/coordinator/build/
+installer/coordinator/build-release/
