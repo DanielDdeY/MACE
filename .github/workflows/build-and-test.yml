@@ -166,6 +166,13 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\scripts\build-native.ps1 -Configuration Release -BuildDirectory .\native\build\fase2-paso4b\prod -HelperDirectory $helper
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # El paso 1 deja vivo el servidor de compilacion de .NET (VBCSCompiler). SingleInstanceProcessTest
+      # revisa los procesos descendientes y a veces lo tomaba por un hijo de MACE (#45).
+      - name: Cerrar servidor de compilacion de .NET
+        run: |
+          Push-Location helper; dotnet build-server shutdown; $code = $LASTEXITCODE; Pop-Location
+          if ($code -ne 0) { exit $code }
+
       # 4. Regresion Java con la DLL de desarrollo (FFM habilitado por el pom).
       - name: Ejecutar pruebas Java
         run: |
