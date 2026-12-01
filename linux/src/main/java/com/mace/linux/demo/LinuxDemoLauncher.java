@@ -10,14 +10,24 @@ import java.util.Locale;
 /** Separate Linux entry: real data is never silently replaced by Preview. */
 public final class LinuxDemoLauncher {
     private static boolean realMode;
+    private static boolean nativeMode;
+    private static NativeRealSession nativeSession;
     private LinuxDemoLauncher() { }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1 || !java.util.Set.of("--preview", "--check-preview", "--real", "--check-real", "--check-fixtures").contains(args[0])) {
-            throw new IllegalArgumentException("Usa --real, --preview, --check-real, --check-preview o --check-fixtures.");
+        if (args.length != 1 || !java.util.Set.of("--preview", "--check-preview", "--real", "--check-real", "--check-fixtures",
+                "--native-real", "--check-native", "--check-native-codec", "--check-native-ffi").contains(args[0])) {
+            throw new IllegalArgumentException("Modo Linux desconocido; consulta run-demo.sh --help.");
         }
         if (args[0].equals("--check-fixtures")) { SensorChecks.run(); return; }
-        realMode = args[0].equals("--real") || args[0].equals("--check-real");
+        if (args[0].equals("--check-native-codec")) { NativeCpuRamChecks.codec(); return; }
+        if (args[0].equals("--check-native-ffi")) {
+            try { NativeCpuRamChecks.fixture(java.nio.file.Path.of(System.getProperty("mace.linux.native.fixture",""))); }
+            catch (RuntimeException | LinkageError error) { throw new IllegalStateException("No se pudo ejecutar el fixture FFM Linux."); }
+            return;
+        }
+        nativeMode=args[0].equals("--native-real") || args[0].equals("--check-native");
+        realMode = nativeMode || args[0].equals("--real") || args[0].equals("--check-real");
         // Validate before the toolkit starts; unknown scenarios must not silently fall back.
         if (!realMode) { scenario(); seed(); }
         if (args[0].equals("--check-preview")) {
@@ -27,13 +37,21 @@ public final class LinuxDemoLauncher {
         if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).equals("linux")) {
             throw new IllegalStateException("Los sensores y la ventana son solo para Linux; las comprobaciones simuladas son portables.");
         }
+        if (args[0].equals("--check-native")) { NativeCpuRamChecks.real(); return; }
         if (args[0].equals("--check-real")) { checkReal(); return; }
         System.out.println("MACE_LINUX mode=" + (realMode ? "REAL simulated=0" : "PREVIEW simulated=1")
-                + " windows_native_loaded=0 blackbox_persistence=0");
-        Application.launch(LinuxPreviewApplication.class);
+                + " backend=" + (nativeMode ? "C" : "JAVA") + " windows_native_loaded=0 blackbox_persistence=0");
+        if (nativeMode) nativeSession=new NativeRealSession(); // Load/verify C before JavaFX starts.
+        try { Application.launch(LinuxPreviewApplication.class); }
+        finally { if (nativeSession!=null) nativeSession.close(); }
     }
 
     static boolean realMode() { return realMode; }
+    static boolean nativeMode() { return nativeMode; }
+    static DemoSession nativeSession() {
+        if (nativeSession==null) throw LinuxNativeCodec.failure();
+        return nativeSession;
+    }
 
     private static String decimal(com.mace.domain.model.MetricReading value) {
         return value.state() + (value.isValid() ? "=" + String.format(Locale.ROOT, "%.2f", value.value()) : "");
