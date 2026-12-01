@@ -147,7 +147,8 @@ jobs:
           # (xdg-desktop-menu) falla. En Ubuntu, Debian o Mint con escritorio ya existen.
           sudo mkdir -p /etc/xdg/menus/applications-merged /usr/share/applications /usr/share/desktop-directories
           sudo apt-get install -y ./linux/target/dist/mace_*_amd64.deb
-          ls /usr/share/applications | grep -i mace
+          find /usr/share/applications /usr/local/share/applications -iname '*mace*' 2>/dev/null || true
+          dpkg -L mace | grep -E '\.desktop$' || true
           launcher=$(dpkg -L mace | grep -E '/bin/MACE$')
           echo "Launcher: $launcher"
           "$launcher" --check-preview
