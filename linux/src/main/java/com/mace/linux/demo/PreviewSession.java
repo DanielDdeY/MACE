@@ -18,7 +18,7 @@ import com.mace.infrastructure.telemetry.SubmissionTelemetryPublisher;
 import java.time.Clock;
 
 /** Simulation only: no native adapter, Windows instance reservation or persistent sink. */
-final class PreviewSession implements AutoCloseable {
+final class PreviewSession implements DemoSession {
     final SubmissionTelemetryPublisher publisher = new SubmissionTelemetryPublisher();
     final MonitoringService monitoring;
     final TerminateProcessService termination;
@@ -34,6 +34,9 @@ final class PreviewSession implements AutoCloseable {
                 blackbox, publisher);
     }
 
+    @Override public MonitoringService monitoring() { return monitoring; }
+    @Override public TerminateProcessService termination() { return termination; }
+    @Override public SubmissionTelemetryPublisher publisher() { return publisher; }
     @Override public void close() {
         try { monitoring.close(); }
         finally { publisher.close(); }

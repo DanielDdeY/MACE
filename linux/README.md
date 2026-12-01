@@ -1,8 +1,11 @@
-# MACE Linux demo — Paso 1: Preview
+# MACE Linux demo — Paso 2: sensores reales y respaldo Preview
 
-**Solo simulación.** Todavía no lee CPU, RAM o GPU físicas. No usa la DLL
-Windows, LHM, helper .NET, PawnIO ni permisos de administrador. Los sensores
-reales y NVML se implementan en el Paso 2.
+**Real por defecto; Preview siempre explícito.** Lee CPU/RAM mediante `/proc`,
+temperatura por hwmon y NVIDIA por NVML del driver instalado. Potencia CPU por
+RAPL es opcional y depende de permisos. No usa DLL Windows, LHM, helper .NET ni
+PawnIO, no instala drivers y no exige administrador para abrir la interfaz.
+El usuario confirmó que el Preview del Paso 1 abrió y cerró correctamente;
+los sensores físicos nuevos siguen pendientes de su comprobación en Mint.
 
 ## 1. Llevar las fuentes a Mint
 
@@ -65,7 +68,7 @@ que tú decidas ejecutarlo: `sudo apt install maven`. El agente no lo ejecuta.
 No instales paquetes GTK a ciegas: si el preflight informa de alguna biblioteca
 ausente, entrega su nombre antes de cambiar el sistema.
 
-## 3. Comprobación y arranque, en este orden
+## 3. Comprobación y arranque real, en este orden
 
 Vuelve a la carpeta de fuentes MACE y define una variable solo de esa terminal:
 
@@ -81,30 +84,42 @@ GTK/X11. No instala, cambia permisos, abre la UI ni mide sensores. Resultado
 esperado: `PREFLIGHT PASS ... gui_tested=0 sensors_tested=0`, código **0**.
 Código **2** significa requisito pendiente, no una medición física fallida.
 
-Después, compilación y comprobación de cuatro ciclos simulados sin ventana:
+Después, compilación y comprobación de archivos/sensores **simulados** sin ventana:
 
 ```bash
-bash linux/run-demo.sh --java-home "$DEMO_JDK" --check-preview
+bash linux/run-demo.sh --java-home "$DEMO_JDK" --check-fixtures
 ```
 
 Maven descarga dependencias y plugins **solo desde Maven Central**. Su caché
 es `linux/.m2/repository`; los resultados quedan en `linux/target`. No reutiliza
 candidatas Windows ni modifica la caché Maven del usuario. Se usan settings
 propios tanto para configuración global como de usuario.
-Resultado esperado: `PASS preview_pipeline=4 simulated=1 ...`, código **0**.
+Resultado esperado: `PASS sensor_fixtures=18 simulated=1 ...`, código **0**.
 Esto **no acredita** que JavaFX haya renderizado ni que funcionen los sensores.
 
-Abrir la ventana con las dependencias ya resueltas:
+Comprobar CPU/RAM y la NVIDIA **físicas**, tres muestras separadas por un segundo:
 
 ```bash
-bash linux/run-demo.sh --java-home "$DEMO_JDK" --preview --offline
+bash linux/run-demo.sh --java-home "$DEMO_JDK" --check-real --require-nvidia --offline
+```
+
+La primera muestra de uso CPU y RAPL puede ser WARMING_UP. Después deben ser
+válidos uso/temperatura de CPU y RAM; `--require-nvidia` exige temperatura y
+VRAM total válidas en la NVIDIA. No exige potencia CPU ni uso/fan/potencia GPU.
+Resultado esperado: `PASS real_cpu_ram=1 nvidia_temp_vram=1 ...`, código **0**.
+Si falla, enviar los estados: no elevar la app ni instalar drivers a ciegas.
+
+Abrir la ventana real con las dependencias ya resueltas:
+
+```bash
+bash linux/run-demo.sh --java-home "$DEMO_JDK" --real --offline
 ```
 
 Si al abrir falla Prism/OpenGL o aparece una ventana vacía, cierra esa
 ejecución manualmente y prueba el respaldo por software:
 
 ```bash
-bash linux/run-demo.sh --java-home "$DEMO_JDK" --preview --offline --software
+bash linux/run-demo.sh --java-home "$DEMO_JDK" --real --offline --software
 ```
 
 No ejecutar dos instancias a la vez: la reserva de instancia Linux se ha
@@ -112,23 +127,55 @@ diferido. No uses sudo para solucionar errores gráficos.
 
 ## 4. Qué comprobar visualmente y qué devolver
 
-- La ventana muestra **MACE Linux - PREVIEW - DATOS SIMULADOS** y una franja
-  permanente que identifica CPU, RAM, GPU y procesos como simulados.
-- El escenario predeterminado `DUAL_GPU` enseña dos GPU simuladas; sus nombres
-  y cifras **no identifican** la HD 5500 o 920M físicas del equipo.
-- Cambian las cifras y gráficas; puedes navegar por CPU, RAM, GPU y Micro-HUD.
-  Si aparece el HUD flotante, sus cifras también son simuladas.
-- Caja negra sin persistencia; sin botón de instalación PawnIO. Las acciones
-  de procesos afectan únicamente al adaptador simulado, nunca a procesos reales.
+- Con `--real`, el título es **MACE Linux - DATOS REALES**. Uso/temperatura CPU
+  y RAM deben cambiar; cada campo sin soporte o permisos muestra N/D.
+- Deben aparecer Intel y NVIDIA separadas. La Intel HD 5500 puede quedar en N/D
+  si no expone sensores propios; no hereda la temperatura CPU ni RAM como VRAM.
+- En la 920M se esperan temperatura y VRAM; GPU-Util, Fan y Power pueden ser
+  UNSUPPORTED según los datos aportados por el usuario. No es un fallo global.
+- Los procesos reales se consultan sin terminarlos. RSS se usa como memoria
+  residente; Private Bytes y respuesta de ventanas no se simulan. No hay
+  columna de terminación ni respuesta Win32 en modo real.
+- Caja negra sin persistencia; sin botón PawnIO. Dashboard y HUD comparten
+  un único sondeo; en modo real no contienen valores de los mocks.
 - Cierra con la X; la ventana y el HUD deben cerrarse y volver a la terminal.
 
-Devuelve: salida del preflight y de `--check-preview`, si abrió el dashboard,
+Devuelve: salida del preflight y de `--check-real --require-nvidia`, si abrió el dashboard,
 si necesitó `--software` y si cerró correctamente. Si falla, copia el texto
 del error saneado, omitiendo rutas personales e identidades locales.
 Las preferencias del HUD pueden guardarse mediante Java Preferences en la
 carpeta personal de Mint; no se configura acceso root ni persistencia de métricas.
 
-## 5. Errores previstos
+## 5. Potencia CPU opcional y respaldo Preview
+
+Sin tocar permisos, puede quedar como N/D por ACCESS_DENIED o NO_PROVIDER.
+Eso no bloquea la demo ni obliga a ejecutar la interfaz como root.
+Para consultar nombres hwmon y permisos efectivos:
+
+```bash
+bash linux/sensors-info.sh
+```
+
+El script **solo imprime** propuestas `sudo chmod a+r -- <energy_uj>` y su
+restauración al modo original para zonas RAPL package detectadas. No ejecuta
+sudo ni chmod. Si decides aplicar una propuesta, **a+r permite leer energía
+a todos los usuarios locales y puede facilitar inferencias de actividad**.
+Restaura el modo original al terminar; normalmente el permiso se recrea al
+reiniciar o recargar el driver, pero no se ha comprobado en esta laptop.
+No cambies directorios, todos los archivos de sysfs ni permisos permanentemente.
+No es necesario ejecutar estos comandos para aprobar CPU/RAM/NVIDIA de la demo.
+
+Si algo falla en vivo, cierra la ventana antes de abrir el respaldo explícito:
+
+```bash
+bash linux/run-demo.sh --java-home "$DEMO_JDK" --preview --offline
+```
+
+En Preview todos los datos y procesos son simulados, hay franja de aviso y
+escenario DUAL_GPU; el HUD también muestra esos datos simulados. Si lo necesita,
+añade `--software`. No hay cambio automático de real a Preview ante un error.
+
+## 6. Errores previstos
 
 | Error | Qué hacer |
 |---|---|
@@ -137,10 +184,15 @@ carpeta personal de Mint; no se configura acceso root ni persistencia de métric
 | Falta DISPLAY | Abrir una terminal de la sesión gráfica X11; no inventar `DISPLAY=:0` ni usar sudo |
 | Biblioteca GTK/X11 ausente | Entregar la línea `LIBRARY ... found=0`; no instalar drivers para resolver un error de JavaFX |
 | Prism/GL no inicializa | Probar `--software`; anotar si fue necesario |
-| Maven falla en `--offline` | Repetir `--check-preview` sin `--offline` con acceso a Central, luego reabrir |
-| `--real` devuelve 2 | Es intencionado: el Paso 1 todavía no implementa sensores reales |
+| Maven falla en `--offline` | Repetir `--check-fixtures` sin `--offline` con acceso a Central, luego reabrir |
+| `--check-real` no pasa | Entregar estados de CPU/GPU; no cambiar permisos o drivers sin identificar la causa |
+| CPU power ACCESS_DENIED | Es opcional; consultar `sensors-info.sh` y decidir si habilitar lectura de esa zona |
+| Uso/fan/potencia NVIDIA N/D | Esperado en la 920M si devuelve NOT_SUPPORTED; temperatura/VRAM deben seguir independientes |
+| Biblioteca NVML no disponible | Confirmar el driver ya instalado y la biblioteca declarada; no copiar librerías de otra versión |
 | `bad interpreter` o permisos del `.sh` | Invocar con `bash linux/run-demo.sh`; los scripts deben conservar finales LF |
 
 No hay `.deb`, AppImage, instalador, redistribución de NVIDIA o firma de la demo.
-La interfaz, cierre, HUD y JDK 25 en Mint permanecen **NO VERIFICADOS** hasta tus
-resultados. La situación legal/SignPath de Windows no cambia con esta demo.
+El usuario confirmó apertura/cierre de Preview del Paso 1. Las lecturas físicas,
+la UI real, el HUD con datos reales, RAPL y NVML 470 permanecen **NO VERIFICADOS**
+hasta sus resultados del Paso 2. No se presume qué JDK o renderizador utilizó.
+La situación legal/SignPath de Windows no cambia con esta demo.
