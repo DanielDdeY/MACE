@@ -63,16 +63,9 @@ Source revision: 3d331e3370efb858411f19511373eff65a218701
 Embeds PawnIO module binaries as resources; source, license and build correspondence per module: PENDING (L03).
 
 Mono.Posix.NETStandard 1.0.0
-Transitive dependency of LibreHardwareMonitorLib 0.9.6. Build 16 still ships its three files in app/lhm:
-Mono.Posix.NETStandard.dll, MonoPosixHelper.dll and libMonoPosixHelper.dll.
-Project decision (L06): exclude them from the distributed package; prepared patches in helper/pendientes
-(MONO-EXCLUSION.patch, CANDIDATA-EXCLUIR-MONO.patch). Until they are excluded, license and source: PENDING.
-Authors: Microsoft
-Copyright: © Microsoft Corporation. All rights reserved.
-License: Not declared in package metadata
-Project: https://go.microsoft.com/fwlink/?linkid=869051
-Source: Not declared
-Source revision: Not declared
+Not distributed. Transitive dependency of LibreHardwareMonitorLib 0.9.6, excluded from the helper
+with ExcludeAssets="all" (project decision L06, approved 2026-11-30). packaging/verify-runtime.ps1
+rejects Mono.Posix.NETStandard.dll, MonoPosixHelper.dll and libMonoPosixHelper.dll if they reappear.
 
 RAMSPDToolkit-NDD 1.4.2
 Authors: RAMSPDToolkit-NDD

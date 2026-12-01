@@ -50,4 +50,8 @@ $forbiddenJars=@('junit','mockito','byte-buddy','opentest','apiguardian','junit-
 foreach ($jar in @($names | Where-Object { $_ -match '\.jar$' })) {
     foreach ($term in $forbiddenJars) { if ($jar -like "$term*") { throw "Dependencia de pruebas: $jar" } }
 }
+# L06: decision EXCLUIR Mono. Sus tres archivos no pueden viajar en el paquete.
+foreach ($name in $names) {
+    if ($name -match '^lhm/(Mono\.Posix\.NETStandard|MonoPosixHelper|libMonoPosixHelper)\.dll$') { throw "Mono excluido del paquete (L06): $name" }
+}
 Write-Host ("Runtime verificado: {0} archivos y los cinco componentes obligatorios." -f $names.Count)

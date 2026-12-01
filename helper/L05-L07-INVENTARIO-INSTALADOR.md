@@ -40,7 +40,7 @@ Puntos de `docs/PENDIENTES_L.md` que atiende:
 | BlackSharp.Core, DiskInfoToolkit, RAMSPDToolkit-NDD | `app/lhm/` | 3 | 1.0.7, 1.1.2 y 1.4.2 | MPL-2.0 | Fuente y revisión en los avisos | L06 |
 | HidSharp | `app/lhm/` | 1 | 2.6.4 | Texto propio | `third-party/HidSharp-LICENSE.txt` | L06 |
 | System.CodeDom, System.IO.Ports, System.Management | `app/lhm/` | 3 | 10.0.2, 10.0.3 y 10.0.2 | MIT | `third-party/*-THIRD-PARTY-NOTICES.TXT` | — |
-| **Mono.Posix.NETStandard** | `app/lhm/` | **3** | 1.0.0, dependencia transitiva de LHM | No declarada en el paquete | Solo mención | **L06: la decisión es EXCLUIR y sigue dentro** |
+| Mono.Posix.NETStandard | `app/lhm/` en la construcción 16 | 3 | 1.0.0, dependencia transitiva de LHM | No declarada en el paquete | — | **Excluido** desde `feat/excluir-mono` (ver `helper/L06-EXCLUIR-MONO.md`) |
 | Instalador de PawnIO | `app/prerequisites/` | 1 | 2.2.0, hash fijado y firma del autor | Por revisar | Mención y hash | **L02** |
 | Cabecera IGCL de Intel | compilada en `mace_native.dll` | — | Copia en el repositorio | Texto de Intel | `third-party/Intel-IGCL-LICENSE.txt` | L05 |
 | CRT estático de MSVC | dentro de `mace_native.dll` y del coordinador | — | MSVC 19.52 (Visual Studio 18, toolset 14.52), `/MT` | Términos del toolchain | **Faltaba**; ahora en los avisos | **L05** |
