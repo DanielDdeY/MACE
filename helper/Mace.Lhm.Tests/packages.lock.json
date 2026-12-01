@@ -181,7 +181,8 @@
         "type": "Project",
         "dependencies": {
           "LibreHardwareMonitorLib": "[0.9.6, 0.9.6]",
-          "Mace.Lhm.Protocol": "[1.0.0, )"
+          "Mace.Lhm.Protocol": "[1.0.0, )",
+          "Mono.Posix.NETStandard": "[1.0.0, 1.0.0]"
         }
       },
       "mace.lhm.protocol": {
