@@ -199,6 +199,7 @@ class MainDashboardPresentationTest {
             MetricDisplay summary = fixture.viewModel.gpuSummaryTemperatureDisplayProperty().get();
             assertEquals(47.4, summary.value().orElseThrow());
             assertEquals(MetricMessages.SHARED_CHIP_TEMPERATURE, summary.message());
+            assertEquals(6.0, fixture.viewModel.gpuSummaryUsageDisplayProperty().get().value().orElseThrow());
             GpuCardViewModel card = fixture.viewModel.gpuCards().getFirst();
             assertTrue(card.sharedTemperatureProperty().get());
             assertEquals("47.4 °C", card.temperatureProperty().get().text());

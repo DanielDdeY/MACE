@@ -9,7 +9,7 @@ import javafx.scene.shape.*;
  *
  * Dibujados a mano con formas basicas de JavaFX (Rectangle, Circle, Line, Polyline) en
  * vez de un archivo SVG o una libreria de iconos externa, para no agregar ninguna
- * dependencia nueva al pom.xml. El color se controla por completo desde dark-theme.css
+ * dependencia nueva al pom.xml. El color se controla por completo desde mace.css
  * via la clase "nav-icon" (cambia solo con :hover/:selected del boton contenedor).
  */
 public final class NavIcon {
