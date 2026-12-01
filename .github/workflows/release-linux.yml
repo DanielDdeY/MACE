@@ -1,0 +1,181 @@
+name: Entrega continua - Paquete de Linux
+
+# Construye MACE para Linux x86_64: paquete .deb (Ubuntu, Debian, Mint) y carpeta
+# portable .tar.gz.
+#
+# Flujo: backend C de linux/native (CMake + CTest) -> modulo Java de linux/ (Maven)
+# -> comprobaciones sin hardware (codec, FFM, Preview) -> runtime Java con jlink ->
+# jpackage (app-image, .tar.gz y .deb) -> instalar el .deb en el runner y probar el
+# launcher instalado -> SHA-256 -> Release.
+#
+# Igual que el instalador de Windows (release-installer.yml): un push a
+# feat/linux-paquete** o una ejecucion manual deja solo un artefacto de prueba con
+# retencion corta. Solo un tag v* con la variable de repositorio
+# MACE_PUBLICAR_RELEASES = 'true' sube los archivos a la GitHub Release.
+# Sin firma de codigo. NVML no se incluye: se carga del controlador instalado.
+
+on:
+  push:
+    tags: [ 'v*' ]
+    branches: [ 'feat/linux-paquete**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # Compuerta de las versiones publicables: el mismo CI que el instalador de Windows.
+  ci:
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/build-and-test.yml
+
+  linux:
+    needs: ci
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      JLINK_MODULES: java.base,java.datatransfer,java.desktop,java.logging,java.naming,java.net.http,java.prefs,java.scripting,java.security.sasl,java.xml,jdk.unsupported
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+
+      # jpackage exige version numerica: v1.1.1-rc1 -> 1.1.1. Fuera de un tag, 1.0.0.
+      - name: Version desde el tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            echo "MACE_APP_VERSION=1.0.0" >> "$GITHUB_ENV"
+            echo "MACE_PRERELEASE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if [[ ! "$TAG" =~ ^[vV]([0-9]+(\.[0-9]+){0,2})(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::El tag $TAG debe tener la forma v1.2.3 o v1.2.3-rc1."
+            exit 1
+          fi
+          echo "MACE_APP_VERSION=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+          if [[ -n "${BASH_REMATCH[3]}" ]]; then echo "MACE_PRERELEASE=1"; else echo "MACE_PRERELEASE=0"; fi >> "$GITHUB_ENV"
+
+      - name: Backend C (CMake y CTest)
+        run: |
+          cmake -S linux/native -B linux/target/native -DCMAKE_BUILD_TYPE=Release \
+            -DML_PORTABLE_TESTS_ONLY=OFF -DBUILD_TESTING=ON
+          cmake --build linux/target/native --parallel 2
+          (cd linux/target/native && ctest --output-on-failure)
+          test -f linux/target/native/libmace_linux.so
+
+      - name: Modulo Java de Linux (Maven)
+        run: |
+          mvn -B -ntp -f linux/pom.xml -Plinux package dependency:copy-dependencies \
+            "-DoutputDirectory=$PWD/linux/target/deps"
+          ls linux/target/mace-linux-demo-*.jar linux/target/deps
+
+      # Mismas comprobaciones que linux/test-native.sh, salvo los sensores reales.
+      - name: Comprobaciones sin hardware (codec, FFM y Preview)
+        run: |
+          cp="linux/target/native-classes:$(ls linux/target/deps/*.jar | paste -sd:)"
+          java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.NativeCpuRamChecks --codec
+          java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.NativeCpuRamChecks \
+            --fixture "$PWD/linux/target/native/tests/libml_abi_fixture.so"
+          java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.LinuxDemoLauncher --check-preview
+
+      - name: Runtime Java (jlink)
+        run: |
+          jlink --add-modules "$JLINK_MODULES" --strip-debug --no-header-files --no-man-pages \
+            --output linux/target/runtime
+          linux/target/runtime/bin/java -version
+
+      # Lo que viaja en el paquete: la app, sus dependencias runtime, la biblioteca C
+      # propia, la licencia de MACE y los avisos de terceros de Linux.
+      - name: Preparar archivos del paquete
+        run: |
+          input=linux/target/input
+          mkdir -p "$input"
+          cp linux/target/mace-linux-demo-*.jar linux/target/deps/*.jar "$input/"
+          cp linux/target/native/libmace_linux.so "$input/"
+          cp LICENSE "$input/LICENSE.txt"
+          cp linux/THIRD-PARTY-NOTICES-LINUX.txt "$input/THIRD-PARTY-NOTICES.txt"
+          echo "MACE_MAIN_JAR=$(basename linux/target/mace-linux-demo-*.jar)" >> "$GITHUB_ENV"
+          ls -la "$input"
+
+      - name: App-image y carpeta portable (.tar.gz)
+        run: |
+          jpackage --type app-image --name MACE --app-version "$MACE_APP_VERSION" \
+            --vendor "Equipo MACE" --description "Monitor de hardware y procesos" \
+            --input linux/target/input --main-jar "$MACE_MAIN_JAR" \
+            --main-class com.mace.linux.demo.LinuxDemoLauncher \
+            --java-options "--enable-native-access=ALL-UNNAMED" \
+            --java-options '-Dmace.linux.native.lib=$APPDIR/libmace_linux.so' \
+            --runtime-image linux/target/runtime \
+            --icon app/src/main/resources/images/mace-icon-256.png \
+            --dest linux/target/dist
+          tar -C linux/target/dist -czf "linux/target/dist/MACE-${MACE_APP_VERSION}-linux-x64.tar.gz" MACE
+
+      - name: Paquete .deb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fakeroot
+          jpackage --type deb --app-image linux/target/dist/MACE --name MACE \
+            --app-version "$MACE_APP_VERSION" --vendor "Equipo MACE" \
+            --description "Monitor de hardware y procesos: CPU, RAM, GPU y procesos" \
+            --license-file LICENSE --about-url https://github.com/DanielDdeY/MACE \
+            --linux-package-name mace --linux-app-category utils \
+            --linux-menu-group "System;Monitor;" --linux-shortcut \
+            --linux-package-deps "libgtk-3-0t64 | libgtk-3-0, libxtst6, libxi6, libxrender1" \
+            --dest linux/target/dist
+          ls -la linux/target/dist
+
+      # Prueba del paquete real: el launcher instalado debe cargar la biblioteca C
+      # empaquetada y leer CPU/RAM del runner. No exige temperatura ni GPU.
+      - name: Instalar el .deb y probar el launcher instalado
+        run: |
+          sudo apt-get install -y ./linux/target/dist/mace_*_amd64.deb
+          launcher=$(dpkg -L mace | grep -E '/bin/MACE$')
+          echo "Launcher: $launcher"
+          "$launcher" --check-preview
+          "$launcher" --check-native
+          sudo apt-get remove -y mace
+
+      - name: SHA-256
+        run: |
+          cd linux/target/dist
+          sha256sum mace_*_amd64.deb MACE-*-linux-x64.tar.gz | tee SHA256SUMS-MACE-linux.txt
+
+      - name: Guardar el paquete como artefacto de prueba (publicacion bloqueada)
+        if: github.ref_type != 'tag' || vars.MACE_PUBLICAR_RELEASES != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mace-linux-prueba-${{ github.run_number }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            linux/target/dist/mace_*_amd64.deb
+            linux/target/dist/MACE-*-linux-x64.tar.gz
+            linux/target/dist/SHA256SUMS-MACE-linux.txt
+
+      # El flujo de Windows publica en la misma release; quien llegue primero la crea.
+      - name: Publicar en GitHub Releases
+        if: github.ref_type == 'tag' && vars.MACE_PUBLICAR_RELEASES == 'true'
+        run: |
+          files=(linux/target/dist/mace_*_amd64.deb linux/target/dist/MACE-*-linux-x64.tar.gz
+                 linux/target/dist/SHA256SUMS-MACE-linux.txt)
+          flags=(--verify-tag --title "MACE $TAG" --notes-file .github/release-notes.md)
+          if [[ "$MACE_PRERELEASE" == 1 ]]; then flags+=(--prerelease); fi
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" "${flags[@]}" || true
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "${files[@]}"

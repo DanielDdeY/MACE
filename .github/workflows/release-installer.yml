@@ -188,27 +188,13 @@ jobs:
             'packaging\dist\MACE-build-tools.txt',
             'packaging\dist\SHA256SUMS-MACE.txt'
           )
-          $notes = @"
-          ## Instalacion
-          1. Descarga **MACE-Setup.exe** (Windows 10/11 de 64 bits) e instalalo.
-          2. Abre MACE. Uso de CPU, RAM, procesos y GPU NVIDIA/Intel funcionan sin pasos extra.
-
-          ## Temperatura y potencia de CPU (opcional)
-          Requieren el controlador **PawnIO** y abrir MACE como administrador.
-          El instalador oficial va incluido sin modificar en ``app\prerequisites\PawnIO_setup.exe``;
-          MACE nunca lo ejecuta por su cuenta. Sin PawnIO, MACE indica el motivo en lugar de inventar valores.
-
-          ## Verificacion
-          Compara los SHA-256 con ``SHA256SUMS-MACE.txt``. Compilado en GitHub Actions desde el tag ``$env:TAG``
-          tras pasar el CI completo. ``MACE-build-tools.txt`` indica la version de Inno Setup usada.
-          Los binarios aun no tienen firma de codigo: Windows SmartScreen puede advertir.
-          "@
-          $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes', $notes)
+          # Notas compartidas con el paquete de Linux (release-linux.yml), que publica en la
+          # misma release. Quien llegue primero la crea; el otro solo sube sus archivos.
+          $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes-file', '.github/release-notes.md')
           if ($env:MACE_PRERELEASE -eq '1') { $flags += '--prerelease' }
           gh release view $env:TAG -R $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:TAG -R $env:GITHUB_REPOSITORY --clobber @files
-          } else {
-            gh release create $env:TAG -R $env:GITHUB_REPOSITORY @flags @files
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG -R $env:GITHUB_REPOSITORY @flags *> $null
           }
+          gh release upload $env:TAG -R $env:GITHUB_REPOSITORY --clobber @files
           if ($LASTEXITCODE -ne 0) { Write-Error 'No se pudo publicar en la Release.'; exit 1 }
