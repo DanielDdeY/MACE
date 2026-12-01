@@ -1,0 +1,30 @@
+MACE for Linux — THIRD-PARTY NOTICES
+Inventory of the Linux x86_64 package built by .github/workflows/release-linux.yml (2026-12-01).
+This inventory is not legal clearance.
+
+MACE (own code)
+License: MIT. The full text is LICENSE.txt in this folder.
+Includes the Java application (shared with Windows) and libmace_linux.so, the C sensor backend built
+from linux/native with the runner's GCC and linked dynamically against the system C library.
+
+Java runtime (jlink image in lib/runtime)
+Eclipse Temurin 22 (Eclipse Adoptium), installed by actions/setup-java; the exact version is printed
+by the build log ("java -version" step).
+Modules: java.base, java.datatransfer, java.desktop, java.logging, java.naming, java.net.http,
+java.prefs, java.scripting, java.security.sasl, java.xml and jdk.unsupported.
+License: GPL-2.0 with Classpath Exception; jlink keeps each module's legal files in lib/runtime/legal/.
+
+OpenJFX 22.0.2 (Linux jars: javafx-base, javafx-controls, javafx-fxml, javafx-graphics)
+Source: https://github.com/openjdk/jfx/tree/22.0.2
+License: GPL-2.0 with Classpath Exception.
+
+AtlantaFX 2.0.1
+Source: https://github.com/mkpaz/atlantafx/tree/2.0.1
+License: MIT.
+
+Not distributed
+NVIDIA NVML (libnvidia-ml.so.1) is loaded from the installed NVIDIA driver, if present.
+GTK 3 and X11 libraries are system packages declared as .deb dependencies.
+Windows components (DLL, LHM helper, PawnIO, .NET) are not part of the Linux package.
+
+Review of obligations and sufficiency of these notices: PENDING (docs/PENDIENTES_L.md, L07 and L10).

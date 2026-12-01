@@ -1,0 +1,704 @@
+/*
+ * MACE Neon: sala de control, con tema oscuro (por defecto) y claro.
+ *
+ * Fusión del logo de MACE (cian eléctrico sobre azul noche) con los dos temas de Yair:
+ * «NEON SIGNAL» (paneles con esquinas cortadas y borde superior encendido) y «VANTA / CONTROL ROOM»
+ * (grafito, violeta, Franklin Gothic en títulos, Consolas en lecturas y el termómetro de CPU).
+ *
+ * El color dice qué se mide: cian = procesador e interacción, violeta = gráficos, azul hielo =
+ * memoria. Verde, ámbar y rojo solo indican salud.
+ *
+ * Todos los colores, brillos incluidos, son variables de .root; .root.theme-light solo cambia
+ * esas variables. La consola de Inicio es una «pantalla» y se ve oscura en los dos temas.
+ * Las esquinas cortadas las dibuja Chamfer.java. Fuentes incluidas en todo Windows:
+ * Franklin Gothic Medium, Consolas y Segoe UI.
+ */
+
+.root {
+    -mace-void: #070b12;
+    -mace-ambient-1: rgba(46, 230, 240, 0.10);
+    -mace-ambient-2: rgba(169, 139, 255, 0.07);
+    -mace-rail-top: #0b1220;
+    -mace-rail-bottom: #080c14;
+    -mace-rail-line: #15212e;
+    -mace-panel: #0f1621;
+    -mace-panel-hi: #131d2b;
+    -mace-panel-low: #0b1019;
+    -mace-line: #1a2736;
+    -mace-line-2: #263a4f;
+    -mace-ink: #e6f1f8;
+    -mace-ink-bright: #effcff;
+    -mace-ink-2: #93a7bb;
+    -mace-ink-3: #5f7488;
+    -mace-neon: #2ee6f0;
+    -mace-neon-deep: #0fb2c4;
+    -mace-violet: #a98bff;
+    -mace-violet-deep: #7a5ce0;
+    -mace-ice: #63b7ff;
+    -mace-ice-deep: #3a8fe0;
+    -mace-ok: #3ddc97;
+    -mace-warn: #ffb547;
+    -mace-crit: #ff5470;
+    -mace-tint-1: rgba(46, 230, 240, 0.06);
+    -mace-tint-2: rgba(46, 230, 240, 0.12);
+    -mace-tint-3: rgba(46, 230, 240, 0.20);
+    -mace-tint-0: rgba(46, 230, 240, 0.02);
+    -mace-track: #162130;
+    -mace-plot: rgba(7, 11, 18, 0.55);
+    -mace-grid-1: rgba(46, 230, 240, 0.09);
+    -mace-grid-2: rgba(46, 230, 240, 0.05);
+    -mace-glow-neon: rgba(46, 230, 240, 0.60);
+    -mace-glow-soft: rgba(46, 230, 240, 0.25);
+    -mace-glow-value: rgba(46, 230, 240, 0.35);
+    -mace-glow-violet: rgba(169, 139, 255, 0.60);
+    -mace-glow-ice: rgba(99, 183, 255, 0.60);
+    -mace-glow-ok: rgba(61, 220, 151, 0.85);
+    -mace-glow-warn: rgba(255, 181, 71, 0.85);
+    -mace-glow-crit: rgba(255, 84, 112, 0.85);
+    -mace-shadow: rgba(0, 0, 0, 0.50);
+    -mace-danger-ink: #ff8a9d;
+    -mace-danger-tint: rgba(255, 84, 112, 0.08);
+
+    /* Consola «Mi equipo»: igual en los dos temas. */
+    -mace-hero-ink: #e6f1f8;
+    -mace-hero-ink-bright: #f2fdff;
+    -mace-hero-ink-2: #93a7bb;
+    -mace-hero-line: #263a4f;
+    -mace-hero-neon: #2ee6f0;
+    -mace-hero-ok: #3ddc97;
+    -mace-hero-warn: #ffb547;
+    -mace-hero-crit: #ff5470;
+
+    -color-bg-default: -mace-panel;
+    -color-bg-subtle: -mace-panel-low;
+    -color-bg-overlay: -mace-panel-hi;
+    -color-border-default: -mace-line-2;
+    -color-border-muted: -mace-line;
+    -color-fg-default: -mace-ink;
+    -color-fg-muted: -mace-ink-2;
+    -color-fg-subtle: -mace-ink-3;
+    -color-accent-fg: -mace-neon;
+    -color-accent-emphasis: -mace-neon-deep;
+    -color-accent-muted: -mace-glow-soft;
+    -color-accent-subtle: -mace-tint-2;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+.root.theme-light {
+    -mace-void: #edf2f7;
+    -mace-ambient-1: rgba(10, 169, 187, 0.09);
+    -mace-ambient-2: rgba(118, 86, 224, 0.06);
+    -mace-rail-top: #f9fbfd;
+    -mace-rail-bottom: #eef3f8;
+    -mace-rail-line: #d9e2ec;
+    -mace-panel: #ffffff;
+    -mace-panel-hi: #ffffff;
+    -mace-panel-low: #f3f6fa;
+    -mace-line: #dbe3ec;
+    -mace-line-2: #c3cfdc;
+    -mace-ink: #13212f;
+    -mace-ink-bright: #0a1622;
+    -mace-ink-2: #4c5f73;
+    -mace-ink-3: #7b8c9e;
+    -mace-neon: #0aa9bb;
+    -mace-neon-deep: #078797;
+    -mace-violet: #7656e0;
+    -mace-violet-deep: #5c40c4;
+    -mace-ice: #2f86e0;
+    -mace-ice-deep: #1f6bc0;
+    -mace-ok: #138f5a;
+    -mace-warn: #b06800;
+    -mace-crit: #d42f4a;
+    -mace-tint-1: rgba(10, 169, 187, 0.07);
+    -mace-tint-2: rgba(10, 169, 187, 0.13);
+    -mace-tint-3: rgba(10, 169, 187, 0.18);
+    -mace-tint-0: rgba(10, 169, 187, 0.02);
+    -mace-track: #e2e9f1;
+    -mace-plot: #f6f9fc;
+    -mace-grid-1: rgba(10, 169, 187, 0.13);
+    -mace-grid-2: rgba(10, 169, 187, 0.06);
+    -mace-glow-neon: rgba(10, 169, 187, 0.35);
+    -mace-glow-soft: rgba(10, 169, 187, 0.18);
+    -mace-glow-value: transparent;
+    -mace-glow-violet: rgba(118, 86, 224, 0.35);
+    -mace-glow-ice: rgba(47, 134, 224, 0.35);
+    -mace-glow-ok: rgba(19, 143, 90, 0.45);
+    -mace-glow-warn: rgba(176, 104, 0, 0.45);
+    -mace-glow-crit: rgba(212, 47, 74, 0.45);
+    -mace-shadow: rgba(23, 45, 74, 0.10);
+    -mace-danger-ink: #c42a44;
+    -mace-danger-tint: rgba(212, 47, 74, 0.06);
+}
+
+.root-pane {
+    -fx-background-color:
+        -mace-void,
+        radial-gradient(center 92% 0%, radius 62%, -mace-ambient-1 0%, transparent 100%),
+        radial-gradient(center 18% 100%, radius 55%, -mace-ambient-2 0%, transparent 100%);
+}
+.label { -fx-text-fill: -mace-ink; }
+
+/* ================= Riel de navegación ================= */
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, -mace-rail-top 0%, -mace-rail-bottom 100%);
+    -fx-border-color: transparent -mace-rail-line transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.brand-block { -fx-padding: 0 6 12 6; }
+.brand-logo { -fx-effect: dropshadow(gaussian, -mace-glow-neon, 16, 0.25, 0, 0); }
+.brand-name {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 27px;
+    -fx-text-fill: -mace-ink-bright;
+    -fx-effect: dropshadow(gaussian, -mace-glow-value, 12, 0.2, 0, 0);
+}
+.brand-tagline { -fx-font-size: 11px; -fx-text-fill: -mace-ink-3; }
+
+.source-chip {
+    -fx-background-color: -mace-tint-1;
+    -fx-border-color: -mace-line-2;
+    -fx-padding: 8 10 8 11;
+}
+.source-dot {
+    -fx-min-width: 8; -fx-min-height: 8; -fx-max-width: 8; -fx-max-height: 8;
+    -fx-background-radius: 4;
+    -fx-background-color: -mace-ok;
+    -fx-effect: dropshadow(gaussian, -mace-glow-ok, 8, 0.4, 0, 0);
+}
+.source-simulated .source-dot {
+    -fx-background-color: -mace-warn;
+    -fx-effect: dropshadow(gaussian, -mace-glow-warn, 8, 0.4, 0, 0);
+}
+.source-title { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 12.5px; }
+.source-detail { -fx-font-family: "Consolas"; -fx-font-size: 11px; -fx-text-fill: -mace-ink-3; }
+
+.nav-group {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -mace-ink-3;
+    -fx-padding: 14 10 3 12;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 6 6 0;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-text-fill: -mace-ink-2;
+    -fx-alignment: center-left;
+    -fx-padding: 7 10 7 10;
+    -fx-graphic-text-gap: 12;
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 13.5px;
+    -fx-cursor: hand;
+}
+.nav-button:hover { -fx-background-color: -mace-tint-1; -fx-text-fill: -mace-ink; }
+.nav-button:selected {
+    -fx-background-color: linear-gradient(to right, -mace-tint-3 0%, -mace-tint-0 100%);
+    -fx-border-color: transparent transparent transparent -mace-neon;
+    -fx-text-fill: -mace-ink-bright;
+    -fx-effect: dropshadow(gaussian, -mace-glow-soft, 10, 0.1, 0, 0);
+}
+.nav-button:focus-visible {
+    -fx-background-color: -mace-neon, -mace-rail-top;
+    -fx-background-insets: 0, 1.5;
+}
+
+.nav-icon { -fx-stroke: -mace-ink-3; -fx-fill: transparent; }
+.nav-icon-dot { -fx-fill: -mace-ink-3; -fx-stroke: transparent; }
+.nav-button:hover .nav-icon { -fx-stroke: -mace-ink-2; }
+.nav-button:hover .nav-icon-dot { -fx-fill: -mace-ink-2; }
+.nav-button:selected .nav-icon { -fx-stroke: -mace-neon; }
+.nav-button:selected .nav-icon-dot { -fx-fill: -mace-neon; }
+
+.theme-row {
+    -fx-padding: 12 10 2 12;
+    -fx-border-color: -mace-rail-line transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+.theme-row .toggle-switch { -fx-text-fill: -mace-ink-2; -fx-font-family: "Franklin Gothic Medium"; }
+
+/* ================= Páginas ================= */
+.content-area { -fx-background-color: transparent; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.section-scroll { -fx-background-insets: 0; -fx-padding: 0; -fx-border-width: 0; }
+
+.page-header { -fx-padding: 0 0 2 0; }
+.section-title {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 28px;
+    -fx-text-fill: -mace-ink-bright;
+}
+.section-subtitle { -fx-font-size: 13px; -fx-text-fill: -mace-ink-2; }
+.device-provider { -fx-font-size: 12.5px; -fx-text-fill: -mace-ink-2; }
+.footnote { -fx-font-size: 12px; -fx-text-fill: -mace-ink-3; }
+
+/* ================= Inicio: consola «Mi equipo» ================= */
+.device-hero {
+    -fx-background-color:
+        linear-gradient(to bottom right, #0d2230 0%, #0a121c 55%, #110f26 100%),
+        linear-gradient(from 0px 0px to 28px 0px, repeat, rgba(46, 230, 240, 0.08) 0%, rgba(46, 230, 240, 0.08) 3.6%, transparent 3.6%, transparent 100%),
+        linear-gradient(from 0px 0px to 0px 28px, repeat, rgba(46, 230, 240, 0.08) 0%, rgba(46, 230, 240, 0.08) 3.6%, transparent 3.6%, transparent 100%);
+    -fx-border-color: linear-gradient(to right, #2ee6f0 0%, #63b7ff 50%, #a98bff 100%);
+    -fx-border-width: 1.5;
+    -fx-padding: 26 30 24 32;
+    -fx-effect: dropshadow(gaussian, -mace-glow-soft, 26, 0.08, 0, 0);
+}
+.device-hero .label { -fx-text-fill: -mace-hero-ink; }
+.hero-device { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 13px; }
+.device-hero .hero-device { -fx-text-fill: -mace-hero-neon; }
+.hero-processor {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 33px;
+    -fx-effect: dropshadow(gaussian, rgba(46, 230, 240, 0.55), 18, 0.2, 0, 0);
+}
+.device-hero .hero-processor { -fx-text-fill: -mace-hero-ink-bright; }
+.hero-specs { -fx-padding: 2 0 4 0; }
+.device-hero .hero-spec-label { -fx-text-fill: -mace-hero-ink-2; -fx-font-size: 12.5px; }
+.hero-spec-value { -fx-font-family: "Consolas"; -fx-font-size: 13px; }
+
+/* Barrido del escáner al entrar en Inicio (lo anima el controlador). */
+.hero-scan {
+    -fx-background-color: linear-gradient(to right, transparent 0%, rgba(46, 230, 240, 0.85) 50%, transparent 100%);
+    -fx-effect: dropshadow(gaussian, rgba(46, 230, 240, 0.9), 10, 0.4, 0, 0);
+}
+
+.health-pill {
+    -fx-background-color: rgba(7, 11, 18, 0.65);
+    -fx-background-radius: 999;
+    -fx-border-color: -mace-hero-line;
+    -fx-border-radius: 999;
+    -fx-padding: 6 7 6 14;
+}
+.health-dot {
+    -fx-min-width: 9; -fx-min-height: 9; -fx-max-width: 9; -fx-max-height: 9;
+    -fx-background-radius: 5;
+    -fx-background-color: -mace-hero-ink-2;
+}
+.health-ok { -fx-border-color: rgba(61, 220, 151, 0.55); }
+.health-ok .health-dot {
+    -fx-background-color: -mace-hero-ok;
+    -fx-effect: dropshadow(gaussian, rgba(61, 220, 151, 0.9), 9, 0.4, 0, 0);
+}
+.health-warning { -fx-border-color: rgba(255, 181, 71, 0.6); }
+.health-warning .health-dot {
+    -fx-background-color: -mace-hero-warn;
+    -fx-effect: dropshadow(gaussian, rgba(255, 181, 71, 0.9), 9, 0.4, 0, 0);
+}
+.health-critical {
+    -fx-background-color: rgba(255, 84, 112, 0.12);
+    -fx-border-color: -mace-hero-crit;
+    -fx-effect: dropshadow(gaussian, rgba(255, 84, 112, 0.45), 14, 0.15, 0, 0);
+}
+.health-critical .health-dot {
+    -fx-background-color: -mace-hero-crit;
+    -fx-effect: dropshadow(gaussian, rgba(255, 84, 112, 0.95), 10, 0.45, 0, 0);
+}
+.health-headline { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 13.5px; }
+.device-hero .health-detail { -fx-text-fill: -mace-hero-ink-2; }
+
+.hero-button {
+    -fx-background-color: #2ee6f0;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 4 13 4 13;
+    -fx-text-fill: #041219;
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 12.5px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(46, 230, 240, 0.55), 10, 0.2, 0, 0);
+}
+.hero-button:hover { -fx-background-color: #8af4fa; }
+.hero-button:focus-visible { -fx-background-color: #effcff, #2ee6f0; -fx-background-insets: 0, 2; }
+
+.hero-emblem-slot { -fx-alignment: center; }
+.hero-emblem { -fx-effect: dropshadow(gaussian, rgba(46, 230, 240, 0.55), 34, 0.22, 0, 0); }
+
+/* ================= Paneles de lectura ================= */
+/* La primera capa es el borde superior encendido; la segunda, el panel. */
+.metric-card, .stat-card, .chart-card, .hud-settings-card, .cpu-thermometer {
+    -fx-background-color: -mace-neon, linear-gradient(to bottom, -mace-panel-hi 0%, -mace-panel 100%);
+    -fx-background-insets: 0, 2 0 0 0;
+    -fx-border-color: -mace-line;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, -mace-shadow, 16, 0.12, 0, 5);
+}
+/* Tono de gráficos (violeta) y de memoria (azul hielo): en la tarjeta de Inicio o en su página. */
+.gauge-card.tone-gpu, .chart-card.chart-gpu {
+    -fx-background-color: -mace-violet, linear-gradient(to bottom, -mace-panel-hi 0%, -mace-panel 100%);
+}
+.gauge-card.tone-ram, .tone-ram > .metric-card {
+    -fx-background-color: -mace-ice, linear-gradient(to bottom, -mace-panel-hi 0%, -mace-panel 100%);
+}
+
+.metric-card { -fx-padding: 14 16 10 16; -fx-alignment: top-left; }
+.metric-card-title {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -mace-ink-2;
+}
+.metric-card-title .nav-icon { -fx-stroke: -mace-neon; }
+.metric-card-title .nav-icon-dot { -fx-fill: -mace-neon; }
+.tone-gpu .metric-card-title .nav-icon { -fx-stroke: -mace-violet; }
+.tone-gpu .metric-card-title .nav-icon-dot { -fx-fill: -mace-violet; }
+.tone-ram .metric-card-title .nav-icon { -fx-stroke: -mace-ice; }
+.tone-ram .metric-card-title .nav-icon-dot { -fx-fill: -mace-ice; }
+
+.metric-card-value {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mace-ink-bright;
+    -fx-min-height: 44;
+    -fx-effect: dropshadow(gaussian, -mace-glow-value, 10, 0.15, 0, 0);
+}
+.metric-card-caption { -fx-font-size: 12px; -fx-text-fill: -mace-ink-2; }
+.metric-card-explanation { -fx-alignment: top-left; }
+
+/* El ancho de estas tarjetas lo reparte el controlador en dos columnas. */
+.home-tiles > .metric-card { -fx-padding: 16 18 12 14; }
+.gauge-dial { -fx-min-width: 118; -fx-pref-width: 118; -fx-alignment: center; }
+.gauge-caption { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 14.5px; -fx-text-fill: -mace-ink; }
+.process-count {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mace-ink-bright;
+    -fx-effect: dropshadow(gaussian, -mace-glow-value, 16, 0.2, 0, 0);
+}
+.tile-link { -fx-cursor: hand; }
+.tile-link:hover { -fx-border-color: -mace-line-2; -fx-effect: dropshadow(gaussian, -mace-glow-soft, 18, 0.12, 0, 0); }
+.tone-gpu.tile-link:hover { -fx-effect: dropshadow(gaussian, -mace-glow-violet, 18, 0.05, 0, 0); }
+.tone-ram.tile-link:hover { -fx-effect: dropshadow(gaussian, -mace-glow-ice, 18, 0.05, 0, 0); }
+
+.metric-meter { -fx-padding: 0; -fx-pref-height: 6; -fx-max-height: 6; }
+.metric-meter > .track {
+    -fx-background-color: -mace-track;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+.metric-meter > .bar {
+    -fx-background-color: linear-gradient(to right, -mace-neon-deep 0%, -mace-neon 100%);
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 3;
+    -fx-effect: dropshadow(gaussian, -mace-glow-neon, 8, 0.3, 0, 0);
+}
+.tone-gpu .metric-meter > .bar, .gpu-card .metric-meter > .bar {
+    -fx-background-color: linear-gradient(to right, -mace-violet-deep 0%, -mace-violet 100%);
+    -fx-effect: dropshadow(gaussian, -mace-glow-violet, 8, 0.3, 0, 0);
+}
+.tone-ram .metric-meter > .bar {
+    -fx-background-color: linear-gradient(to right, -mace-ice-deep 0%, -mace-ice 100%);
+    -fx-effect: dropshadow(gaussian, -mace-glow-ice, 8, 0.3, 0, 0);
+}
+.metric-meter:unavailable > .bar { -fx-background-color: transparent; -fx-effect: null; }
+.metric-meter:unavailable { -fx-opacity: 0.5; }
+
+/* ================= Anillos de Inicio ================= */
+.ring-track { -fx-stroke: -mace-track; }
+.ring-value {
+    -fx-stroke: -mace-neon;
+    -fx-effect: dropshadow(gaussian, -mace-glow-neon, 14, 0.3, 0, 0);
+}
+.tone-gpu .ring-value {
+    -fx-stroke: -mace-violet;
+    -fx-effect: dropshadow(gaussian, -mace-glow-violet, 14, 0.3, 0, 0);
+}
+.tone-ram .ring-value {
+    -fx-stroke: -mace-ice;
+    -fx-effect: dropshadow(gaussian, -mace-glow-ice, 14, 0.3, 0, 0);
+}
+.ring-gauge.ring-warning .ring-value {
+    -fx-stroke: -mace-warn;
+    -fx-effect: dropshadow(gaussian, -mace-glow-warn, 14, 0.3, 0, 0);
+}
+.ring-gauge.ring-critical .ring-value {
+    -fx-stroke: -mace-crit;
+    -fx-effect: dropshadow(gaussian, -mace-glow-crit, 16, 0.35, 0, 0);
+}
+.ring-number {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mace-ink-bright;
+}
+.ring-unit { -fx-font-size: 12px; -fx-text-fill: -mace-ink-2; }
+.ring-gauge:unavailable .ring-number { -fx-text-fill: -mace-ink-3; }
+
+/* ================= Gráficos (tarjetas por GPU) ================= */
+.gpu-card {
+    -fx-background-color: -mace-violet, linear-gradient(to bottom right, -mace-panel-hi 0%, -mace-panel 100%);
+    -fx-background-insets: 0, 2 0 0 0;
+    -fx-border-color: -mace-line;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, -mace-shadow, 22, 0.08, 0, 4);
+}
+.gpu-card .metric-card {
+    -fx-background-color: -mace-violet, -mace-panel-low;
+    -fx-background-insets: 0, 2 0 0 0;
+    -fx-border-color: -mace-line;
+    -fx-effect: null;
+}
+.gpu-card .metric-card-value { -fx-effect: dropshadow(gaussian, -mace-glow-violet, 10, 0.1, 0, 0); }
+.tone-ram .metric-card-value { -fx-effect: dropshadow(gaussian, -mace-glow-ice, 10, 0.1, 0, 0); }
+.root.theme-light .gpu-card .metric-card-value, .root.theme-light .tone-ram .metric-card-value { -fx-effect: null; }
+.gpu-name {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 20px;
+    -fx-text-fill: -mace-ink-bright;
+}
+
+.gpu-status {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 11.5px;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-padding: 3 10 3 10;
+    -fx-background-color: -mace-tint-1;
+    -fx-border-color: -mace-line-2;
+    -fx-text-fill: -mace-ink-2;
+}
+.gpu-status.status-ok { -fx-border-color: -mace-ok; -fx-text-fill: -mace-ok; }
+.gpu-status.status-warning { -fx-border-color: -mace-warn; -fx-text-fill: -mace-warn; }
+.gpu-status.status-critical { -fx-border-color: -mace-crit; -fx-text-fill: -mace-crit; }
+.gpu-status.status-muted { -fx-text-fill: -mace-ink-2; }
+
+.empty-state {
+    -fx-text-fill: -mace-ink-2;
+    -fx-padding: 18;
+    -fx-background-color: -mace-tint-1;
+    -fx-border-color: -mace-line-2;
+    -fx-border-style: segments(6, 6);
+}
+
+/* ================= Procesador: estado y termómetro de Yair ================= */
+.stats-row { -fx-alignment: center-left; }
+.stat-card { -fx-padding: 12 18 12 18; -fx-spacing: 3; -fx-min-width: 150; }
+.stat-title { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 12px; -fx-text-fill: -mace-ink-2; }
+.stat-value { -fx-font-family: "Consolas"; -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -mace-ink-bright; }
+
+.status-ok { -fx-text-fill: -mace-ok; }
+.status-warning { -fx-text-fill: -mace-warn; }
+.status-critical { -fx-text-fill: -mace-crit; }
+.status-muted { -fx-text-fill: -mace-ink-2; }
+.stat-value.status-ok { -fx-effect: dropshadow(gaussian, -mace-glow-ok, 10, 0.1, 0, 0); }
+.stat-value.status-warning { -fx-effect: dropshadow(gaussian, -mace-glow-warn, 10, 0.1, 0, 0); }
+.stat-value.status-critical { -fx-effect: dropshadow(gaussian, -mace-glow-crit, 10, 0.1, 0, 0); }
+/* Sobre fondo claro el brillo emborrona el texto: el color basta. */
+.root.theme-light .stat-value { -fx-effect: null; }
+
+.cpu-thermometer { -fx-padding: 12; }
+.cpu-thermometer-column { -fx-alignment: center; }
+.cpu-thermometer-heading { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 10.5px; -fx-text-fill: -mace-ink-2; }
+.cpu-thermometer-scale-label { -fx-font-family: "Consolas"; -fx-font-size: 9.5px; -fx-text-fill: -mace-ink-3; }
+.cpu-thermometer-track {
+    -fx-background-color: -mace-panel-low;
+    -fx-background-radius: 12;
+    -fx-border-color: -mace-line-2;
+    -fx-border-radius: 12;
+    -fx-padding: 3;
+}
+.cpu-thermometer-bands { -fx-background-radius: 8; }
+.cpu-thermometer-red { -fx-background-color: #ff5470; -fx-background-radius: 8 8 0 0; }
+.cpu-thermometer-orange { -fx-background-color: #ff8a47; }
+.cpu-thermometer-yellow { -fx-background-color: #ffd65c; }
+.cpu-thermometer-lime { -fx-background-color: #b9e35a; }
+.cpu-thermometer-green { -fx-background-color: #3ddc97; -fx-background-radius: 0 0 8 8; }
+.cpu-thermometer-marker {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 2;
+    -fx-effect: dropshadow(gaussian, rgba(7, 11, 18, 0.9), 6, 0.5, 0, 0);
+}
+.cpu-thermometer-value {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mace-ink-bright;
+    -fx-effect: dropshadow(gaussian, -mace-glow-value, 10, 0.15, 0, 0);
+}
+.cpu-thermometer-range { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 10px; -fx-text-fill: -mace-violet; }
+.cpu-thermometer-description { -fx-font-size: 10px; -fx-text-fill: -mace-ink-3; }
+
+.help-button {
+    -fx-min-width: 26; -fx-min-height: 26; -fx-max-width: 26; -fx-max-height: 26;
+    -fx-background-color: transparent;
+    -fx-background-radius: 13;
+    -fx-background-insets: 0;
+    -fx-border-color: -mace-line-2;
+    -fx-border-radius: 13;
+    -fx-padding: 0;
+    -fx-text-fill: -mace-ink-2;
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.help-button:hover {
+    -fx-border-color: -mace-neon;
+    -fx-text-fill: -mace-neon;
+    -fx-effect: dropshadow(gaussian, -mace-glow-neon, 10, 0.2, 0, 0);
+}
+
+/* ================= Historial ================= */
+.chart-card { -fx-padding: 14 16 10 16; -fx-spacing: 6; }
+.chart-card-title { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 14px; }
+.chart, .chart-content { -fx-background-color: transparent; }
+.chart-plot-background { -fx-background-color: -mace-plot; }
+.chart-vertical-grid-lines { -fx-stroke: -mace-grid-2; }
+.chart-horizontal-grid-lines { -fx-stroke: -mace-grid-1; }
+.chart-alternative-row-fill, .chart-alternative-column-fill { -fx-fill: transparent; -fx-stroke: transparent; }
+
+/* Cada tramo válido es una serie aparte: todas comparten el color de su métrica. */
+.default-color0.chart-series-line, .default-color1.chart-series-line, .default-color2.chart-series-line,
+.default-color3.chart-series-line, .default-color4.chart-series-line, .default-color5.chart-series-line,
+.default-color6.chart-series-line, .default-color7.chart-series-line {
+    -fx-stroke: -mace-neon;
+    -fx-stroke-width: 2.2px;
+    -fx-effect: dropshadow(gaussian, -mace-glow-neon, 10, 0.3, 0, 0);
+}
+.default-color0.chart-line-symbol, .default-color1.chart-line-symbol, .default-color2.chart-line-symbol,
+.default-color3.chart-line-symbol, .default-color4.chart-line-symbol, .default-color5.chart-line-symbol,
+.default-color6.chart-line-symbol, .default-color7.chart-line-symbol {
+    -fx-background-color: -mace-neon, -mace-panel;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 4;
+    -fx-padding: 3px;
+}
+.chart-gpu .default-color0.chart-series-line, .chart-gpu .default-color1.chart-series-line,
+.chart-gpu .default-color2.chart-series-line, .chart-gpu .default-color3.chart-series-line,
+.chart-gpu .default-color4.chart-series-line, .chart-gpu .default-color5.chart-series-line,
+.chart-gpu .default-color6.chart-series-line, .chart-gpu .default-color7.chart-series-line {
+    -fx-stroke: -mace-violet;
+    -fx-effect: dropshadow(gaussian, -mace-glow-violet, 10, 0.3, 0, 0);
+}
+.chart-gpu .default-color0.chart-line-symbol, .chart-gpu .default-color1.chart-line-symbol,
+.chart-gpu .default-color2.chart-line-symbol, .chart-gpu .default-color3.chart-line-symbol,
+.chart-gpu .default-color4.chart-line-symbol, .chart-gpu .default-color5.chart-line-symbol,
+.chart-gpu .default-color6.chart-line-symbol, .chart-gpu .default-color7.chart-line-symbol {
+    -fx-background-color: -mace-violet, -mace-panel;
+}
+.axis { -fx-tick-label-fill: -mace-ink-3; -fx-tick-length: 3; -fx-tick-label-font: 10.5px "Consolas"; }
+.axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: -mace-line; }
+.axis-label { -fx-text-fill: -mace-ink-2; -fx-font-size: 11px; }
+.chart-legend { -fx-background-color: transparent; }
+.chart-legend-item { -fx-text-fill: -mace-ink-2; }
+
+.default-color0.chart-pie { -fx-pie-color: -mace-neon; }
+.default-color1.chart-pie { -fx-pie-color: -mace-violet; }
+.default-color2.chart-pie { -fx-pie-color: -mace-ice; }
+.default-color3.chart-pie { -fx-pie-color: -mace-ok; }
+.default-color4.chart-pie { -fx-pie-color: -mace-warn; }
+.default-color5.chart-pie { -fx-pie-color: -mace-crit; }
+.default-color6.chart-pie { -fx-pie-color: #4f6a85; }
+.default-color7.chart-pie { -fx-pie-color: #9fb0c2; }
+.chart-pie { -fx-border-color: -mace-panel; -fx-border-width: 1.5; }
+
+/* ================= Listas y alertas ================= */
+.list-view {
+    -fx-background-color: -mace-panel;
+    -fx-background-insets: 0;
+    -fx-border-color: -mace-line;
+    -fx-padding: 4;
+}
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -mace-ink;
+    -fx-padding: 10 12 10 12;
+    -fx-border-color: transparent transparent -mace-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.list-cell:empty { -fx-border-color: transparent; }
+.list-cell:filled:hover { -fx-background-color: -mace-tint-1; }
+.list-cell:filled:selected { -fx-background-color: -mace-tint-2; }
+.list-view .placeholder .label { -fx-text-fill: -mace-ink-3; }
+.combo-box .list-cell { -fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 4 8 4 8; }
+.combo-box-popup .list-cell { -fx-border-width: 0; -fx-padding: 6 10 6 10; }
+
+.alert-marker {
+    -fx-min-width: 4; -fx-max-width: 4; -fx-min-height: 34;
+    -fx-background-radius: 2;
+    -fx-background-color: -mace-warn;
+    -fx-effect: dropshadow(gaussian, -mace-glow-warn, 8, 0.35, 0, 0);
+}
+.alert-marker.alert-critical {
+    -fx-background-color: -mace-crit;
+    -fx-effect: dropshadow(gaussian, -mace-glow-crit, 8, 0.35, 0, 0);
+}
+.alert-title { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 13.5px; }
+.alert-detail { -fx-font-size: 12px; -fx-text-fill: -mace-ink-2; }
+.alert-time { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -mace-ink-3; }
+
+.blackbox-tools { -fx-alignment: center-left; }
+.blackbox-gap-row { -fx-background-color: -mace-tint-1; }
+
+/* ================= Procesos ================= */
+.ram-top { -fx-alignment: top-left; }
+.ram-count-value { -fx-font-family: "Consolas"; -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -mace-ink-bright; }
+.ram-total-value {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mace-neon;
+    -fx-effect: dropshadow(gaussian, -mace-glow-soft, 12, 0.2, 0, 0);
+}
+
+.search-field { -fx-pref-height: 36; }
+
+.table-view {
+    -fx-background-color: -mace-panel;
+    -fx-background-insets: 0;
+    -fx-border-color: -mace-line;
+    -fx-padding: 0;
+}
+.table-view .column-header-background { -fx-background-color: -mace-panel-hi; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -mace-glow-soft transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-size: 36px;
+}
+.table-view .column-header .label {
+    -fx-font-family: "Franklin Gothic Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -mace-ink-2;
+    -fx-alignment: center-left;
+}
+.table-row-cell, .table-row-cell:odd {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -mace-line transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 38px;
+}
+.table-row-cell:hover { -fx-background-color: -mace-tint-1; }
+.table-row-cell:selected { -fx-background-color: -mace-tint-2; }
+.table-cell { -fx-text-fill: -mace-ink; -fx-font-size: 12.5px; -fx-padding: 6 10 6 10; -fx-border-color: transparent; }
+.table-row-cell:selected .table-cell { -fx-text-fill: -mace-ink-bright; }
+
+.danger-button {
+    -fx-background-color: -mace-danger-tint;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-border-color: -mace-crit;
+    -fx-border-radius: 6;
+    -fx-padding: 3 10 3 10;
+    -fx-text-fill: -mace-danger-ink;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+.danger-button:hover {
+    -fx-background-color: -mace-crit;
+    -fx-text-fill: #ffffff;
+    -fx-effect: dropshadow(gaussian, -mace-glow-crit, 10, 0.2, 0, 0);
+}
+
+/* ================= Micro-HUD (página de configuración) ================= */
+.hud-settings { -fx-background-color: transparent; }
+.hud-settings-card { -fx-padding: 16; }
+.hud-heading { -fx-font-family: "Franklin Gothic Medium"; -fx-font-size: 14.5px; }

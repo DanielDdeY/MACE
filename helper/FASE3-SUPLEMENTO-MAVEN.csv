@@ -1,0 +1,106 @@
+url,bytes,tipo,verificacion,instalador
+https://repo.maven.apache.org/maven2/commons-beanutils/commons-beanutils/1.8.3/commons-beanutils-1.8.3.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-beanutils/commons-beanutils/1.8.3/commons-beanutils-1.8.3.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-beanutils/commons-beanutils/1.8.3/commons-beanutils-1.8.3.pom,11198,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.pom,19970,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.17.0/commons-io-2.17.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.17.0/commons-io-2.17.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.17.0/commons-io-2.17.0.pom,20031,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.1.1/commons-logging-1.1.1.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.1.1/commons-logging-1.1.1.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.1.1/commons-logging-1.1.1.pom,18365,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.pom,30549,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom,30894,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-common-artifact-filters/3.1.0/maven-common-artifact-filters-3.1.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-common-artifact-filters/3.1.0/maven-common-artifact-filters-3.1.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-common-artifact-filters/3.1.0/maven-common-artifact-filters-3.1.0.pom,5286,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom,2348,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom,8063,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom,3027,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-core/2.3/velocity-engine-core-2.3.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-core/2.3/velocity-engine-core-2.3.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-core/2.3/velocity-engine-core-2.3.pom,10473,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom,5990,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom,750,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.5.0/plexus-io-3.5.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.5.0/plexus-io-3.5.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.5.0/plexus-io-3.5.0.pom,4350,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx-controls/20/javafx-controls-20.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx-controls/20/javafx-controls-20.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx-controls/20/javafx-controls-20.pom,892,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom,3835,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.5/slf4j-api-1.7.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.5/slf4j-api-1.7.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.5/slf4j-api-1.7.5.pom,2689,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar,501218,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx/20/javafx-20.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx/20/javafx-20.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/openjfx/javafx/20/javafx-20.pom,8410,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/14/commons-parent-14.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/14/commons-parent-14.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/14/commons-parent-14.pom,31389,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/65/commons-parent-65.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/65/commons-parent-65.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/65/commons-parent-65.pom,77926,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/74/commons-parent-74.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/74/commons-parent-74.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/74/commons-parent-74.pom,77843,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/5/commons-parent-5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/5/commons-parent-5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/5/commons-parent-5.pom,16041,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/50/commons-parent-50.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/50/commons-parent-50.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/50/commons-parent-50.pom,75622,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom,77957,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/33/maven-shared-components-33.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/33/maven-shared-components-33.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/33/maven-shared-components-33.pom,5096,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven/3.2.5/maven-3.2.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven/3.2.5/maven-3.2.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven/3.2.5/maven-3.2.5.pom,22371,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-parent/2.3/velocity-engine-parent-2.3.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-parent/2.3/velocity-engine-parent-2.3.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-engine-parent/2.3/velocity-engine-parent-2.3.pom,13829,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom,4805,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom,13806,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.5/slf4j-parent-1.7.5.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.5/slf4j-parent-1.7.5.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.5/slf4j-parent-1.7.5.pom,11804,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/7/apache-7.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/7/apache-7.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/7/apache-7.pom,14430,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/4/apache-4.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/4/apache-4.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/4/apache-4.pom,4495,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom,23241,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-parent/25/maven-parent-25.pom.sha1,40,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-parent/25/maven-parent-25.pom.md5,32,checksum,sidecar publicado; SHA-256 local privado,NO
+https://repo.maven.apache.org/maven2/org/apache/maven/maven-parent/25/maven-parent-25.pom,37440,POM/JAR,sha1+md5 publicados verificados (debiles); SHA-256 local privado,NO

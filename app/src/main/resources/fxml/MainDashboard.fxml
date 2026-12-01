@@ -4,180 +4,278 @@
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx"
+<BorderPane fx:id="rootPane"
+            xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.mace.presentation.view.MainDashboardController"
-            stylesheets="@../styles/dark-theme.css"
+            stylesheets="@../styles/mace.css"
             styleClass="root-pane">
-
-    <!-- ==================== MENU LATERAL ==================== -->
     <left>
-        <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="210" spacing="6">
-            <padding>
-                <Insets top="20" right="12" bottom="20" left="12" />
-            </padding>
+        <VBox styleClass="sidebar" prefWidth="226" spacing="2">
+            <padding><Insets top="18" right="12" bottom="12" left="12" /></padding>
+            <HBox styleClass="brand-block" spacing="11" alignment="CENTER_LEFT">
+                <ImageView fitWidth="44" fitHeight="44" preserveRatio="true" smooth="true" styleClass="brand-logo">
+                    <image><Image url="@../images/mace-logo.png" /></image>
+                </ImageView>
+                <VBox spacing="0">
+                    <Label text="MACE" styleClass="brand-name" />
+                    <Label text="Monitor de hardware" styleClass="brand-tagline" />
+                </VBox>
+            </HBox>
+            <HBox fx:id="sourceChip" styleClass="source-chip" spacing="9" alignment="CENTER_LEFT">
+                <Region styleClass="source-dot" />
+                <VBox spacing="1">
+                    <Label fx:id="dataSourceLabel" text="Esperando datos" styleClass="source-title" />
+                    <Label fx:id="dataSourceDetailLabel" styleClass="source-detail" wrapText="true" />
+                </VBox>
+            </HBox>
 
-            <Label text="MACE" styleClass="sidebar-brand" />
-            <Label text="Monitor de sistema" styleClass="sidebar-subtitle" />
+            <Label text="Mi equipo" styleClass="nav-group" />
+            <ToggleButton fx:id="navHome" text="Inicio" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navCpu" text="Procesador" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navGpu" text="Gráficos" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navRam" text="Memoria" styleClass="nav-button" maxWidth="Infinity" />
+            <Label text="Actividad" styleClass="nav-group" />
+            <ToggleButton fx:id="navProcesos" text="Procesos" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navHistorial" text="Historial" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navAlerts" text="Alertas" styleClass="nav-button" maxWidth="Infinity" />
+            <ToggleButton fx:id="navBlackbox" text="Caja negra" styleClass="nav-button" maxWidth="Infinity" />
+            <Label text="Herramientas" styleClass="nav-group" />
+            <ToggleButton fx:id="navHud" text="Micro-HUD" styleClass="nav-button" maxWidth="Infinity" />
 
-            <VBox spacing="4" styleClass="sidebar-nav">
-                <padding>
-                    <Insets top="24" />
-                </padding>
-                <ToggleButton fx:id="navCpu" text="CPU" styleClass="nav-button" maxWidth="Infinity" />
-                <ToggleButton fx:id="navGpu" text="GPU" styleClass="nav-button" maxWidth="Infinity" />
-                <ToggleButton fx:id="navHistorial" text="Historial" styleClass="nav-button" maxWidth="Infinity" />
-                <ToggleButton fx:id="navProcesos" text="Procesos" styleClass="nav-button" maxWidth="Infinity" />
-            </VBox>
+            <Region VBox.vgrow="ALWAYS" />
+            <HBox fx:id="themeRow" styleClass="theme-row" spacing="10" alignment="CENTER_LEFT" />
         </VBox>
     </left>
 
-    <!-- ==================== CONTENIDO ==================== -->
     <center>
         <StackPane styleClass="content-area">
-            <padding>
-                <Insets top="20" right="20" bottom="20" left="20" />
-            </padding>
+            <padding><Insets top="26" right="30" bottom="24" left="30" /></padding>
 
-            <!-- ==================== APARTADO: CPU ==================== -->
-            <VBox fx:id="paneCpu" spacing="16" styleClass="section-pane">
-                <Label text="CPU" styleClass="section-title" />
-                <Label text="Temperatura y consumo del procesador en tiempo real" styleClass="section-subtitle" />
-                <HBox fx:id="cpuGaugesBox" spacing="20" styleClass="gauges-box" />
+            <ScrollPane fx:id="paneHome" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="22" styleClass="section-pane">
+                    <HBox fx:id="deviceHero" styleClass="device-hero" spacing="24">
+                        <VBox spacing="12" HBox.hgrow="ALWAYS">
+                            <Label fx:id="deviceNameLabel" text="Tu equipo" styleClass="hero-device" />
+                            <Label fx:id="processorNameLabel" text="Esperando datos" styleClass="hero-processor" wrapText="true" />
+                            <GridPane styleClass="hero-specs" hgap="28" vgap="7">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="84" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <Label text="Gráficos" styleClass="hero-spec-label" GridPane.rowIndex="0" />
+                                <Label fx:id="heroGpuLabel" text="Esperando datos" styleClass="hero-spec-value" wrapText="true" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <Label text="Memoria" styleClass="hero-spec-label" GridPane.rowIndex="1" />
+                                <Label fx:id="heroMemoryLabel" text="Esperando datos" styleClass="hero-spec-value" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                                <Label text="Sistema" styleClass="hero-spec-label" GridPane.rowIndex="2" />
+                                <Label fx:id="heroSystemLabel" text="Desconocido" styleClass="hero-spec-value" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                                <Label text="Sensores" styleClass="hero-spec-label" GridPane.rowIndex="3" />
+                                <Label fx:id="heroSensorsLabel" text="Esperando datos" styleClass="hero-spec-value" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                            </GridPane>
+                            <HBox fx:id="healthPill" styleClass="health-pill" spacing="10" alignment="CENTER_LEFT" maxWidth="-Infinity">
+                                <Region styleClass="health-dot" />
+                                <Label fx:id="healthHeadline" text="Revisando el equipo" styleClass="health-headline" />
+                                <Label fx:id="healthDetail" text="Esperando la primera lectura." styleClass="health-detail" />
+                                <Button fx:id="healthAction" text="Ver alertas" styleClass="hero-button" />
+                            </HBox>
+                        </VBox>
+                        <StackPane fx:id="heroEmblem" styleClass="hero-emblem-slot" minWidth="170">
+                            <ImageView fitWidth="150" fitHeight="150" preserveRatio="true" smooth="true" styleClass="hero-emblem">
+                                <image><Image url="@../images/mace-logo.png" /></image>
+                            </ImageView>
+                        </StackPane>
+                    </HBox>
 
-                <HBox spacing="12" styleClass="stats-row">
-                    <VBox styleClass="stat-card">
-                        <Label text="Estado" styleClass="stat-title" />
-                        <Label fx:id="cpuStatusLabel" text="--" styleClass="stat-value" />
+                    <FlowPane fx:id="homeMetricsPane" hgap="14" vgap="14" rowValignment="TOP" styleClass="home-tiles">
+                        <HBox fx:id="homeProcessTile" spacing="16" alignment="CENTER_LEFT" styleClass="metric-card,process-tile" minWidth="260" prefWidth="386">
+                            <StackPane styleClass="gauge-dial,process-count-slot">
+                                <Label fx:id="homeProcessCountLabel" text="N/D" styleClass="process-count" />
+                            </StackPane>
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label fx:id="homeProcessTitle" text="Procesos" styleClass="metric-card-title" />
+                                <Label fx:id="homeProcessMemoryLabel" text="Working Set: N/D" styleClass="gauge-caption" wrapText="true" />
+                                <Label fx:id="homeInventoryLabel" text="Esperando inventario" styleClass="metric-card-caption" wrapText="true" />
+                            </VBox>
+                        </HBox>
+                    </FlowPane>
+                    <Label text="La memoria en uso es la de todo el equipo; el Working Set solo suma los procesos listados." styleClass="footnote" wrapText="true" />
+                </VBox>
+            </ScrollPane>
+
+            <ScrollPane fx:id="paneCpu" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="18" styleClass="section-pane">
+                    <VBox styleClass="page-header" spacing="4">
+                        <Label text="Procesador" styleClass="section-title" />
+                        <Label text="Temperatura, uso y estado térmico en tiempo real. Si falta un sensor, el resto sigue funcionando." styleClass="section-subtitle" wrapText="true" />
                     </VBox>
-                    <VBox styleClass="stat-card">
-                        <Label text="Máximo (30s)" styleClass="stat-title" />
-                        <Label fx:id="cpuMaxLabel" text="--" styleClass="stat-value" />
+                    <HBox spacing="20" styleClass="spec-line">
+                        <Label fx:id="cpuVendorLabel" text="Fabricante: esperando datos" styleClass="device-provider" />
+                        <Label fx:id="cpuProviderLabel" text="Proveedor: esperando datos" styleClass="device-provider" />
+                    </HBox>
+                    <FlowPane fx:id="cpuMetricsPane" hgap="14" vgap="14" rowValignment="TOP" />
+                    <HBox spacing="14" styleClass="stats-row">
+                        <VBox styleClass="stat-card">
+                            <Label text="Estado térmico" styleClass="stat-title" />
+                            <Label fx:id="cpuStatusLabel" text="Esperando datos" styleClass="stat-value" />
+                        </VBox>
+                        <VBox styleClass="stat-card">
+                            <Label text="Máxima en 30 s" styleClass="stat-title" />
+                            <Label fx:id="cpuMaxLabel" text="N/D" styleClass="stat-value" />
+                        </VBox>
+                        <VBox styleClass="stat-card">
+                            <Label text="Promedio en 30 s" styleClass="stat-title" />
+                            <Label fx:id="cpuAvgLabel" text="N/D" styleClass="stat-value" />
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </ScrollPane>
+
+            <ScrollPane fx:id="paneGpu" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="18" styleClass="section-pane">
+                    <VBox styleClass="page-header" spacing="4">
+                        <Label text="Gráficos" styleClass="section-title" />
+                        <Label text="Cada tarjeta gráfica aparece por separado, también la integrada." styleClass="section-subtitle" wrapText="true" />
                     </VBox>
-                    <VBox styleClass="stat-card">
-                        <Label text="Promedio (30s)" styleClass="stat-title" />
-                        <Label fx:id="cpuAvgLabel" text="--" styleClass="stat-value" />
+                    <Label fx:id="gpuEmptyLabel" text="Esperando la primera detección" styleClass="empty-state" />
+                    <VBox fx:id="gpuCardsBox" spacing="16" />
+                </VBox>
+            </ScrollPane>
+
+            <ScrollPane fx:id="paneRam" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="18" styleClass="section-pane">
+                    <VBox styleClass="page-header" spacing="4">
+                        <Label text="Memoria" styleClass="section-title" />
+                        <Label text="Capacidad total, memoria en uso y memoria libre de todo el equipo." styleClass="section-subtitle" wrapText="true" />
                     </VBox>
-                </HBox>
+                    <FlowPane fx:id="ramMetricsPane" hgap="14" vgap="14" rowValignment="TOP" styleClass="tone-ram" />
+                </VBox>
+            </ScrollPane>
+
+            <ScrollPane fx:id="paneHistorial" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="14" styleClass="section-pane">
+                    <VBox styleClass="page-header" spacing="4">
+                        <Label text="Historial" styleClass="section-title" />
+                        <Label text="Las lecturas de los últimos 30 segundos. Los huecos son momentos sin lectura disponible." styleClass="section-subtitle" wrapText="true" />
+                    </VBox>
+                    <VBox styleClass="chart-card">
+                        <Label text="Uso del procesador" styleClass="chart-card-title" />
+                        <LineChart fx:id="cpuUsageChart" legendVisible="false" animated="false" createSymbols="true" prefHeight="220">
+                            <xAxis><NumberAxis label="Sondeo" forceZeroInRange="false" /></xAxis>
+                            <yAxis><NumberAxis label="\%" lowerBound="0" upperBound="100" tickUnit="20" autoRanging="false" /></yAxis>
+                        </LineChart>
+                    </VBox>
+                    <VBox styleClass="chart-card">
+                        <Label text="Temperatura del procesador" styleClass="chart-card-title" />
+                        <LineChart fx:id="cpuTempChart" legendVisible="false" animated="false" createSymbols="true" prefHeight="220">
+                            <xAxis><NumberAxis label="Sondeo" forceZeroInRange="false" /></xAxis>
+                            <yAxis><NumberAxis label="°C" forceZeroInRange="false" /></yAxis>
+                        </LineChart>
+                    </VBox>
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <Label text="Tarjeta gráfica" styleClass="chart-card-title" />
+                        <ComboBox fx:id="gpuSelector" promptText="Sin GPU detectada" prefWidth="370" />
+                    </HBox>
+                    <VBox styleClass="chart-card,chart-gpu">
+                        <Label text="Temperatura de la tarjeta gráfica" styleClass="chart-card-title" />
+                        <LineChart fx:id="gpuTempChart" legendVisible="false" animated="false" createSymbols="true" prefHeight="220">
+                            <xAxis><NumberAxis label="Sondeo" forceZeroInRange="false" /></xAxis>
+                            <yAxis><NumberAxis label="°C" forceZeroInRange="false" /></yAxis>
+                        </LineChart>
+                    </VBox>
+                    <VBox styleClass="chart-card,chart-gpu">
+                        <Label text="Uso de la tarjeta gráfica" styleClass="chart-card-title" />
+                        <LineChart fx:id="gpuUsageChart" legendVisible="false" animated="false" createSymbols="true" prefHeight="220">
+                            <xAxis><NumberAxis label="Sondeo" forceZeroInRange="false" /></xAxis>
+                            <yAxis><NumberAxis label="\%" lowerBound="0" upperBound="100" tickUnit="20" autoRanging="false" /></yAxis>
+                        </LineChart>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+
+            <VBox fx:id="paneAlerts" spacing="14" styleClass="section-pane">
+                <VBox styleClass="page-header" spacing="4">
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <Label text="Alertas" styleClass="section-title" />
+                        <Button fx:id="alertsHelpButton" text="?" styleClass="help-button" accessibleText="Ayuda sobre alertas" />
+                    </HBox>
+                    <Label text="Avisos de temperatura, de memoria y de ventanas que no responden. MACE nunca cierra programas por su cuenta." styleClass="section-subtitle" wrapText="true" />
+                </VBox>
+                <Label fx:id="alertSummaryLabel" text="Esperando datos" styleClass="device-provider" />
+                <ListView fx:id="alertList" styleClass="alert-list" VBox.vgrow="ALWAYS" />
             </VBox>
 
-            <!-- ==================== APARTADO: GPU ==================== -->
-            <VBox fx:id="paneGpu" spacing="16" styleClass="section-pane">
-                <Label text="GPU" styleClass="section-title" />
-                <Label text="Temperatura y consumo de la tarjeta gráfica en tiempo real" styleClass="section-subtitle" />
-                <HBox fx:id="gpuGaugesBox" spacing="20" styleClass="gauges-box" />
-
-                <HBox spacing="12" styleClass="stats-row">
-                    <VBox styleClass="stat-card">
-                        <Label text="Estado" styleClass="stat-title" />
-                        <Label fx:id="gpuStatusLabel" text="--" styleClass="stat-value" />
+            <ScrollPane fx:id="paneBlackbox" fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll">
+                <VBox spacing="14" styleClass="section-pane">
+                    <VBox styleClass="page-header" spacing="4">
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="Caja negra" styleClass="section-title" />
+                            <Button fx:id="blackboxHelpButton" text="?" styleClass="help-button" accessibleText="Ayuda sobre la caja negra" />
+                        </HBox>
+                        <Label text="Historial guardado de lecturas y avisos, para revisar qué pasó incluso después de cerrar MACE." styleClass="section-subtitle" wrapText="true" />
                     </VBox>
-                    <VBox styleClass="stat-card">
-                        <Label text="Ventilador" styleClass="stat-title" />
-                        <Label fx:id="gpuFanLabel" text="--" styleClass="stat-value" />
+                    <VBox spacing="4" styleClass="chart-card">
+                        <Label text="Registro en disco" styleClass="chart-card-title" />
+                        <Label fx:id="blackboxStatusLabel" text="Esperando el primer sondeo" />
+                        <Label fx:id="blackboxCountsLabel" text="Registros: 0 · Perdidos: 0 · Huecos: 0" />
+                        <Label fx:id="blackboxLocationLabel" text="Sin archivo" wrapText="true" />
+                        <VBox fx:id="blackboxExplorerBox" />
                     </VBox>
-                    <VBox styleClass="stat-card">
-                        <Label text="Disponibilidad" styleClass="stat-title" />
-                        <Label fx:id="gpuAvailableLabel" text="--" styleClass="stat-value" />
-                    </VBox>
-                    <VBox styleClass="stat-card">
-                        <Label text="Máximo (30s)" styleClass="stat-title" />
-                        <Label fx:id="gpuMaxLabel" text="--" styleClass="stat-value" />
-                    </VBox>
-                </HBox>
-            </VBox>
-
-            <!-- ==================== APARTADO: HISTORIAL (graficos separados) ==================== -->
-            <VBox fx:id="paneHistorial" spacing="12" styleClass="section-pane">
-                <Label text="Historial en tiempo real" styleClass="section-title" />
-                <Label text="Evolución de los últimos 30 segundos, por componente" styleClass="section-subtitle" />
-
-                <VBox styleClass="chart-card" VBox.vgrow="ALWAYS">
-                    <Label text="Uso de CPU" styleClass="chart-card-title" />
-                    <LineChart fx:id="cpuUsageChart" legendVisible="false" animated="false"
-                               createSymbols="false" VBox.vgrow="ALWAYS">
-                        <xAxis>
-                            <NumberAxis label="Tiempo (s)" forceZeroInRange="false" />
-                        </xAxis>
-                        <yAxis>
-                            <NumberAxis label="\%" lowerBound="0" upperBound="100" tickUnit="20" autoRanging="false" />
-                        </yAxis>
-                    </LineChart>
                 </VBox>
+            </ScrollPane>
 
-                <VBox styleClass="chart-card" VBox.vgrow="ALWAYS">
-                    <Label text="Temperatura CPU" styleClass="chart-card-title" />
-                    <LineChart fx:id="cpuTempChart" legendVisible="false" animated="false"
-                               createSymbols="false" VBox.vgrow="ALWAYS">
-                        <xAxis>
-                            <NumberAxis label="Tiempo (s)" forceZeroInRange="false" />
-                        </xAxis>
-                        <yAxis>
-                            <NumberAxis label="°C" lowerBound="0" upperBound="100" tickUnit="20" autoRanging="false" />
-                        </yAxis>
-                    </LineChart>
+            <VBox fx:id="paneHud" styleClass="section-pane" />
+
+            <VBox fx:id="paneProcesos" spacing="14" styleClass="section-pane">
+                <VBox styleClass="page-header" spacing="4">
+                    <Label text="Procesos" styleClass="section-title" />
+                    <Label fx:id="processesSubtitle" text="Busca un programa, revisa cuánta memoria usa y ciérralo si hace falta. Siempre se pide confirmación." styleClass="section-subtitle" wrapText="true" />
                 </VBox>
-
-                <VBox styleClass="chart-card" VBox.vgrow="ALWAYS">
-                    <Label text="Temperatura GPU" styleClass="chart-card-title" />
-                    <LineChart fx:id="gpuTempChart" legendVisible="false" animated="false"
-                               createSymbols="false" VBox.vgrow="ALWAYS">
-                        <xAxis>
-                            <NumberAxis label="Tiempo (s)" forceZeroInRange="false" />
-                        </xAxis>
-                        <yAxis>
-                            <NumberAxis label="°C" lowerBound="0" upperBound="100" tickUnit="20" autoRanging="false" />
-                        </yAxis>
-                    </LineChart>
-                </VBox>
-            </VBox>
-
-            <!-- ==================== APARTADO: PROCESOS ==================== -->
-            <VBox fx:id="paneProcesos" spacing="12" styleClass="section-pane">
-                <Label text="Procesos activos" styleClass="section-title" />
-                <Label text="Procesos de usuario, consumo de memoria y gestión manual" styleClass="section-subtitle" />
-
-                <!-- Se conservan las dos tarjetas visuales que antes vivían en RAM. -->
-                <HBox spacing="12" styleClass="ram-top">
+                <HBox spacing="14" styleClass="ram-top">
                     <VBox styleClass="chart-card" prefWidth="380">
-                        <Label text="Memoria por proceso" styleClass="chart-card-title" />
-                        <PieChart fx:id="memoryPieChart" legendVisible="true" labelsVisible="false" animated="false"
-                                  VBox.vgrow="ALWAYS" />
+                        <Label text="Los que más memoria usan" styleClass="chart-card-title" />
+                        <PieChart fx:id="memoryPieChart" legendVisible="true" labelsVisible="false" animated="false" prefHeight="220" />
                     </VBox>
-
                     <VBox styleClass="chart-card" HBox.hgrow="ALWAYS" spacing="8">
                         <Label text="Resumen" styleClass="chart-card-title" />
                         <Label fx:id="ramCountLabel" text="--" styleClass="ram-count-value" />
                         <Label text="Procesos en seguimiento" styleClass="section-subtitle" />
                         <Label fx:id="ramTotalLabel" text="--" styleClass="ram-total-value" />
-                        <Label text="Memoria total usada por los procesos listados" styleClass="section-subtitle" />
+                        <Label text="Suma del Working Set válido; no es toda la memoria física" wrapText="true" styleClass="section-subtitle" />
                     </VBox>
                 </HBox>
-
-                <TextField fx:id="searchProcesos" promptText="Buscar por nombre o PID..." styleClass="search-field" />
-
+                <TextField fx:id="searchProcesos" promptText="Buscar por nombre o PID" styleClass="search-field" />
+                <Label fx:id="inventoryStatusLabel" text="Esperando inventario" styleClass="section-subtitle" />
                 <TableView fx:id="tablaProcesos" styleClass="process-table" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="procPidColumn" text="PID" prefWidth="80" />
-                        <TableColumn fx:id="procNombreColumn" text="Proceso" prefWidth="190" />
-                        <TableColumn fx:id="procRutaColumn" text="Ruta del ejecutable" prefWidth="330" />
-                        <TableColumn fx:id="procMemoriaColumn" text="Memoria (Working Set)" prefWidth="160" />
-                        <TableColumn fx:id="procAccionColumn" text="Acción" prefWidth="160" />
+                        <TableColumn fx:id="procPidColumn" text="PID" prefWidth="65" />
+                        <TableColumn fx:id="procNombreColumn" text="Proceso" prefWidth="140" />
+                        <TableColumn fx:id="procRutaColumn" text="Ruta del ejecutable" prefWidth="240" />
+                        <TableColumn fx:id="procMemoriaColumn" text="Working Set" prefWidth="105" />
+                        <TableColumn fx:id="procResponseColumn" text="Ventana" prefWidth="120" />
+                        <TableColumn fx:id="procAccionColumn" text="Acción" prefWidth="145" />
                     </columns>
                 </TableView>
             </VBox>
-
         </StackPane>
     </center>
-
 </BorderPane>
