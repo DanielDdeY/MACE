@@ -80,8 +80,8 @@ jobs:
           # Requisito publicado en la web: Ubuntu 22.04 / Linux Mint 21 (glibc 2.35) o posterior.
           glibc=$(objdump -T linux/target/native/libmace_linux.so | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
           echo "libmace_linux.so requiere glibc >= $glibc"
-          if [[ "$(printf '%s
-' "$glibc" 2.35 | sort -V | tail -1)" != 2.35 ]]; then
+          newest=$(echo "$glibc 2.35" | tr ' ' '\n' | sort -V | tail -1)
+          if [[ "$newest" != 2.35 ]]; then
             echo "::error::libmace_linux.so requiere glibc $glibc; Ubuntu 22.04 y Mint 21 traen 2.35."
             exit 1
           fi
