@@ -20,7 +20,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$PolicyPath = (Join-Path $PSScriptRoot 'innosetup-6.7.1.json'),
+    # Vacio = innosetup-6.7.1.json junto al script. En 5.1, $PSScriptRoot no esta disponible
+    # en los valores por defecto de param(), por eso se resuelve mas abajo.
+    [string]$PolicyPath,
     [string]$IsccPath,
     [string]$ReportPath,
     [string]$GitHubEnvPath,
@@ -47,6 +49,10 @@ function Stop-WithError([string]$Message) {
     exit 1
 }
 
+if (-not $PolicyPath) {
+    $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $PolicyPath = Join-Path $here 'innosetup-6.7.1.json'
+}
 if (-not (Test-Path -LiteralPath $PolicyPath -PathType Leaf)) {
     Stop-WithError "No existe la politica de Inno Setup: $PolicyPath"
 }

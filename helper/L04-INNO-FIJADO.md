@@ -39,20 +39,21 @@ se descarga ni se instala ningún software de terceros.
   - Ejecuta las pruebas del script.
   - Comprueba el Inno real del runner con `-WarnOnly`. Si GitHub cambia la versión, cada CI lo
     avisa sin bloquear cambios ajenos; la entrega sí se detiene.
-- `installer/inno/tests/test-resolve-inno.ps1`: 12 comprobaciones con un `ISCC` simulado (un
+- `installer/inno/tests/test-resolve-inno.ps1`: 13 comprobaciones con un `ISCC` simulado (un
   `.cmd`):
   - Versión correcta: informe, SHA-256, licencia y variables de entorno.
   - Otra versión: falla; con `-WarnOnly` solo avisa.
   - Sin la línea del motor: falla.
   - ISCC con error: falla.
   - Sin ISCC: falla sin instalar nada.
+  - Sin `-PolicyPath`: usa la política junto al script. En el primer CI falló porque PowerShell 5.1 no da `$PSScriptRoot` en los valores por defecto de `param()`.
 - `installer/README.md`: versión fijada y `MACE-build-tools.txt`.
 
 ## Verificación
 
 | Comprobación | Estado |
 |---|---|
-| Pruebas del script con ISCC simulado, en Windows PowerShell 5.1 local (12 de 12) | VERIFICADO |
+| Pruebas del script con ISCC simulado, en Windows PowerShell 5.1 local (13 de 13) | VERIFICADO |
 | Inno real del runner: el motor informa 6.7.1 | NO VERIFICADO aún: lo comprueba el CI de esta rama |
 | Paso «Inno Setup fijado» dentro del flujo de entrega | NO VERIFICADO: no se ejecuta el flujo para no generar otro artefacto descargable (L09) |
 | Que los binarios preinstalados en el runner coincidan con los del instalador oficial 6.7.1 | NO VERIFICADO: Inno no publica hashes por archivo; el informe deja los del runner como evidencia |

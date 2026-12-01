@@ -84,6 +84,16 @@ try {
     $r = Invoke-Resolve '9.8.7' '2' @()
     Assert-Case 'ISCC con error: falla' ($r.Code -ne 0 -and $r.Output -match 'codigo 2') $r.Output
 
+    # Sin -PolicyPath: usa innosetup-6.7.1.json junto al script (falla en 5.1 si se resuelve en param()).
+    $env:FAKE_INNO_VERSION = '6.7.1'
+    $env:FAKE_INNO_EXIT = ''
+    $ErrorActionPreference = 'Continue'
+    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -IsccPath $iscc 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $out = $out -join "`n"
+    Assert-Case 'politica por defecto junto al script' ($code -eq 0 -and $out -match 'Inno Setup fijado: 6\.7\.1 \(innosetup-6\.7\.1\.json\)') $out
+
     $r = Invoke-Resolve '9.8.7' '' @('-IsccPath', (Join-Path $root 'no-existe\ISCC.exe'))
     Assert-Case 'sin ISCC: falla sin instalar nada' ($r.Code -ne 0 -and $r.Output -match 'No se encontro ISCC') $r.Output
 } finally {
