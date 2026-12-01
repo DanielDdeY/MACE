@@ -13,13 +13,11 @@ import com.mace.domain.model.ProcessSample;
 import com.mace.domain.model.ProcessSampleResult;
 import com.mace.domain.model.ResponsivenessOutcome;
 import com.mace.domain.model.ResponsivenessResult;
-import com.mace.domain.model.TelemetrySnapshot;
 import com.mace.domain.model.TerminationAttempt;
 import com.mace.domain.port.out.BlackboxSinkPort;
 import com.mace.domain.port.out.HardwareSensorsPort;
 import com.mace.domain.port.out.MonitoringPublisherPort;
 import com.mace.domain.port.out.ProcessLifecyclePort;
-import com.mace.domain.port.out.TelemetryPublisherPort;
 import com.mace.domain.service.HangDetector;
 import com.mace.domain.service.MemoryLeakDetector;
 import com.mace.domain.service.ThermalAlertEvaluator;
@@ -81,7 +79,7 @@ class MonitoringServiceTest {
 
     private MonitoringService newMonitor(HardwareSensorsPort sensorsPort, ProcessLifecyclePort processPort,
                                          ProcessSamplingPolicy policy) {
-        PollSystemMetricsService poll = new PollSystemMetricsService(sensorsPort, new NoOpLegacyPublisher(), blackbox,
+        PollSystemMetricsService poll = new PollSystemMetricsService(sensorsPort, blackbox,
                 new ThermalAlertEvaluator());
         return new MonitoringService(poll, new ListProcessesService(processPort), new ProcessInspectionService(processPort),
                 new MemoryLeakDetector(), new HangDetector(), blackbox, publisher, clock, nanos::get, Duration.ofSeconds(1),
@@ -321,16 +319,6 @@ class MonitoringServiceTest {
         @Override
         public void subscribeMonitoring(Flow.Subscriber<? super MonitoringSnapshot> subscriber) {
             throw new UnsupportedOperationException();
-        }
-    }
-
-    private static final class NoOpLegacyPublisher implements TelemetryPublisherPort {
-        @Override
-        public void publish(TelemetrySnapshot snapshot) {
-        }
-
-        @Override
-        public void subscribe(Flow.Subscriber<? super TelemetrySnapshot> subscriber) {
         }
     }
 

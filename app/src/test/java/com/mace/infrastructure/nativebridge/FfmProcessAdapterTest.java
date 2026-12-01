@@ -70,7 +70,7 @@ class FfmProcessAdapterTest {
         assertEquals("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", chrome.imagePath().value());
         assertEquals(512 * MIB, chrome.memory().workingSetReading().value());
         ProcessEntry teams = inventory.find(TEAMS).orElseThrow();
-        assertTrue(teams.memory().privateBytes() > teams.memory().workingSetBytes());
+        assertTrue(teams.memory().privateBytesReading().value() > teams.memory().workingSetReading().value());
     }
 
     @Test

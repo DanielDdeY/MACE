@@ -7,7 +7,7 @@
  * BlackboxSinkPort blackbox = adapters.openBlackbox();                 // NoOp si no puede abrirse
  * SubmissionTelemetryPublisher publisher = new SubmissionTelemetryPublisher();
  * PollSystemMetricsService poll = new PollSystemMetricsService(
- *         adapters.sensors(), publisher, blackbox, new ThermalAlertEvaluator());
+ *         adapters.sensors(), blackbox, new ThermalAlertEvaluator());
  * ListProcessesService list = new ListProcessesService(adapters.processes());
  * ProcessInspectionService inspection = new ProcessInspectionService(adapters.processes());
  * TerminateProcessService terminate = new TerminateProcessService(

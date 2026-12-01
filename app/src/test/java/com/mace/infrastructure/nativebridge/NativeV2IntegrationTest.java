@@ -183,7 +183,7 @@ class NativeV2IntegrationTest {
         long ownPid = ProcessHandle.current().pid();
         for (ProcessEntry entry : inventory.processes()) {
             assertTrue(entry.identity().creationTime100nsUtc() != 0);
-            assertTrue(entry.pid().value() != ownPid, "la DLL excluye el propio proceso");
+            assertTrue(entry.identity().pid().value() != ownPid, "la DLL excluye el propio proceso");
             entry.imagePath().asOptional().ifPresent(path ->
                     assertFalse(path.toLowerCase(Locale.ROOT).contains("\\windows\\system32\\"), path));
         }

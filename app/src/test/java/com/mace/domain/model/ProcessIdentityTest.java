@@ -45,7 +45,7 @@ class ProcessIdentityTest {
 
         assertFalse(entry.imagePath().isAvailable());
         assertEquals(ProcessQueryStatus.ACCESS_DENIED, entry.imagePath().status());
-        assertEquals("", entry.fullPath());
+        assertTrue(entry.imagePath().asOptional().isEmpty());
         assertFalse(entry.memory().workingSetReading().isValid());
         assertTrue(ProcessQueryStatus.PID_REUSED.processIsGone());
         assertThrows(IllegalArgumentException.class, () -> ImagePath.of(" "));

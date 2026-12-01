@@ -39,9 +39,10 @@ import java.util.Optional;
  *
  * <p>Modo de selección (propiedad del sistema {@value #MODE_PROPERTY}):</p>
  * <ul>
- *   <li>{@code auto} (por defecto): usa la DLL si está en Windows, se localiza y su ABI es
+ *   <li>{@code auto}: solo en desarrollo usa la DLL si está en Windows, se localiza y su ABI es
  *       compatible; si no, cae a los mocks y lo informa en {@link #fallbackReason()} para que la
- *       UI muestre «Datos simulados».</li>
+ *       UI muestre «Datos simulados». Fuera de desarrollo se comporta como {@code native}: la app
+ *       instalada nunca muestra datos simulados (issue #29).</li>
  *   <li>{@code native}: exige la DLL; lanza {@link NativeLibraryException} si falta, no coincide
  *       con el hash esperado o es incompatible.</li>
  *   <li>{@code mock}: siempre simulado; <strong>nunca</strong> carga la DLL ni requiere

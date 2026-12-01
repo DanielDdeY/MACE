@@ -72,7 +72,7 @@ class MockProcessAdapterTest {
         ProcessInventory inventory = enumerate(MockProcessAdapter.REUSE_AFTER_ENUMERATIONS + 1);
 
         ProcessEntry reused = inventory.processes().stream()
-                .filter(entry -> entry.pid().value() == MockProcessAdapter.REUSED_PID).findFirst().orElseThrow();
+                .filter(entry -> entry.identity().pid().value() == MockProcessAdapter.REUSED_PID).findFirst().orElseThrow();
         assertEquals(MockProcessAdapter.REUSED_NEW_NAME, reused.name());
         assertFalse(reused.identity().equals(old));
         assertEquals(TerminationOutcome.PID_REUSED, adapter.terminate(old).outcome());
@@ -109,8 +109,8 @@ class MockProcessAdapterTest {
     @Test
     void elProcesoConFugaCreceDeFormaSostenida() {
         ProcessIdentity leaky = identity(MockProcessAdapter.LEAKY_PID);
-        long first = adapter.enumerateProcesses().find(leaky).orElseThrow().memory().privateBytes();
-        long later = enumerate(10).find(leaky).orElseThrow().memory().privateBytes();
+        long first = adapter.enumerateProcesses().find(leaky).orElseThrow().memory().privateBytesReading().value();
+        long later = enumerate(10).find(leaky).orElseThrow().memory().privateBytesReading().value();
 
         assertTrue(later - first > 10L * 1024 * 1024);
     }

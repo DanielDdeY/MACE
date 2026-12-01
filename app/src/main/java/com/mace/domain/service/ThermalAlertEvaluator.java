@@ -5,7 +5,6 @@ import com.mace.domain.model.GpuAdapterId;
 import com.mace.domain.model.GpuReading;
 import com.mace.domain.model.HardwareSnapshot;
 import com.mace.domain.model.MetricReading;
-import com.mace.domain.model.TelemetrySnapshot;
 import com.mace.domain.model.ThermalAlert;
 
 import java.time.Instant;
@@ -33,7 +32,6 @@ public final class ThermalAlertEvaluator {
     public static final float CRITICAL_THRESHOLD_CELSIUS = 85.0f;
 
     private static final String SOURCE_CPU = "CPU";
-    private static final String SOURCE_GPU = "GPU";
 
     /**
      * Evalúa el snapshot V2: CPU primero y luego cada GPU en orden DXGI. Cada alerta de GPU lleva
@@ -50,34 +48,6 @@ public final class ThermalAlertEvaluator {
             evaluateReading(gpu.adapter().displayName(), gpu.adapterId(), gpu.temperatureCelsius(),
                     snapshot.timestamp(), alerts);
         }
-        return List.copyOf(alerts);
-    }
-
-    /**
-     * Evalúa un snapshot heredado (una sola GPU, booleanos generales). Se mantiene durante la
-     * migración de la presentación.
-     *
-     * @return alertas activas, en el mismo orden CPU → GPU
-     */
-    public List<ThermalAlert> evaluate(TelemetrySnapshot snapshot) {
-        Objects.requireNonNull(snapshot, "snapshot no puede ser null");
-
-        List<ThermalAlert> alerts = new ArrayList<>(2);
-
-        if (snapshot.cpuSensorAvailable()) {
-            ThermalAlert cpuAlert = evaluateSource(SOURCE_CPU, null, snapshot.cpuTemp(), snapshot.timestamp());
-            if (cpuAlert.isActionable()) {
-                alerts.add(cpuAlert);
-            }
-        }
-
-        if (snapshot.gpuAvailable()) {
-            ThermalAlert gpuAlert = evaluateSource(SOURCE_GPU, null, snapshot.gpuTemp(), snapshot.timestamp());
-            if (gpuAlert.isActionable()) {
-                alerts.add(gpuAlert);
-            }
-        }
-
         return List.copyOf(alerts);
     }
 

@@ -1020,7 +1020,6 @@ public final class MainDashboardController {
             case ACCESS_DENIED -> "Windows denegó el acceso. Puede requerirse ejecutar MACE como administrador.";
             case PROCESS_EXITED -> "El proceso ya terminó. La lista se actualizará.";
             case PID_REUSED -> "El PID ahora pertenece a otro proceso. La lista se actualizará sin reintentar.";
-            case IDENTITY_REQUIRED -> "La fila no conserva la identidad completa; actualiza la lista.";
             case FAILED -> "Windows no pudo completar la operación.";
             case SUCCESS -> "El proceso se finalizó.";
         };

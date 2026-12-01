@@ -18,9 +18,7 @@ public enum TerminationStatus {
     /** El proceso ya había terminado: refrescar la lista. */
     PROCESS_EXITED,
     /** El PID pertenece ahora a otro proceso: refrescar la lista, no reintentar con el PID. */
-    PID_REUSED,
-    /** Se pidió terminar solo por PID; se requiere la identidad completa de la fila. */
-    IDENTITY_REQUIRED;
+    PID_REUSED;
 
     /** @return {@code true} si la fila ya no corresponde a un proceso vivo y conviene refrescar */
     public boolean requiresRefresh() {

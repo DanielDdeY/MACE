@@ -7,8 +7,7 @@ import java.util.Optional;
 
 /**
  * Fotografía V2 del hardware en un sondeo: CPU, <strong>cada</strong> GPU identificada y
- * memoria global, con estado individual por métrica. Sustituye a {@link TelemetrySnapshot},
- * que solo admite una GPU y dos booleanos generales.
+ * memoria global, con estado individual por métrica.
  *
  * <p>Una lista de GPU vacía significa «sin GPU física detectada»; una GPU presente sin
  * métricas válidas significa «GPU detectada, sensor no disponible».</p>

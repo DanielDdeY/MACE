@@ -68,7 +68,7 @@ class MetricReadingTest {
     void privateBytesPuedeSuperarAlWorkingSet() {
         MemoryMetrics memory = new MemoryMetrics(100L, 500L);
 
-        assertEquals(100L, memory.workingSetBytes());
-        assertEquals(500L, memory.privateBytes());
+        assertEquals(100L, memory.workingSetReading().value());
+        assertEquals(500L, memory.privateBytesReading().value());
     }
 }

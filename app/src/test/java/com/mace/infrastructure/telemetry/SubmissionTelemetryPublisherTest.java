@@ -3,7 +3,6 @@ package com.mace.infrastructure.telemetry;
 import com.mace.domain.DomainFixtures;
 import com.mace.domain.model.BlackboxStats;
 import com.mace.domain.model.MonitoringSnapshot;
-import com.mace.domain.model.TelemetrySnapshot;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -71,7 +70,6 @@ class SubmissionTelemetryPublisherTest {
         publisher.close();
 
         assertDoesNotThrow(() -> publisher.publish(snapshot(1)));
-        assertDoesNotThrow(() -> publisher.publish(new TelemetrySnapshot(1, 1, 1, 1, 1, 1, true, DomainFixtures.NOW)));
     }
 
     private static final class Collector implements Flow.Subscriber<MonitoringSnapshot> {

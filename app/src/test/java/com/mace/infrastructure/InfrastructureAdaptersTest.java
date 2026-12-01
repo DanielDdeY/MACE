@@ -44,7 +44,7 @@ class InfrastructureAdaptersTest {
             assertTrue(adapters.fallbackReason().isEmpty(), "mock explícito no es una caída");
             assertEquals(MockScenario.NORMAL, adapters.mockScenario().orElseThrow());
             assertNotNull(adapters.sensors().fetchHardwareSnapshot());
-            assertNotNull(adapters.sensors().fetchCurrentTelemetry());
+            assertNotNull(adapters.sensors().fetchHardwareSnapshot());
             assertFalse(adapters.processes().listUserlandProcesses().isEmpty());
             assertTrue(adapters.dataSourceDescription().startsWith("Datos simulados"));
         }
@@ -78,7 +78,7 @@ class InfrastructureAdaptersTest {
             assertFalse(adapters.isNative());
             assertTrue(adapters.fallbackReason().isPresent(), "la UI debe poder mostrar «Datos simulados»");
             assertTrue(adapters.dataSourceDescription().contains("DLL no disponible"));
-            assertNotNull(adapters.sensors().fetchCurrentTelemetry());
+            assertNotNull(adapters.sensors().fetchHardwareSnapshot());
         }
     }
 
@@ -122,7 +122,7 @@ class InfrastructureAdaptersTest {
         InfrastructureAdapters adapters = InfrastructureAdapters.mock();
         adapters.close();
         adapters.close();
-        assertNotNull(adapters.sensors().fetchCurrentTelemetry());
+        assertNotNull(adapters.sensors().fetchHardwareSnapshot());
     }
 
     @Test

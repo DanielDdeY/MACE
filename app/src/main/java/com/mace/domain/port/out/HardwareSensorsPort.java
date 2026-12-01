@@ -2,7 +2,6 @@ package com.mace.domain.port.out;
 
 import com.mace.domain.model.GpuAdapter;
 import com.mace.domain.model.HardwareSnapshot;
-import com.mace.domain.model.TelemetrySnapshot;
 
 import java.util.List;
 
@@ -28,13 +27,4 @@ public interface HardwareSensorsPort {
      * @return GPU en orden DXGI; vacía si no hay GPU física
      */
     List<GpuAdapter> listGpuAdapters();
-
-    /**
-     * Compatibilidad: snapshot heredado derivado de {@link #fetchHardwareSnapshot()} según las
-     * reglas de {@link TelemetrySnapshot#fromHardwareSnapshot}. Realiza un sondeo completo; no
-     * combinar con {@link #fetchHardwareSnapshot()} en el mismo ciclo.
-     */
-    default TelemetrySnapshot fetchCurrentTelemetry() {
-        return TelemetrySnapshot.fromHardwareSnapshot(fetchHardwareSnapshot());
-    }
 }
