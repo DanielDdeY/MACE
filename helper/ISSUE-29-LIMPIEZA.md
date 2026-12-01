@@ -70,7 +70,7 @@ No cambia la DLL, el helper, PawnIO, el protocolo, los pins ni el ABI.
 | No queda ninguna referencia a `TelemetrySnapshot`, `TelemetryPublisherPort` ni `fetchCurrentTelemetry` en `app/` | VERIFICADO |
 | Sintaxis PowerShell 5.1 de los tres scripts de empaquetado tocados | VERIFICADO |
 | Control «un único launcher» de `package-windows.bat`: pasa con solo `MACE.exe` y falla si aparece `MACE-Preview.exe` | VERIFICADO (lote de prueba local con el mismo bucle) |
-| CI completo, con la DLL de producción y `NativeProductionPolicyTest` | Lo comprueba el CI del PR |
+| CI completo del PR #51 con la DLL de producción: 389 pruebas Java, 0 fallos, 1 omitida; los tres trabajos en verde | VERIFICADO (run 46558515129, commit 78aca63) |
 | Construcción real de la app-image y de `MACE-Setup.exe` sin Preview | NO VERIFICADO: no se lanzó el flujo de entrega para no generar otro artefacto descargable (L09). El control nuevo hará fallar el empaquetado si apareciera un segundo launcher. |
 
 ## Ramas (punto «Ramas» del issue)
