@@ -61,7 +61,6 @@ No seleccionar archivos solo por extensión, carpeta o un prefijo amplio.
 | `app/lhm/Mace.Lhm.Protocol.dll` | Firmar assembly propio final antes del manifiesto |
 | `app/mace_native.dll` | Firmar la DLL que ya fija el manifiesto final del helper |
 | `MACE.exe` | Firmar launcher propio generado, con manifiesto UAC y pin de DLL finalizados |
-| `MACE-Preview.exe` | Firmar launcher propio generado, manteniendo su modo simulado sin elevar |
 | `MACE-Setup.exe` | Nombre de distribución previsto; firma del contenedor Inno solo después de resolver su admisión y construirlo/verificarlo |
 
 La firma de PE generados por apphost/jpackage, el motor incluido y las

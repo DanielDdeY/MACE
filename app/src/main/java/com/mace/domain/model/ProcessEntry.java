@@ -23,17 +23,4 @@ public record ProcessEntry(ProcessIdentity identity, String name, ImagePath imag
             throw new IllegalArgumentException("name no puede estar vacío");
         }
     }
-
-    /** Atajo para el PID de la identidad. */
-    public ProcessId pid() {
-        return identity.pid();
-    }
-
-    /**
-     * Compatibilidad con la tabla actual: ruta completa o cadena vacía si no está disponible.
-     * Preferir {@link #imagePath()} para mostrar el motivo.
-     */
-    public String fullPath() {
-        return imagePath.asOptional().orElse("");
-    }
 }

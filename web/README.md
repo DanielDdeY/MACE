@@ -17,7 +17,7 @@ web/
     ├── theme.js    aplica el tema guardado antes de pintar
     ├── app.js      tema, pestañas de capturas, sistema del visitante y estado de descargas
     ├── releases.json
-    └── img/        logo y capturas (datos simulados del modo Preview)
+    └── img/        logo y capturas (datos simulados del modo de desarrollo)
 ```
 
 La página no usa fuentes externas, cookies, analítica ni la API de GitHub. Todo se sirve desde el

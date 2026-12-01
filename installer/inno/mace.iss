@@ -69,7 +69,6 @@ Source: "{#Coordinator}"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\MACE"; Filename: "{app}\MACE.exe"
-Name: "{group}\MACE Preview (datos simulados)"; Filename: "{app}\MACE-Preview.exe"
 Name: "{autodesktop}\MACE"; Filename: "{app}\MACE.exe"; Tasks: desktopicon
 
 [Run]

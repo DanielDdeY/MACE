@@ -42,7 +42,7 @@ foreach ($entry in $manifest.files) {
 }
 $actual=@(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.FullName -ne $manifestPath } |
     ForEach-Object { $_.FullName.Substring($root.Length+1).Replace('\','/') } |
-    Where-Object { -not ($AppImage -and $_ -in @('MACE.cfg','MACE-Preview.cfg','.jpackage.xml')) })
+    Where-Object { -not ($AppImage -and $_ -in @('MACE.cfg','.jpackage.xml')) })
 if (@(Compare-Object ($names | Sort-Object) ($actual | Sort-Object)).Count -ne 0) { throw 'Archivos no declarados o ausentes.' }
 $policy=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'pawnio-2.2.0.json') -Raw | ConvertFrom-Json
 if ((Get-FileHash -LiteralPath (Join-Path $root 'prerequisites\PawnIO_setup.exe') -Algorithm SHA256).Hash -ne $policy.sha256) { throw 'PawnIO alterado.' }

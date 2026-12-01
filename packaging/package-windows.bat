@@ -40,8 +40,9 @@ REM      2. mvn package + copia de dependencias runtime a packaging\output\input
 REM      3. Verifica SHA-256 y ABI de la DLL (verify-native-dll.ps1 + NativeAbiVerifier)
 REM         y la copia junto al JAR. El informe queda en packaging\dist\MACE-native-report.txt.
 REM      4. jlink: runtime recortado en packaging\runtime.
-REM      5. jpackage --type app-image: MACE.exe (modo nativo, DLL fijada por hash) y
-REM         MACE-Preview.exe (datos simulados, sin DLL ni administrador).
+REM      5. jpackage --type app-image: solo MACE.exe (modo nativo, DLL fijada por hash).
+REM         Los datos simulados quedan para desarrollo (mvn javafx:run -Ppreview); no se
+REM         distribuyen (issue #29).
 REM      6. Incrusta packaging\app.manifest (requireAdministrator) SOLO en MACE.exe con mt.exe.
 REM      7. Opcional: jpackage --type msi|exe a partir de la app-image ya firmada con el manifiesto.
 REM
@@ -320,7 +321,6 @@ REM MACE.exe: modo nativo estricto; la DLL empaquetada queda fijada por su SHA-2
     --java-options "-Dmace.native.lib=$APPDIR\mace_native.dll" ^
     --java-options "-Dmace.native.sha256=%NATIVE_SHA256%" ^
     --java-options "-Djava.library.path=$APPDIR" ^
-    --add-launcher "%APP_NAME%-Preview=%PACKAGING_DIR%\preview-launcher.properties" ^
     %RUNTIME_OPT% %ICON_OPT% %CONSOLE_OPT%
 if errorlevel 1 (
     echo [ERROR] jpackage fallo al crear la app-image.
@@ -330,8 +330,14 @@ powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%PACKAG
 if errorlevel 1 exit /b 1
 set "APP_IMAGE_DIR=%DIST_DIR%\%APP_NAME%"
 set "LAUNCHER_EXE=%APP_IMAGE_DIR%\%APP_NAME%.exe"
-echo [OK] App-image en %APP_IMAGE_DIR%
-echo [OK] Vista previa sin administrador: %APP_IMAGE_DIR%\%APP_NAME%-Preview.exe
+REM La app-image solo puede traer el launcher real: ningun otro .exe en su raiz.
+for %%F in ("%APP_IMAGE_DIR%\*.exe") do (
+    if /I not "%%~nxF"=="%APP_NAME%.exe" (
+        echo [ERROR] Launcher inesperado en la app-image: %%~nxF. Solo se distribuye %APP_NAME%.exe.
+        exit /b 1
+    )
+)
+echo [OK] App-image en %APP_IMAGE_DIR% con un unico launcher: %APP_NAME%.exe
 
 REM ---------------------------------------------------------------------------
 REM 6. Manifiesto UAC (requireAdministrator) solo en el launcher real

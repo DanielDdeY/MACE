@@ -20,7 +20,7 @@ El panel provisional de caja negra muestra salud y ubicación del archivo, pero 
 
 ## Ejecución y comprobaciones
 
-1. Instalar JDK 22+ y Maven. Para probar la interfaz sin DLL ni UAC: desde `app/`, ejecutar `mvn javafx:run -Ppreview`. También se puede abrir `packaging/dist/MACE/MACE-Preview.exe` del app-image ya generado.
+1. Instalar JDK 22+ y Maven. Para probar la interfaz sin DLL ni UAC: desde `app/`, ejecutar `mvn javafx:run -Ppreview`. El app-image ya no trae `MACE-Preview.exe` (issue #29): los datos simulados son solo para desarrollo.
 2. Para pruebas con la DLL real, definir `MACE_NATIVE_LIB` con la ruta de `native/dist/mace-native-1.4.2-win-x64-20261018T230709722Z-01f0a52ef711/bin/mace_native.dll` y ejecutar `mvn test` desde `app/`. Las pruebas unitarias no necesitan la DLL; las de integración se habilitan al definir esa variable.
 3. Para regenerar el app-image, ejecutar `packaging/package-windows.bat app-image` desde Windows con JDK, Maven y `mt.exe` del Windows SDK. `JAVA_HOME` debe apuntar al JDK 22+. La salida es `packaging/dist/MACE/`. En esta copia se verificaron ambos manifiestos y el SHA-256 de la DLL dentro de la imagen.
 

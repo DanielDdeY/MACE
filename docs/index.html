@@ -237,7 +237,7 @@
     <section id="que-mide">
       <div class="wrap">
         <h2>Qué mide y de qué depende</h2>
-        <p class="measure">Las funciones están condicionadas a soporte y permisos. Preview utiliza datos simulados y no prueba los sensores físicos.</p>
+        <p class="measure">Las funciones están condicionadas a soporte y permisos. Los datos simulados solo existen en el modo de desarrollo: no se distribuyen y no prueban los sensores físicos.</p>
         <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Componente</th><th scope="col">Lecturas previstas</th><th scope="col">Condiciones</th></tr></thead>
@@ -258,7 +258,7 @@
         <div class="facts">
           <div><h3>Windows x64</h3><p>Windows 10/11 de 64 bits. El launcher principal solicita administrador; el permiso por sí solo no garantiza sensores disponibles.</p></div>
           <div><h3>Aplicación completa</h3><p>La app-image necesita su carpeta completa: launchers, runtime Java, DLL, helper autocontenido y dependencias. Un ejecutable aislado no basta.</p></div>
-          <div><h3>PawnIO y Preview</h3><p>El paquete de referencia incluye el setup oficial intacto; MACE no lo ejecuta por sí solo. El instalador Inno definitivo y su encadenamiento siguen pendientes. Preview no requiere sensores ni administrador.</p></div>
+          <div><h3>PawnIO y datos simulados</h3><p>El paquete de referencia incluye el setup oficial intacto; MACE no lo ejecuta por sí solo. El instalador Inno definitivo y su encadenamiento siguen pendientes. La versión instalada solo trae MACE.exe, sin datos simulados.</p></div>
         </div>
         <p class="measure">El Micro-HUD está destinado al escritorio; superposición sobre videojuegos en pantalla completa NO VERIFICADA. La caja negra y las preferencias se guardan localmente, con retención limitada.</p>
         <p class="measure">Un SHA-256 compara bytes; no sustituye la firma del editor, la revisión legal o las pruebas funcionales. No se anuncian aquí firmas ni hashes de un instalador nuevo todavía no construido.</p>

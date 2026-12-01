@@ -115,7 +115,7 @@ public final class MaceApplication extends Application {
 
         BlackboxSinkPort blackbox = adapters.openBlackbox();
         PollSystemMetricsService pollService = new PollSystemMetricsService(
-                adapters.sensors(), telemetryPublisher, blackbox, new ThermalAlertEvaluator());
+                adapters.sensors(), blackbox, new ThermalAlertEvaluator());
         ListProcessesService listProcessesService = new ListProcessesService(adapters.processes());
         ProcessInspectionService inspectionService = new ProcessInspectionService(adapters.processes());
         TerminateProcessService terminateProcessService = new TerminateProcessService(

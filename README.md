@@ -24,7 +24,8 @@ Esta restricción no impide mantener público el código fuente.
   gestiona automáticamente el cierre/recuperación de su propio helper.
 
 No se ofrece consumo eléctrico total del equipo ni compatibilidad universal
-de sensores. Preview y datos simulados no acreditan funcionamiento físico.
+de sensores. Los datos simulados (modo de desarrollo `-Ppreview`) no acreditan
+funcionamiento físico y no se distribuyen.
 Consultar [compatibilidad y límites nativos](native/docs/HARDWARE_COMPATIBILITY.md).
 
 ## Requisitos y ejecutables
@@ -39,7 +40,6 @@ El empaquetado app-image contiene:
 | Archivo | Función |
 |---|---|
 | `MACE.exe` | Interfaz con telemetría real; manifiesto requireAdministrator |
-| `MACE-Preview.exe` | Interfaz simulada, sin cargar la DLL de sensores ni solicitar administrador |
 | `app/mace_native.dll` | Biblioteca nativa, ABI 1.5 |
 | `app/lhm/` | Helper 1.1.1, protocolo privado 2 y runtime/dependencias |
 | `runtime/`, `app/*.jar` | Java y dependencias de la aplicación |

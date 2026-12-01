@@ -2,7 +2,6 @@ package com.mace.application.usecase;
 
 import com.mace.domain.model.BlackboxEvent;
 import com.mace.domain.model.BlackboxEventType;
-import com.mace.domain.model.ProcessId;
 import com.mace.domain.model.ProcessIdentity;
 import com.mace.domain.model.TerminationAttempt;
 import com.mace.domain.port.out.BlackboxSinkPort;
@@ -66,19 +65,6 @@ public final class TerminateProcessService {
         record(BlackboxEventType.TERMINATION_RESULT, identity + " " + result.status()
                 + (result.win32Error() != 0 ? " win32=" + result.win32Error() : ""));
         return result;
-    }
-
-    /**
-     * Ruta heredada por PID: ya <strong>no</strong> termina procesos. Sin la fecha de creación no
-     * se puede detectar la reutilización del PID, así que se devuelve
-     * {@link TerminationStatus#IDENTITY_REQUIRED} sin tocar el puerto.
-     *
-     * @deprecated usar {@link #terminate(ProcessIdentity)} con la identidad de la fila
-     */
-    @Deprecated
-    public TerminationResult terminate(ProcessId pid) {
-        Objects.requireNonNull(pid, "pid no puede ser null");
-        return TerminationResult.identityRequired(pid);
     }
 
     private static TerminationStatus map(TerminationAttempt attempt) {

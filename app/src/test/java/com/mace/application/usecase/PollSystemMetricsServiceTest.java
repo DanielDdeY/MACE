@@ -8,11 +8,9 @@ import com.mace.domain.model.GpuAdapter;
 import com.mace.domain.model.HardwareSnapshot;
 import com.mace.domain.model.MetricReading;
 import com.mace.domain.model.MetricState;
-import com.mace.domain.model.TelemetrySnapshot;
 import com.mace.domain.model.ThermalAlert;
 import com.mace.domain.port.out.BlackboxSinkPort;
 import com.mace.domain.port.out.HardwareSensorsPort;
-import com.mace.domain.port.out.TelemetryPublisherPort;
 import com.mace.domain.service.ThermalAlertEvaluator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,11 +22,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,20 +37,18 @@ class PollSystemMetricsServiceTest {
     @Mock
     private HardwareSensorsPort hardwareSensorsPort;
     @Mock
-    private TelemetryPublisherPort telemetryPublisherPort;
-    @Mock
     private BlackboxSinkPort blackboxSinkPort;
 
     private PollSystemMetricsService service;
 
     @BeforeEach
     void setUp() {
-        service = new PollSystemMetricsService(hardwareSensorsPort, telemetryPublisherPort, blackboxSinkPort,
+        service = new PollSystemMetricsService(hardwareSensorsPort, blackboxSinkPort,
                 new ThermalAlertEvaluator());
     }
 
     @Test
-    void unCicloHaceUnSoloSondeoFisicoYPublicaLaVistaHeredada() {
+    void unCicloHaceUnSoloSondeoFisico() {
         HardwareSnapshot snapshot = DomainFixtures.snapshot(DomainFixtures.cpu(60), DomainFixtures.gpu(GPU, 55));
         when(hardwareSensorsPort.fetchHardwareSnapshot()).thenReturn(snapshot);
 
@@ -63,11 +57,6 @@ class PollSystemMetricsServiceTest {
         assertSame(snapshot, poll.snapshot());
         assertTrue(poll.thermalAlerts().isEmpty());
         verify(hardwareSensorsPort, times(1)).fetchHardwareSnapshot();
-        verify(hardwareSensorsPort, never()).fetchCurrentTelemetry();
-        ArgumentCaptor<TelemetrySnapshot> legacy = ArgumentCaptor.forClass(TelemetrySnapshot.class);
-        verify(telemetryPublisherPort).publish(legacy.capture());
-        assertEquals(60f, legacy.getValue().cpuTemp());
-        assertEquals(55f, legacy.getValue().gpuTemp());
         verify(blackboxSinkPort).record(snapshot);
     }
 
@@ -90,10 +79,6 @@ class PollSystemMetricsServiceTest {
                 DomainFixtures.gpu(GPU, MetricReading.unavailable(MetricState.WARMING_UP))));
 
         assertTrue(service.pollOnce().isEmpty());
-        ArgumentCaptor<TelemetrySnapshot> legacy = ArgumentCaptor.forClass(TelemetrySnapshot.class);
-        verify(telemetryPublisherPort).publish(legacy.capture());
-        assertFalse(legacy.getValue().cpuSensorAvailable());
-        assertFalse(legacy.getValue().gpuAvailable());
     }
 
     @Test

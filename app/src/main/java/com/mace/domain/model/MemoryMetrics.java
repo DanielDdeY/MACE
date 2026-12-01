@@ -28,19 +28,4 @@ public record MemoryMetrics(LongMetricReading workingSetReading, LongMetricReadi
         LongMetricReading missing = LongMetricReading.unavailable(state);
         return new MemoryMetrics(missing, missing);
     }
-
-    /**
-     * Compatibilidad: Working Set en bytes o 0 si no es válido. Preferir
-     * {@link #workingSetReading()} para distinguir «0» de «no disponible».
-     */
-    public long workingSetBytes() {
-        return workingSetReading.orElse(0L);
-    }
-
-    /**
-     * Compatibilidad: Private Bytes o 0 si no es válido. Preferir {@link #privateBytesReading()}.
-     */
-    public long privateBytes() {
-        return privateBytesReading.orElse(0L);
-    }
 }

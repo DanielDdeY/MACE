@@ -1,11 +1,11 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('ElevatedOwner','NormalOwner','PreviewOwner','SecondElevated','SecondNormal','SecondPreview')][string]$Role,
+    [Parameter(Mandatory=$true)][ValidateSet('ElevatedOwner','NormalOwner','SecondElevated','SecondNormal')][string]$Role,
     [ValidateRange(15,300)][int]$ObserveSeconds=60
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'phase2-manual-common.ps1')
 $admin=Test-ManualAdmin
-$normal=$Role -in @('NormalOwner','SecondNormal','PreviewOwner')
+$normal=$Role -in @('NormalOwner','SecondNormal')
 if (($normal -and $admin) -or (-not $normal -and -not $admin)) { Write-Host 'NO_VERIFICADO reason=WRONG_CONSOLE_TOKEN'; exit 2 }
 $run=New-ManualRun $Role
 try {
@@ -14,14 +14,9 @@ try {
     if (-not (Confirm-Manual 'MISMA_CUENTA' 'Confirma la cuenta/sesion y el orden del caso del documento.')) { throw 'USER_CANCELLED' }
     $kind='Image'
     if ($Role -in @('NormalOwner','SecondNormal')) { $kind='Java' }
-    if ($Role -in @('SecondPreview','PreviewOwner')) { $kind='Preview' }
     $actor=Start-ManualActor $kind $run.Log
-    if ($Role -in @('ElevatedOwner','NormalOwner','PreviewOwner')) {
-        if ($Role -eq 'PreviewOwner') {
-            $readyUntil=[DateTime]::UtcNow.AddSeconds(30)
-            while (-not $actor.SawJvm -and [DateTime]::UtcNow -lt $readyUntil) { Write-ManualSample $actor $run.Log 'PREVIEW_READY'; Start-Sleep -Seconds 1 }
-            if (-not $actor.SawJvm) { throw 'PREVIEW_NOT_READY' }
-        } elseif (-not (Wait-ManualReady $actor $run.Log)) { throw 'OWNER_NOT_READY' }
+    if ($Role -in @('ElevatedOwner','NormalOwner')) {
+        if (-not (Wait-ManualReady $actor $run.Log)) { throw 'OWNER_NOT_READY' }
         Write-Host "OWNER_READY ROOT_PID=$($actor.RootId) JVM_PID=$($actor.Jvm.Id). Abre ahora la segunda consola indicada."
     } else {
         Write-Host 'Debe aparecer aviso de instancia existente. Dejalo visible unos segundos y aceptalo; no cierres al propietario.'

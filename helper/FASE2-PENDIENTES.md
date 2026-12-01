@@ -151,12 +151,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-p
 # Dos elevados: ADMIN propietario / otra ADMIN segundo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role ElevatedOwner -ObserveSeconds 180
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role SecondElevated -ObserveSeconds 30
-# Preview perdedor: ADMIN propietario / otra ADMIN segundo.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role ElevatedOwner -ObserveSeconds 180
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role SecondPreview -ObserveSeconds 30
-# Preview propietario: NORMAL primero / ADMIN segundo.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role PreviewOwner -ObserveSeconds 180
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-phase2-instance.ps1 -Role SecondElevated -ObserveSeconds 30
+# Los pares con Preview se retiraron: la imagen ya no trae MACE-Preview.exe (issue #29).
+# La exclusión entre MACE y el modo simulado de desarrollo la cubre SingleInstanceProcessTest.
 ```
 
 Cada par es una prueba separada, no ejecutar todo el bloque secuencialmente en

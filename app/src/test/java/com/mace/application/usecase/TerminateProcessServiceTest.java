@@ -2,7 +2,6 @@ package com.mace.application.usecase;
 
 import com.mace.domain.model.BlackboxEvent;
 import com.mace.domain.model.BlackboxEventType;
-import com.mace.domain.model.ProcessId;
 import com.mace.domain.model.ProcessIdentity;
 import com.mace.domain.model.TerminationAttempt;
 import com.mace.domain.model.TerminationOutcome;
@@ -108,16 +107,6 @@ class TerminateProcessServiceTest {
         TerminationResult result = service.terminate(ProcessIdentity.of(OWN_PID, 1));
 
         assertEquals(TerminationStatus.REJECTED_SYSTEM_PROCESS, result.status());
-        verifyNoInteractions(processLifecyclePort);
-    }
-
-    @Test
-    @SuppressWarnings("deprecation")
-    void laRutaHeredadaPorPidNuncaTerminaProcesos() {
-        TerminationResult result = service.terminate(new ProcessId(4120));
-
-        assertEquals(TerminationStatus.IDENTITY_REQUIRED, result.status());
-        assertTrue(result.identityOptional().isEmpty());
         verifyNoInteractions(processLifecyclePort);
     }
 

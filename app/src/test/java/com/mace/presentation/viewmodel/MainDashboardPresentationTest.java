@@ -26,10 +26,8 @@ import com.mace.domain.model.MonitoringSnapshot;
 import com.mace.domain.model.ProcessInventory;
 import com.mace.domain.model.ResponsivenessOutcome;
 import com.mace.domain.model.ResponsivenessResult;
-import com.mace.domain.model.TelemetrySnapshot;
 import com.mace.domain.model.ThermalAlert;
 import com.mace.domain.port.out.MonitoringPublisherPort;
-import com.mace.domain.port.out.TelemetryPublisherPort;
 import com.mace.domain.service.HangDetector;
 import com.mace.domain.service.MemoryLeakDetector;
 import com.mace.domain.service.SystemProcessGuard;
@@ -184,7 +182,7 @@ class MainDashboardPresentationTest {
                     AlertItemViewModel.Kind.HUNG_PROCESS),
                     fixture.viewModel.alerts().stream().map(AlertItemViewModel::kind).toList());
             assertEquals(response, fixture.viewModel.responsivenessProperty().get().get(process.identity()));
-            assertTrue(fixture.processes.currentIdentityOf(process.pid().value()).isPresent());
+            assertTrue(fixture.processes.currentIdentityOf(process.identity().pid().value()).isPresent());
         }
     }
 
@@ -270,12 +268,8 @@ class MainDashboardPresentationTest {
         final ManualPublisher publisher = new ManualPublisher();
         final MockProcessAdapter processes = new MockProcessAdapter();
         final NoOpBlackboxSink blackbox = new NoOpBlackboxSink();
-        final TelemetryPublisherPort legacy = new TelemetryPublisherPort() {
-            @Override public void publish(TelemetrySnapshot snapshot) { }
-            @Override public void subscribe(Flow.Subscriber<? super TelemetrySnapshot> subscriber) { }
-        };
         final MonitoringService monitor = new MonitoringService(
-                new PollSystemMetricsService(new MockSensorsAdapter(), legacy, blackbox,
+                new PollSystemMetricsService(new MockSensorsAdapter(), blackbox,
                         new ThermalAlertEvaluator()), new ListProcessesService(processes),
                 new ProcessInspectionService(processes), new MemoryLeakDetector(), new HangDetector(),
                 blackbox, publisher);

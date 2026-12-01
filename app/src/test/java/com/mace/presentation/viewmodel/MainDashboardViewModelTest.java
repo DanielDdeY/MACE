@@ -41,7 +41,7 @@ class MainDashboardViewModelTest {
     void filaAntiguaNoFinalizaAlNuevoDuenoDeUnPidReutilizado() {
         MockProcessAdapter processes = new MockProcessAdapter();
         ProcessEntry old = processes.enumerateProcesses().processes().stream()
-                .filter(process -> process.pid().value() == MockProcessAdapter.REUSED_PID)
+                .filter(process -> process.identity().pid().value() == MockProcessAdapter.REUSED_PID)
                 .findFirst().orElseThrow();
         ProcessRow row = new ProcessRow(old.identity(), old.name(), old.imagePath(), old.memory());
         for (int i = 0; i < MockProcessAdapter.REUSE_AFTER_ENUMERATIONS; i++) {
@@ -59,7 +59,7 @@ class MainDashboardViewModelTest {
 
     private static MonitoringService monitor(MockProcessAdapter processes, SubmissionTelemetryPublisher publisher) {
         NoOpBlackboxSink blackbox = new NoOpBlackboxSink();
-        return new MonitoringService(new PollSystemMetricsService(new MockSensorsAdapter(), publisher, blackbox,
+        return new MonitoringService(new PollSystemMetricsService(new MockSensorsAdapter(), blackbox,
                 new ThermalAlertEvaluator()), new ListProcessesService(processes),
                 new ProcessInspectionService(processes), new MemoryLeakDetector(), new HangDetector(),
                 blackbox, publisher);

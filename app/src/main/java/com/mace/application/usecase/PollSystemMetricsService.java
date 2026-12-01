@@ -3,11 +3,9 @@ package com.mace.application.usecase;
 import com.mace.domain.model.AlertLevel;
 import com.mace.domain.model.BlackboxEvent;
 import com.mace.domain.model.HardwareSnapshot;
-import com.mace.domain.model.TelemetrySnapshot;
 import com.mace.domain.model.ThermalAlert;
 import com.mace.domain.port.out.BlackboxSinkPort;
 import com.mace.domain.port.out.HardwareSensorsPort;
-import com.mace.domain.port.out.TelemetryPublisherPort;
 import com.mace.domain.service.ThermalAlertEvaluator;
 
 import java.lang.System.Logger;
@@ -23,8 +21,6 @@ import java.util.Objects;
  * Flujo de {@link #pollHardware()}:
  * <ol>
  *   <li>Lee CPU, cada GPU y memoria vía {@link HardwareSensorsPort} (un único sondeo físico).</li>
- *   <li>Publica la conversión heredada a los suscriptores de {@link TelemetryPublisherPort},
- *       para que la pantalla actual siga funcionando mientras migra.</li>
  *   <li>Evalúa umbrales térmicos por CPU y por GPU vía {@link ThermalAlertEvaluator}.</li>
  *   <li>Registra el snapshot en la caja negra y cada cambio de nivel de alerta como evento.</li>
  * </ol>
@@ -38,19 +34,16 @@ public final class PollSystemMetricsService {
     private static final Logger LOG = System.getLogger(PollSystemMetricsService.class.getName());
 
     private final HardwareSensorsPort hardwareSensorsPort;
-    private final TelemetryPublisherPort telemetryPublisherPort;
     private final BlackboxSinkPort blackboxSinkPort;
     private final ThermalAlertEvaluator thermalAlertEvaluator;
     private final Map<String, AlertLevel> lastLevels = new HashMap<>();
 
     public PollSystemMetricsService(
             HardwareSensorsPort hardwareSensorsPort,
-            TelemetryPublisherPort telemetryPublisherPort,
             BlackboxSinkPort blackboxSinkPort,
             ThermalAlertEvaluator thermalAlertEvaluator
     ) {
         this.hardwareSensorsPort = Objects.requireNonNull(hardwareSensorsPort, "hardwareSensorsPort no puede ser null");
-        this.telemetryPublisherPort = Objects.requireNonNull(telemetryPublisherPort, "telemetryPublisherPort no puede ser null");
         this.blackboxSinkPort = Objects.requireNonNull(blackboxSinkPort, "blackboxSinkPort no puede ser null");
         this.thermalAlertEvaluator = Objects.requireNonNull(thermalAlertEvaluator, "thermalAlertEvaluator no puede ser null");
     }
@@ -62,8 +55,6 @@ public final class PollSystemMetricsService {
      */
     public synchronized HardwarePoll pollHardware() {
         HardwareSnapshot snapshot = hardwareSensorsPort.fetchHardwareSnapshot();
-
-        telemetryPublisherPort.publish(TelemetrySnapshot.fromHardwareSnapshot(snapshot));
 
         List<ThermalAlert> alerts = thermalAlertEvaluator.evaluate(snapshot);
 
