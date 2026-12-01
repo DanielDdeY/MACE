@@ -18,7 +18,21 @@ Carpeta nueva `web/`, explicada en `web/README.md`:
 - `Caddyfile`: escucha en `PORT`, CSP `default-src 'none'` con solo `'self'` para scripts, estilos,
   imágenes y `fetch`, HSTS, `nosniff`, sin cabecera `Server`, página 404 propia y caché de un día
   solo para imágenes.
-- `railway.json`: builder `DOCKERFILE`, `watchPatterns` `/web/**` y comprobación de salud en `/`.
+- Sin `railway.json`. El primer borrador lo traía, pero la CLI de Railway avisa que «Config as
+  Code» está obsoleto y deja de leerse el 2027-01-01. Por eso los ajustes (Dockerfile, comprobación
+  de salud en `/`, reinicio `ON_FAILURE` y `PORT=8080`) se guardaron en el propio servicio y están
+  listados en `web/README.md`.
+
+## Despliegue
+
+- Proyecto `MACE web`, entorno `production`, servicio `web`, en la cuenta de pago de ALI-SKAN.
+- Dirección: https://web-production-97ad0842.up.railway.app
+- Railway no lista los repositorios en los que el usuario solo es colaborador, aunque el dueño
+  instale la app de Railway en GitHub (varios hilos del foro de Railway lo confirman). Por eso la
+  web se sube con la CLI oficial (`railway up . --path-as-root`) desde la copia local.
+- El primer intento falló porque el servicio tenía Root Directory `/web` y la CLI sube el contenido
+  de `web/` como raíz: Railway buscó `/web`, no lo encontró y probó Railpack. Se dejó Root
+  Directory vacío y Dockerfile Path `Dockerfile`, y el segundo despliegue terminó en `SUCCESS`.
 
 ## Diseño
 
@@ -90,18 +104,22 @@ Cambios que debe revisar Daniel:
 | `releases.json` con estado publicado y URL ajena: sin botón, la plataforma sigue «En pruebas» | VERIFICADO (copia de prueba) |
 | Página 404 en los dos temas | VERIFICADO |
 | Sin estilos ni scripts en línea, compatible con la CSP | VERIFICADO (búsqueda en los HTML) |
-| `railway.json` usa solo campos y valores del esquema `https://railway.com/railway.schema.json` | VERIFICADO |
-| El `Dockerfile` construye y el `Caddyfile` arranca | NO VERIFICADO: no hay Docker en este equipo y no se descarga Caddy |
-| Cabeceras reales (CSP, HSTS, 404 con código 404) servidas por Caddy | NO VERIFICADO: se comprobará en el primer despliegue |
-| Despliegue en Railway | NO VERIFICADO: lo conecta Daniel con la cuenta del usuario |
+| El `Dockerfile` construye en Railway con `caddy:2.11-alpine` y Caddy arranca en el puerto 8080 | VERIFICADO (registros del despliegue `05720185`) |
+| Comprobación de salud de Railway en `/` | VERIFICADO («healthcheck succeeded») |
+| Cabeceras reales: CSP, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP y CORP | VERIFICADO (`curl -I` a la dirección de Railway) |
+| Ruta inexistente: código 404 con la página propia | VERIFICADO |
+| `releases.json` como `application/json`, imágenes con caché de un día y HTML `no-cache` | VERIFICADO |
+| La página publicada funciona con la CSP: scripts, imágenes, interruptor de tema y «tu sistema» | VERIFICADO (captura de Edge sobre la dirección de Railway) |
+| Despliegue automático desde GitHub | NO VERIFICADO: Railway no muestra el repositorio a un colaborador |
 | Navegadores distintos de Edge (Firefox, Safari) | NO VERIFICADO |
 | Pestañas con teclado (flechas, Inicio y Fin) | NO VERIFICADO de forma interactiva; el código sigue el patrón ARIA de pestañas |
 
 ## Pendiente
 
-1. Daniel revisa e integra el PR, y conecta Railway siguiendo `web/README.md`.
-2. Tras el primer despliegue, comprobar las cabeceras con `curl -I` en la dirección de Railway y
-   una ruta inexistente (debe responder 404 con la página propia).
+1. Daniel revisa e integra el PR #48. Hasta entonces, lo publicado sale de la rama
+   `feat/web-railway`.
+2. Despliegue automático, opcional: Daniel como miembro del proyecto de Railway conecta el repo, o
+   se prueba `railway service source connect` (detalles en `web/README.md`).
 3. Decidir qué pasa con GitHub Pages (`docs/index.html`): redirigir a la dirección de Railway o
    desactivar Pages, para que haya una sola web.
 4. Publicar el instalador solo cuando cierre la revisión legal, editando `releases.json`.
