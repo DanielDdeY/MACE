@@ -11,7 +11,7 @@ if (@($names | Select-Object -Unique).Count -ne $names.Count) { throw 'Rutas dup
 foreach ($required in @('mace_native.dll','lhm/helper-runtime.manifest','lhm/Mace.Lhm.Helper.exe','lhm/Mace.Lhm.Helper.dll',
     'lhm/Mace.Lhm.Protocol.dll','lhm/LibreHardwareMonitorLib.dll','lhm/coreclr.dll',
     'lhm/Mace.Lhm.Helper.deps.json','lhm/Mace.Lhm.Helper.runtimeconfig.json',
-    'prerequisites/PawnIO_setup.exe','THIRD-PARTY-NOTICES.txt')) {
+    'prerequisites/PawnIO_setup.exe','THIRD-PARTY-NOTICES.txt','LICENSE.txt')) {
     if ($names -notcontains $required) { throw "Falta componente obligatorio: $required" }
 }
 if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $root 'mace_native.dll'))).IndexOf('MACE_LHM_PROTOCOL=2',[StringComparison]::Ordinal) -lt 0) {
@@ -31,7 +31,7 @@ foreach ($line in $trustedLines | Select-Object -Skip 1) {
 if (@($names | Where-Object { $_ -match '^mace-app-[^/]+\.jar$' }).Count -ne 1) { throw 'Falta el JAR de la aplicación.' }
 foreach ($entry in $manifest.files) {
     $name=[string]$entry.file
-    $allowed=$name -eq 'mace_native.dll' -or $name -eq 'THIRD-PARTY-NOTICES.txt' -or
+    $allowed=$name -eq 'mace_native.dll' -or $name -eq 'THIRD-PARTY-NOTICES.txt' -or $name -eq 'LICENSE.txt' -or
         $name -match '^[^/]+\.jar$' -or $name -match '^lhm/[^/]+\.(dll|json)$' -or
         $name -eq 'lhm/Mace.Lhm.Helper.exe' -or $name -eq 'lhm/helper-runtime.manifest' -or $name -eq 'prerequisites/PawnIO_setup.exe' -or
         $name -match '^third-party/[^/]+\.(txt|md)$'
