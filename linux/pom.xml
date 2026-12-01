@@ -47,6 +47,8 @@
         </dependency>
     </dependencies>
     <build>
+        <!-- New classpath excludes stale bytecode from the retired Java sensor backend. -->
+        <outputDirectory>${project.build.directory}/native-classes</outputDirectory>
         <!-- Read shared sources; all outputs stay under linux/target. -->
         <sourceDirectory>${project.basedir}/../app/src/main/java</sourceDirectory>
         <resources>

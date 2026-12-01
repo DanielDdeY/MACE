@@ -1,5 +1,7 @@
 #define _GNU_SOURCE
 #include "core.h"
+#include "sensors.h"
+#include "nvml_provider.h"
 #include <dirent.h>
 #include <errno.h>
 #include <pthread.h>
@@ -16,7 +18,7 @@ struct ML_Context {
     atomic_bool stop;
     ML_Cpu cpu;
     ML_Memory memory;
-    ML_GpuDescriptor gpus[ML_GPU_LIMIT];
+    ML_Gpu gpus[ML_GPU_LIMIT];
     uint32_t gpu_count;
     int inventory_ready;
     uint64_t inventory_time;
@@ -95,12 +97,16 @@ static int inventory(ML_GpuDescriptor* out, uint32_t* count) {
 static void unavailable_cpu(ML_Cpu* cpu, uint64_t now) {
     memset(cpu,0,sizeof(*cpu));
     ml_metric(&cpu->usage,ML_WARMING_UP,ML_SOURCE_PROC,now,0);
-    ml_metric(&cpu->temperature,ML_UNSUPPORTED,ML_SOURCE_NONE,now,0);
-    ml_metric(&cpu->power,ML_UNSUPPORTED,ML_SOURCE_NONE,now,0);
+    ml_metric(&cpu->temperature,ML_WARMING_UP,ML_SOURCE_HWMON,now,0);
+    ml_metric(&cpu->power,ML_WARMING_UP,ML_SOURCE_RAPL,now,0);
+    cpu->power_scope=ML_POWER_CPU_PACKAGE;
 }
 static void* collect(void* argument) {
     ML_Context* ctx=argument;
     ml_baseline baseline={0};
+    ml_sensor_io sensor_io=ml_linux_sensor_io();
+    ml_sensor_state sensor_state={0};
+    ml_nvml_provider nvml={0};
     uint32_t cpu_vendor=vendor();
     while (!atomic_load(&ctx->stop)) {
         ML_Cpu cpu; ML_Memory memory;
@@ -128,9 +134,22 @@ static void* collect(void* argument) {
         if (state==ML_VALID && (!now || !ml_parse_memory(text,&total,&available))) state=ML_READ_FAILED;
         ml_long_metric(&memory.total,state,ML_SOURCE_PROC,now,total);
         ml_long_metric(&memory.available,state,ML_SOURCE_PROC,now,available);
-        ML_GpuDescriptor gpus[ML_GPU_LIMIT]; uint32_t count=0;
-        int ready=inventory(gpus,&count);
+        ml_cpu_temperature(&sensor_io,&cpu.temperature);
+        ml_cpu_power(&sensor_io,&sensor_state,&cpu.power);
+        cpu.power_scope=ML_POWER_CPU_PACKAGE;
+        ML_GpuDescriptor descriptors[ML_GPU_LIMIT]; uint32_t count=0;
+        int ready=inventory(descriptors,&count);
         uint64_t inventory_time=clock_ns(CLOCK_BOOTTIME);
+        ML_Gpu gpus[ML_GPU_LIMIT];
+        for (uint32_t i=0;i<count;i++) {
+            if (atomic_load(&ctx->stop)) break;
+            ml_gpu_empty(&gpus[i],&descriptors[i],ML_UNSUPPORTED,inventory_time);
+            if (descriptors[i].vendor_id==0x10de) {
+                ml_nvml_open(&nvml);
+                ml_nvml_collect(&nvml.api,&sensor_io,&gpus[i]);
+            } else ml_gpu_hwmon(&sensor_io,&gpus[i]);
+        }
+        if (atomic_load(&ctx->stop)) break; /* Never publish a partially filled array. */
         pthread_mutex_lock(&ctx->lock);
         ctx->cpu=cpu; ctx->memory=memory; ctx->gpu_count=count;
         memcpy(ctx->gpus,gpus,count*sizeof(*gpus));
@@ -142,6 +161,7 @@ static void* collect(void* argument) {
             while (nanosleep(&pause,&pause) && errno==EINTR && !atomic_load(&ctx->stop)) { }
         }
     }
+    ml_nvml_close(&nvml);
     return NULL;
 }
 
@@ -200,26 +220,24 @@ int32_t ML_EnumerateGpus(ML_Context* ctx, ML_GpuDescriptor* out, uint32_t capaci
     }
     *count=ctx->gpu_count;
     int32_t code=out && capacity>=*count ? ML_OK : (*count ? ML_BUFFER_TOO_SMALL : ML_OK);
-    if (code==ML_OK && out) memcpy(out,ctx->gpus,*count*sizeof(*out));
+    if (code==ML_OK && out) for (uint32_t i=0;i<*count;i++) out[i]=ctx->gpus[i].adapter;
     pthread_mutex_unlock(&ctx->lock); return code;
 }
 int32_t ML_PollGpu(ML_Context* ctx, const char* pci, ML_Gpu* out, uint32_t capacity) {
     if (!ctx || !pci || !out || !pci_valid(pci)) return ML_INVALID_ARGUMENT;
     if (capacity<sizeof(*out)) return ML_BUFFER_TOO_SMALL;
-    ML_GpuDescriptor descriptors[ML_GPU_LIMIT]; uint32_t count;
-    int32_t code=ML_EnumerateGpus(ctx,descriptors,ML_GPU_LIMIT,&count);
-    if (code!=ML_OK) return code;
-    ML_Gpu copy={0}; uint32_t state=ML_NO_DEVICE;
-    memcpy(copy.adapter.pci,pci,strlen(pci)+1);
-    for (uint32_t i=0;i<count;i++) if (!strcmp(descriptors[i].pci,pci)) { copy.adapter=descriptors[i]; state=ML_UNSUPPORTED; break; }
+    if (atomic_load(&ctx->stop)) return ML_NOT_INITIALIZED;
+    if (pthread_mutex_trylock(&ctx->lock)) return ML_BUSY;
+    if (!ctx->inventory_ready) { pthread_mutex_unlock(&ctx->lock); return ML_BUSY; }
+    ML_Gpu copy; ML_GpuDescriptor absent={0};
+    memcpy(absent.pci,pci,strlen(pci)+1);
     uint64_t now=clock_ns(CLOCK_BOOTTIME);
-    ml_metric(&copy.temperature,state,ML_SOURCE_NONE,now,0);
-    ml_metric(&copy.power,state,ML_SOURCE_NONE,now,0);
-    ml_metric(&copy.usage,state,ML_SOURCE_NONE,now,0);
-    ml_long_metric(&copy.fan_percent,state,ML_SOURCE_NONE,now,0);
-    ml_long_metric(&copy.fan_rpm,state,ML_SOURCE_NONE,now,0);
-    ml_long_metric(&copy.memory_used,state,ML_SOURCE_NONE,now,0);
-    ml_long_metric(&copy.memory_total,state,ML_SOURCE_NONE,now,0);
+    ml_gpu_empty(&copy,&absent,ML_NO_DEVICE,now);
+    for (uint32_t i=0;i<ctx->gpu_count;i++) if (!strcmp(ctx->gpus[i].adapter.pci,pci)) { copy=ctx->gpus[i]; break; }
+    pthread_mutex_unlock(&ctx->lock);
+    ml_expire_metric(&copy.temperature,now); ml_expire_metric(&copy.power,now); ml_expire_metric(&copy.usage,now);
+    ml_expire_long(&copy.fan_percent,now); ml_expire_long(&copy.fan_rpm,now);
+    ml_expire_long(&copy.memory_used,now); ml_expire_long(&copy.memory_total,now);
     *out=copy; return ML_OK;
 }
 int32_t ML_RequestStop(ML_Context* ctx) {

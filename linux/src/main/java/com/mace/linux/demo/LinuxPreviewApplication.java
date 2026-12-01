@@ -26,12 +26,9 @@ public final class LinuxPreviewApplication extends Application {
     @Override public void start(Stage stage) throws Exception {
         Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
         boolean real = LinuxDemoLauncher.realMode();
-        boolean nativeMode=LinuxDemoLauncher.nativeMode();
-        session = nativeMode ? LinuxDemoLauncher.nativeSession()
-                : real ? new RealSession() : new PreviewSession(LinuxDemoLauncher.scenario(), LinuxDemoLauncher.seed());
+        session = real ? LinuxDemoLauncher.nativeSession() : new PreviewSession(LinuxDemoLauncher.scenario(), LinuxDemoLauncher.seed());
         model = new MainDashboardViewModel(session.monitoring(), session.termination(), session.publisher(),
-                nativeMode ? "Datos reales C Linux - CPU y RAM; sensores pendientes de parte 3"
-                : real ? "Datos reales Linux - /proc, hwmon, NVML opcional"
+                real ? "Datos reales C Linux - /proc, hwmon, RAPL y NVML opcional"
                      : "PREVIEW Linux - DATOS SIMULADOS - " + LinuxDemoLauncher.scenario().name(),
                 "sin persistencia en la demo Linux");
         Path history = Path.of(System.getProperty("user.home"), ".mace", "linux-demo", "preview-history");
@@ -47,16 +44,13 @@ public final class LinuxPreviewApplication extends Application {
         if (real) {
             Label provider = (Label) loader.getNamespace().get("cpuProviderLabel");
             provider.textProperty().unbind();
-            provider.setText(nativeMode ? "Proveedor: C Linux /proc (CPU y RAM)"
-                    : "Proveedor: Linux /proc + hwmon + powercap (si esta disponible)");
+            provider.setText("Proveedor: C Linux /proc + hwmon + RAPL (si esta disponible)");
             // Query-only processes: no misleading Windows responsiveness or termination action.
             ((TableColumn<?, ?>) loader.getNamespace().get("procAccionColumn")).setVisible(false);
             ((TableColumn<?, ?>) loader.getNamespace().get("procResponseColumn")).setVisible(false);
         }
-        Label banner = new Label(nativeMode
-                ? "DATOS REALES C Linux: CPU y RAM. Temperatura, potencia y sensores GPU pendientes de parte 3. Procesos: Java, solo consulta."
-                : real
-                ? "DATOS REALES Linux. N/D = sin soporte, sensor o permisos. Procesos: solo consulta; caja negra sin persistencia."
+        Label banner = new Label(real
+                ? "DATOS REALES C Linux. N/D = sin soporte, sensor o permisos. Procesos: Java, solo consulta; caja negra sin persistencia."
                 : "PREVIEW: CPU, RAM, GPU y procesos SIMULADOS. No son lecturas de este equipo.");
         banner.setWrapText(true);
         banner.setMaxWidth(Double.MAX_VALUE);
@@ -64,8 +58,7 @@ public final class LinuxPreviewApplication extends Application {
         BorderPane root = new BorderPane(dashboard);
         root.setTop(banner);
         stage.setScene(new Scene(root, 1100, 740));
-        stage.setTitle(nativeMode ? "MACE Linux - C NATIVO CPU/RAM"
-                : real ? "MACE Linux - DATOS REALES" : "MACE Linux - PREVIEW - DATOS SIMULADOS");
+        stage.setTitle(real ? "MACE Linux - DATOS REALES C NATIVO" : "MACE Linux - PREVIEW - DATOS SIMULADOS");
         stage.setMinWidth(900);
         stage.setMinHeight(640);
         Platform.setImplicitExit(false);

@@ -1,153 +1,113 @@
-# Backend C Linux — parte 2: CPU y RAM
+# Backend nativo Linux — parte 3
 
-Estado: implementación experimental con activación explícita. No sustituye la
-demo Java validada para la presentación. La compilación y la ejecución físicas
-en Mint están **NO VERIFICADAS** por el agente; ver PARTE2-RESULTADOS.md.
-
-## Reparto actual
-
-| Modo | CPU/RAM | Temperatura/potencia CPU y sensores GPU | Procesos/UI |
-|---|---|---|---|
-| --real, comando habitual | Java /proc | Implementación Java existente | Java |
-| --native-real, nuevo y explícito | Java FFM → libmace_linux.so → /proc | N/D; pendientes de parte 3 | Java |
-| --preview | Simulados | Simulados | Preview explícito |
-
-El modo C enumera las GPU por PCI para distinguir una GPU presente sin sensores
-de una GPU ausente. No carga NVML, LHM, .NET ni PawnIO en esta parte. El uso y
-los ventiladores de la 920M no se intentan inventar o habilitar.
+Las métricas reales vienen exclusivamente de C. El usuario autorizó retirar la
+vía Java anterior; --real y --native-real usan libmace_linux.so. Preview sigue
+separado. La implementación nueva aún requiere validación física en Mint.
 
 ## Requisitos
 
-- Linux x86_64, terminal normal, sin sudo/root.
-- Compilador C17 (GCC o Clang), CMake >=3.16, herramienta de build y CTest.
-- El mismo JDK 22+ completo y Maven que ya funcionan para la demo.
-- Dependencias Java existentes en linux/.m2/repository para el modo offline.
-- Sesión gráfica para abrir la UI; las comprobaciones no necesitan ventana.
+Linux x86_64, consola normal sin sudo, C17 (GCC/Clang), CMake >=3.16, CTest y
+herramienta de build. Java requiere el JDK 22+ completo y Maven ya usados.
+Los JAR/plugins deben estar en linux/.m2/repository para ejecutar offline.
+No se instala, actualiza o descarga nada desde las recetas nativas.
 
-No hay instalación automática ni modificación de PATH/JAVA_HOME del equipo.
-La compilación usa el toolchain que CMake encuentre; no instala controladores.
-La biblioteca es un build de desarrollo, no un artefacto aprobado para distribuir.
+## Una receta de pruebas, después la ventana
 
-## Procedimiento mínimo, desde la raíz del repositorio
-
-Cerrar normalmente cualquier ventana MACE anterior. No hacer pruebas en paralelo
-con la presentación ni abrir ambas UI para comparar.
-
-### 1. Compilar y comprobar sin ventana
+Desde la raíz del repositorio, para el equipo Intel/NVIDIA ya usado:
 
 ```bash
-bash linux/test-native.sh
+bash linux/test-native.sh --require-cpu-temperature --require-nvidia
 echo "EXIT=$?"
 ```
 
-Si necesitabas seleccionar el JDK, usa en su lugar:
+Si necesitas fijar el JDK, añade --java-home con su carpeta. Las flags estrictas
+exigen temperatura CPU y temperatura/VRAM NVIDIA; no exigen potencia, uso ni
+ventilador GPU. Sin esas flags se comprueba CPU/RAM, sin acreditar esos sensores.
 
-```bash
-bash linux/test-native.sh --java-home "$JAVA_HOME"
-echo "EXIT=$?"
-```
+Orden del script:
 
-JAVA_HOME debe ser la carpeta del JDK Linux que ya funcionó; también se puede
-pasar esa ruta directamente. No cambiar globalmente las variables del equipo.
-
-El script, en orden:
-
-1. Construye la biblioteca, los tests C y la biblioteca de fixtures bajo linux/target/native.
-2. Ejecuta CTest: **21 casos de núcleo y 1 runtime Linux**, 22 esperados.
-3. Compila Java una vez con la receta existente en modo offline.
-4. Ejecuta **9 casos del codec**, **8 casos FFM simulados** y una comparación real.
-5. Lee seis pares de muestras CPU/RAM C/Java, con al menos dos pares válidos y
-   capacidad total RAM coincidente. Las ventanas de CPU y los instantes de
-   MemAvailable difieren; no se exige igualdad de porcentajes o RAM disponible.
+1. Build C bajo linux/target/native; **42 CTest esperados en Linux**: 21 de núcleo,
+   20 de sensores simulados y 1 de runtime real. Este conteo Linux es esperado,
+   no un resultado ejecutado aquí por el agente.
+2. Una compilación Java con la receta existente offline, sin añadir dependencias.
+3. Codec: 17 casos simulados. FFM: 12 casos contra una biblioteca simulada, sin driver.
+4. Seis muestras del backend C real. Requiere al menos las dos últimas válidas
+   para CPU/RAM y para cada sensor exigido por flag.
 
 Final esperado:
 
 ```text
-PASS native_cpu_ram_real=1 valid_pairs=... comparison=contract_and_total_capacity timing_equivalence_asserted=0 gpu_sensors_tested=0 gui_tested=0
-PASS native_part2_checks=1 simulated_and_real_separate=1 gui_tested=0
+PASS native_sensors_real=1 cpu_ram_valid_samples=... cpu_temp_valid_samples=... nvidia_temp_vram_valid_samples=... cpu_power_required=0 gpu_usage_fan_required=0 gui_tested=0
+PASS native_part3_checks=1 simulated_and_real_separate=1 gui_tested=0
 EXIT=0
 ```
 
-El aviso «cierre nativo pendiente; recursos conservados» **durante el fixture**
-es esperado: simula ML_Close=BUSY y comprueba después el cierre correcto.
-No se debe confundir con un cierre pendiente en el backend real.
+Durante el fixture es esperado el aviso «cierre nativo pendiente; recursos
+conservados»: se simula BUSY y después se comprueba el cierre correcto. No es
+una observación del cierre físico. Si un paso falla, el script se detiene.
 
-Si falla CTest, el codec, FFM o la comparación, el script se detiene con código
-no cero. No avanzar a la parte 3 dando esas pruebas por aprobadas. Compartir
-la etapa y el mensaje saneado; no versionar logs con rutas o datos locales.
-
-### 2. Comprobar la ventana nativa
-
-```bash
-bash linux/run-demo.sh --native-real --offline
-```
-
-Añade el mismo --java-home usado antes si fue necesario. Esperado:
-
-- Título **MACE Linux - C NATIVO CPU/RAM** y banner que indica el alcance.
-- Uso CPU puede empezar en Calentando y después actualizarse; RAM total y disponible válidas.
-- CPU temperatura/potencia y métricas de las GPU en N/D en este modo.
-- CPU/RAM no se sustituyen por Java si la biblioteca falla.
-- Navegación y cierre con X responden. Después del cierre ejecutar inmediatamente:
-
-```bash
-echo "EXIT=$?"
-```
-
-Anotar código, si se actualiza CPU/RAM, si aparece el título correcto y si se
-cerró sin aviso de cierre pendiente. GUI y hardware no se acreditan solo con
-el código de salida de un fixture.
-
-### 3. Volver a la demo preparada
-
-Cerrar la ejecución anterior con la X y usar el comando habitual:
+Si pasa, abrir una sola ventana:
 
 ```bash
 bash linux/run-demo.sh --real --offline
 ```
 
-No requiere borrar, renombrar o sustituir bibliotecas. Preview conserva su
-comando --preview. No actualizar JDK, paquetes o driver antes de presentar.
+Esperado: título **MACE Linux - DATOS REALES C NATIVO**; CPU/RAM y temperatura
+CPU; temperatura/VRAM NVIDIA si las flags anteriores pasaron. Potencia RAPL y
+los demás campos dependen de soporte/permisos. Intel, uso/fan NVIDIA pueden
+quedar en N/D; no son porcentajes cero. Cerrar con la X y anotar inmediatamente:
 
-## Comandos por separado para diagnóstico
+```bash
+echo "EXIT=$?"
+```
+
+Anotar si actualiza, si la UI responde, si cierra y si aparece un aviso de
+cierre pendiente real. Un código 0 de fixtures no acredita la ventana ni el
+hardware. No abrir otra instancia para ocultar un bloqueo ni forzar procesos.
+
+## Comandos por separado
 
 ```bash
 bash linux/build-native.sh
 bash linux/run-demo.sh --check-native-codec --offline
 bash linux/run-demo.sh --check-native-ffi --offline
-bash linux/run-demo.sh --check-native --offline
+bash linux/run-demo.sh --check-real --require-cpu-temperature --require-nvidia --offline
+bash linux/run-demo.sh --check-preview --offline
 ```
 
-Solo --check-native lee CPU/RAM reales para comparar. --check-native-ffi carga
-libml_abi_fixture.so, no la biblioteca de producto; nunca acredita hardware.
-La biblioteca de fixtures queda en target/native/tests y no se debe distribuir.
+--check-fixtures fue retirado junto al backend Java; usar test-native.sh.
+No hay comparación Java/C activa: la parte 2 histórica ya la cubría y su
+validación comunicada está en PARTE2-VALIDACION-USUARIO.md.
 
-## Fallos posibles
+## ABI y archivos
 
-| Resultado | Interpretación y acción |
+ABI **Linux 1.1**, independiente de ABI **Windows 1.5**. Tamaños/offsets no
+cambian: AbiInfo 40, métricas 24, CPU 80, RAM 48, descriptor GPU 168, GPU 344.
+La minor 1 identifica las capacidades hwmon/RAPL/NVML. El nuevo puente exige
+>=1.1 y rechaza la antigua .so 1.0 de CPU/RAM: reconstruir con build-native.sh.
+Los consumidores 1.0 mantienen compatibilidad binaria de los registros; no se
+promete que su UI anterior aproveche correctamente las métricas nuevas.
+
+El classpath Java usa target/native-classes para excluir bytecode antiguo.
+La biblioteca simulada queda en target/native/tests; no se enlaza al producto
+ni debe distribuirse. ML_PORTABLE_TESTS_ONLY=ON construye solo tests/fixture,
+nunca la .so Linux: sus 41 CTest portables no acreditan pthread/dlopen reales.
+
+## Fallos y límites
+
+| Resultado | Acción |
 |---|---|
-| Falta cc, CMake, make o CTest | Preparar el toolchain con el responsable del equipo; la receta no instala nada. La demo Java sigue disponible. |
-| Error de compilación o CTest | Guardar el nombre del test y error saneado. No ocultarlo ni usar un binario viejo como si fuera recién construido. |
-| Faltan dependencias Maven offline | La caché local no está completa. No retirar --offline durante la presentación; resolver aparte con la receta Java previamente autorizada. |
-| Falta libmace_linux.so | Ejecutar build-native.sh y resolver su primer fallo. No copiar la DLL de Windows. |
-| Componente nativo no pudo verificarse | Ruta, símbolos, arquitectura o ABI incompatibles. Reconstruir desde este árbol y recoger el punto del fallo; el mensaje de aplicación es genérico. |
-| WARMING_UP inicial | Falta el primer intervalo diferencial; no es una temperatura ni un uso cero. Si persiste, registrar el fallo. |
-| N/D en temperatura, potencia o GPU | Esperado en parte 2; esas lecturas se migran en parte 3. |
-| Diferencia de uso CPU C/Java | Pueden muestrear ventanas distintas; comparar validez/rango, no prometer porcentajes idénticos. |
-| Aviso de cierre pendiente en modo real | El contexto sigue conservado para evitar descargar código con un trabajador vivo. Registrar; no forzar procesos ni afirmar cierre completo verificado. |
+| Falta compilador, CMake/CTest o make | Preparar el toolchain con el responsable; no hay instalación automática. |
+| Error de CTest o compilación | Detenerse, comunicar etapa y mensaje saneado; no usar el binario antiguo como recién construido. |
+| Maven falla offline | Completar aparte la caché según el flujo autorizado; no introducir descargas durante la presentación. |
+| Falta .so o componente no verificable | Reconstruir desde este árbol; no copiar la DLL Windows. El mensaje genérico puede indicar ruta, símbolos, arquitectura o ABI incompatible. |
+| RAPL ACCESS_DENIED | Potencia N/D; no ejecutar la app como root ni cambiar permisos para aprobar la prueba. |
+| NOT_SUPPORTED NVML | Solo esa métrica queda N/D; no fabricar cero ni cambiar el driver para forzarla. |
+| Cierre real pendiente | Se conservan biblioteca/contexto por seguridad; registrar, no afirmar cierre completo ni forzar procesos. |
 
-## Comprobación portátil reproducible (desarrollador)
-
-Existe ML_PORTABLE_TESTS_ONLY=ON: produce únicamente test_linux_core y
-ml_abi_fixture, **nunca** libmace_linux.so. Permite comprobar tipos y parsers
-en un host distinto; no acredita pthread, CLOCK_BOOTTIME ni lectura de /proc.
-
-```bash
-cmake -S linux/native -B linux/target/native-portable -DML_PORTABLE_TESTS_ONLY=ON -DBUILD_TESTING=ON
-cmake --build linux/target/native-portable
-ctest --test-dir linux/target/native-portable --output-on-failure
-```
-
-En Windows hay que seleccionar el generador/toolchain GCC disponible. Todos
-los resultados quedan bajo target, ya excluido por .gitignore. No empaquetar
-la carpeta target completa ni la biblioteca de fixtures.
+Límites de descubrimiento: 64 GPU, 32 paquetes RAPL y 512 entradas por listado;
+los excesos producen indisponibilidad, no truncado silencioso válido. RAPL
+supone como máximo un wrap por intervalo corto; no reconstruye wraps múltiples.
+Un driver bloqueado puede detener al trabajador: Poll sigue sin esperarlo,
+pero las muestras antes válidas caducan a los 3 s. No hay aislamiento de NVML
+en otro proceso ni validación nueva de suspensión/cierre en hardware.

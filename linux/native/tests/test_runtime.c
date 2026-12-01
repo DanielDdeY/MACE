@@ -23,7 +23,9 @@ int main(void) {
     }
     CHECK(ready && cpu.usage.value>=0 && cpu.usage.value<=100);
     CHECK(memory.available.state==ML_VALID && memory.total.value>0 && memory.available.value<=memory.total.value);
-    CHECK(cpu.temperature.state==ML_UNSUPPORTED && cpu.power.state==ML_UNSUPPORTED);
+    CHECK(cpu.temperature.state==ML_VALID || cpu.temperature.value==0);
+    CHECK(cpu.power.state==ML_VALID || cpu.power.value==0);
+    if (cpu.power.state==ML_VALID) CHECK(cpu.power_scope==ML_POWER_CPU_PACKAGE);
     CHECK(ML_Close(ctx,1001)==ML_INVALID_ARGUMENT);
     CHECK(ML_RequestStop(ctx)==ML_OK && ML_RequestStop(ctx)==ML_OK);
     CHECK(ML_PollCpu(ctx,&cpu,sizeof(cpu))==ML_NOT_INITIALIZED);

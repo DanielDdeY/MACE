@@ -14,7 +14,7 @@
 
 /* Independent Linux ABI. Never include or renumber the Windows ABI here. */
 #define ML_ABI_MAJOR 1u
-#define ML_ABI_MINOR 0u
+#define ML_ABI_MINOR 1u /* hwmon/RAPL/NVML capability; record layouts unchanged */
 #define ML_STALE_NS UINT64_C(3000000000)
 #define ML_BASELINE_GAP_NS UINT64_C(5000000000)
 

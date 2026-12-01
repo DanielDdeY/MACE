@@ -7,7 +7,7 @@ import com.mace.infrastructure.telemetry.SubmissionTelemetryPublisher;
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Separate composition keeps the demonstrated Java backend unchanged. */
+/** Real Linux composition: C hardware sensors and read-only Java processes. */
 final class NativeRealSession implements DemoSession {
     private final LinuxNativeSensorsAdapter sensors=new LinuxNativeSensorsAdapter();
     private final SubmissionTelemetryPublisher publisher=new SubmissionTelemetryPublisher();

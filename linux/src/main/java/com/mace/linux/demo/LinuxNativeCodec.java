@@ -2,9 +2,10 @@ package com.mace.linux.demo;
 
 import com.mace.domain.model.*;
 import java.lang.foreign.*;
+import java.nio.charset.StandardCharsets;
 import static java.lang.foreign.ValueLayout.*;
 
-/** Linux ABI 1.0 only. Never depends on Windows NativeLayouts or enum ordinals. */
+/** Linux ABI 1.1 minimum. Never depends on Windows NativeLayouts or enum ordinals. */
 final class LinuxNativeCodec {
     static final MemoryLayout METRIC = MemoryLayout.structLayout(JAVA_DOUBLE, JAVA_LONG, JAVA_INT, JAVA_INT);
     static final MemoryLayout LONG_METRIC = MemoryLayout.structLayout(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_INT);
@@ -19,9 +20,9 @@ final class LinuxNativeCodec {
     private LinuxNativeCodec() { }
 
     static void verify(MemorySegment info) {
-        int[] expected = {40,1,0,64,24,24,80,48,168,344};
+        int[] expected = {40,1,1,64,24,24,80,48,168,344};
         for (int i=0;i<expected.length;i++) {
-            if (i==2) { if (info.get(JAVA_INT,i*4L)<0) throw failure(); }
+            if (i==2) { if (Integer.compareUnsigned(info.get(JAVA_INT,i*4L),1)<0) throw failure(); }
             else if (info.get(JAVA_INT,i*4L)!=expected[i]) throw failure();
         }
         if (METRIC.byteSize()!=24 || LONG_METRIC.byteSize()!=24 || CPU.byteSize()!=80
@@ -87,5 +88,31 @@ final class LinuxNativeCodec {
         if (total.isValid() && (total.value()==0 || (available.isValid() && available.value()>total.value())))
             return SystemMemoryReading.unavailable(MetricState.READ_FAILED,now);
         return new SystemMemoryReading(total,available,now);
+    }
+
+    static String text(MemorySegment source,long offset,int capacity) {
+        byte[] bytes=source.asSlice(offset,capacity).toArray(JAVA_BYTE);
+        int end=0;
+        while (end<capacity && bytes[end]!=0) end++;
+        if (end==capacity) throw failure();
+        return new String(bytes,0,end,StandardCharsets.UTF_8);
+    }
+
+    static GpuReading gpu(MemorySegment data,GpuAdapter adapter,String pci,long now) {
+        if (!text(data,0,32).equals(pci) || data.get(JAVA_INT,160)!=adapter.vendorId()
+                || data.get(JAVA_INT,164)!=adapter.deviceId() || data.get(JAVA_INT,172)!=0)
+            return GpuReading.unavailable(adapter,MetricState.READ_FAILED,now);
+        PowerScope scope=switch(data.get(JAVA_INT,168)) {
+            case 2 -> PowerScope.GPU_BOARD; case 3 -> PowerScope.GPU_CHIP; default -> PowerScope.UNKNOWN;
+        };
+        MetricReading power=decimal(data,200,Double.MAX_VALUE);
+        if (scope==PowerScope.UNKNOWN && power.isValid()) power=MetricReading.unavailable(MetricState.READ_FAILED);
+        LongMetricReading used=integer(data,296), total=integer(data,320);
+        if (total.isValid() && (total.value()==0 || (used.isValid() && used.value()>total.value()))) {
+            total=LongMetricReading.unavailable(MetricState.READ_FAILED);
+            used=LongMetricReading.unavailable(MetricState.READ_FAILED);
+        }
+        return new GpuReading(adapter,adapter.vendorId()==0x10de ? SensorProvider.NVIDIA_NVML : SensorProvider.NONE,
+                scope,decimal(data,176,200),power,decimal(data,224,100),integer(data,272),integer(data,248),used,total,now);
     }
 }

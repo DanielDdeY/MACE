@@ -1,27 +1,35 @@
-# Atajos y deuda de la demo Linux
+# Deuda Linux tras la parte 3 C/Java
 
-01/12/2026. **VERIFICADO POR EL USUARIO:** apertura/cierre Preview y primera
-prueba satisfactoria del Paso 2, con datos CPU/NVIDIA e Intel integrada N/D.
-No se asumen valores, JDK, RAPL por campo, renderizador o duración no indicados.
-**PENDIENTE:** preflight ampliado, humo de 120 s y cierre real del Paso 3.
+2026-12-01. Estado actual de implementación; no sustituye las pruebas físicas.
 
-- Entrada, composición, Preview y POM Linux separados implementados; consolidar
-  composición por plataforma después de la demo. Salidas/caché aisladas y
-  clasificadores Linux explícitos; mantener coherencia con las fuentes compartidas.
-- CPU/RAM/coretemp, NVML por FFM y RAPL opcional implementados; primera prueba
-  general CPU/NVIDIA aceptada por el usuario. RAPL y casos físicos adicionales
-  sin detalle siguen pendientes; CP_* `.so` y paridad completa diferidas.
-- IDs GPU Linux de sesión y fuente CPU diferenciados sin tocar ABI Windows;
-  pulir etiquetas hwmon GPU. Reintentos/aislamiento/timeout de llamadas NVML pendientes.
-- Ambos modos sin persistencia; real usa procesos/RSS de consulta, sin terminar
-  procesos ni simular Private Bytes o respuesta X11. Revisar portabilidad de identidad.
-- Instancia única Linux y detección de cuelgues de ventanas pendientes; la
-  protección Win32 no es reutilizable como protección Linux.
-- GPU/RAPL: N/D individual cuando no haya soporte o permisos; no inventar
-  medidas. Acceso persistente, udev y revisión de permisos quedan para después.
-- Preflight de entorno y archivos ampliado; ejecución nueva en Mint, HUD y
-  humo/cierre real pendientes. Guion y checklist preparados en `GUIA-DEMO.md`.
-- Suspensión, reinicio de contadores y límites de RAPL sin validación física.
-  Después: empaquetado, revisión de seguridad y licencias de distribución Linux.
-- Caché Maven todavía versionada en LHM_implementado (834 archivos al inicio
-  de este paso); retirarla del seguimiento es una limpieza separada pendiente.
+## Implementado
+
+- Backend único C para CPU/RAM, hwmon, RAPL y NVML; puente FFM Java con estados
+  por métrica, validación de identidad PCI y antigüedad nativa de 3 s.
+- Retirada autorizada de siete clases del backend Java de hardware y su prueba
+  de fixtures. El classpath nuevo excluye el bytecode antiguo.
+- Preview explícito y simulado; sin fallback automático ante errores del modo real.
+- Windows, sus proveedores/ABI y la imagen quedan fuera de estos cambios.
+
+## Evidencia y pendientes
+
+- VERIFICADO POR EL USUARIO en parte 2: tests con código 0 y uso CPU/RAM en UI.
+  No extrapolar al código nuevo de hwmon/RAPL/NVML de parte 3.
+- Parte 3: pruebas portables y FFM simuladas en host Windows; ejecución física
+  Linux, temperaturas/VRAM C y cierre nuevo siguen NO VERIFICADOS por el agente.
+- Suspensión/reanudación y caducidad inmediata físicas pendientes. CLOCK_BOOTTIME
+  y fixtures no prueban el comportamiento real del equipo suspendido.
+- Llamadas NVML sin timeout/aislamiento de proceso: pueden detener al trabajador;
+  Poll no espera y los valores válidos caducan. Cierre BUSY conserva recursos.
+- RAPL: permisos físicos, múltiples paquetes y wrap real pendientes. No cambiar
+  permisos ni elevar como parte de la prueba. No reconstruir wraps múltiples.
+- Procesos/RSS siguen en Java y solo consulta; sin Private Bytes, terminación
+  ni detección de respuesta X11. Su migración no forma parte de este plan.
+- Instancia única Linux, persistencia, empaquetado y firma quedan pendientes.
+- No se promete soporte de GPU Intel/NVIDIA distinto del verificado por equipo.
+- Límites y receta manual: [native/README.md](native/README.md).
+- Distribución futura: excluir fixtures, diagnósticos, scripts, caché y logs;
+  revisar licencias/seguridad del payload real antes de publicar un instalador.
+
+Los informes PASO1/2/3 y PARTE1/2 son históricos. La demo Java fue guardada por
+el usuario fuera de esta vía activa; no se asume su rama o ubicación exacta.

@@ -10,14 +10,15 @@ offline=0
 build_only=0
 mode=--real
 require_nvidia=false
+require_cpu_temperature=false
 usage() {
     printf '%s\n' \
         'Uso: bash linux/run-demo.sh [--real | --preview] [--java-home <JDK>] [--software]' \
         '     [--scenario DUAL_GPU|NORMAL|...] [--seed 42] [--offline]' \
-        '     [--build-only | --check-real | --check-preview | --check-fixtures] [--require-nvidia]' \
+        '     [--build-only | --check-real | --check-preview] [--require-nvidia] [--require-cpu-temperature]' \
         '     [--native-real | --check-native | --check-native-codec | --check-native-ffi]' \
-        'C Linux explicito: ejecuta antes bash linux/build-native.sh; CPU/RAM, sensores pendientes de parte 3.' \
-        'Paso 2: real por defecto; Preview siempre explicito. Sin root, DLL, helper o PawnIO.' \
+        'Real usa C Linux: ejecuta antes bash linux/build-native.sh. --native-real es alias de --real.' \
+        'Preview siempre explicito. Sin root, DLL, helper o PawnIO. Backend de sensores Java retirado.' \
         'Maven descarga solo desde Central; cache local linux/.m2, salida linux/target.'
 }
 while (( $# )); do
@@ -33,12 +34,13 @@ while (( $# )); do
         --preview) mode=--preview; shift ;;
         --real) mode=--real; shift ;;
         --check-real) mode=--check-real; shift ;;
-        --check-fixtures) mode=--check-fixtures; shift ;;
+        --check-fixtures) printf '%s\n' 'Pruebas del backend Java retiradas. Usa bash linux/test-native.sh.' >&2; exit 2 ;;
         --native-real) mode=--native-real; shift ;;
         --check-native) mode=--check-native; shift ;;
         --check-native-codec) mode=--check-native-codec; shift ;;
         --check-native-ffi) mode=--check-native-ffi; shift ;;
         --require-nvidia) require_nvidia=true; shift ;;
+        --require-cpu-temperature) require_cpu_temperature=true; shift ;;
         --check-preview) mode=--check-preview; shift ;;
         --software) software=1; shift ;;
         --offline) offline=1; shift ;;
@@ -57,7 +59,7 @@ fi
 if [[ ( "$mode" == --preview || "$mode" == --real || "$mode" == --native-real ) && $build_only == 0 ]]; then
     if [[ -z "${DISPLAY:-}" ]]; then printf '%s\n' 'Falta DISPLAY; abre una terminal de la sesion grafica.' >&2; exit 2; fi
 fi
-if [[ ( "$mode" == --native-real || "$mode" == --check-native ) && $build_only == 0 ]]; then
+if [[ ( "$mode" == --real || "$mode" == --check-real || "$mode" == --native-real || "$mode" == --check-native ) && $build_only == 0 ]]; then
     if [[ ! -f "$script_dir/target/native/libmace_linux.so" ]]; then
         printf '%s\n' 'Falta libmace_linux.so: ejecuta bash linux/build-native.sh. No se usara el backend Java como fallback.' >&2
         exit 2
@@ -74,10 +76,10 @@ maven=(mvn -B -ntp -s "$script_dir/maven-settings.xml" -gs "$script_dir/maven-se
 if (( offline )); then maven+=(-o); fi
 "${maven[@]}" "-Dmdep.outputFile=$script_dir/target/runtime-classpath.txt" compile dependency:build-classpath
 if (( build_only )); then printf '%s\n' 'BUILD PASS gui_tested=0 sensors_tested=0'; exit 0; fi
-classpath="$script_dir/target/classes:$(< "$script_dir/target/runtime-classpath.txt")"
+classpath="$script_dir/target/native-classes:$(< "$script_dir/target/runtime-classpath.txt")"
 options=(--enable-native-access=ALL-UNNAMED "-Dmace.mock.scenario=$scenario" "-Dmace.mock.seed=$seed"
-    "-Dmace.linux.requireNvidia=$require_nvidia" "-Dmace.linux.check.output=$script_dir/target")
-if [[ "$mode" == --native-real || "$mode" == --check-native ]]; then
+    "-Dmace.linux.requireNvidia=$require_nvidia" "-Dmace.linux.requireCpuTemperature=$require_cpu_temperature")
+if [[ "$mode" == --real || "$mode" == --check-real || "$mode" == --native-real || "$mode" == --check-native ]]; then
     options+=("-Dmace.linux.native.lib=$script_dir/target/native/libmace_linux.so")
 fi
 if [[ "$mode" == --check-native-ffi ]]; then
@@ -85,6 +87,6 @@ if [[ "$mode" == --check-native-ffi ]]; then
 fi
 if (( software )); then options+=(-Dprism.order=sw); fi
 simulated=0
-if [[ "$mode" == --preview || "$mode" == --check-preview || "$mode" == --check-fixtures ]]; then simulated=1; fi
+if [[ "$mode" == --preview || "$mode" == --check-preview ]]; then simulated=1; fi
 printf 'START mode=%s simulated=%s software_rendering=%s\n' "${mode#--}" "$simulated" "$software"
 exec "$DEMO_JAVA" "${options[@]}" -cp "$classpath" com.mace.linux.demo.LinuxDemoLauncher "$mode"

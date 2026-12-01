@@ -11,6 +11,7 @@ int32_t ML_GetAbiInfo(ML_AbiInfo* out, uint32_t capacity, uint32_t* required) {
     *required=sizeof(*out);
     if (!out || capacity<sizeof(*out)) return ML_BUFFER_TOO_SMALL;
     *out=ml_abi_info(); if (scenario==3) out->metric_size=32;
+    if (scenario==10) out->minor=0; /* old CPU/RAM-only build */
     return ML_OK;
 }
 int32_t ML_Create(ML_Context** out) {
@@ -38,12 +39,29 @@ int32_t ML_PollMemory(ML_Context* ctx, ML_Memory* out, uint32_t capacity) {
     return ML_OK;
 }
 int32_t ML_EnumerateGpus(ML_Context* ctx, ML_GpuDescriptor* out, uint32_t capacity, uint32_t* count) {
-    (void)out; (void)capacity;
     if (!ctx || !count) return ML_INVALID_ARGUMENT;
-    *count=0; return ML_OK;
+    *count=scenario>=7 ? 1 : 0;
+    if (!*count) return ML_OK;
+    if (!out || !capacity) return ML_BUFFER_TOO_SMALL;
+    memset(out,0,sizeof(*out)); strcpy(out->pci,"0000:04:00.0"); strcpy(out->name,"NVIDIA fixture");
+    out->vendor_id=0x10de; out->device_id=0x1299; return ML_OK;
 }
 int32_t ML_PollGpu(ML_Context* ctx, const char* pci, ML_Gpu* out, uint32_t capacity) {
-    (void)ctx; (void)pci; (void)out; (void)capacity; return ML_INVALID_ARGUMENT;
+    if (!ctx || !pci || !out || strcmp(pci,"0000:04:00.0")) return ML_INVALID_ARGUMENT;
+    if (capacity<sizeof(*out)) return ML_BUFFER_TOO_SMALL;
+    memset(out,0,sizeof(*out));
+    uint32_t count;
+    if (ML_EnumerateGpus(ctx,&out->adapter,1,&count)!=ML_OK || count!=1) return ML_INVALID_ARGUMENT;
+    ml_metric(&out->temperature,ML_VALID,ML_SOURCE_NVML,100,43);
+    ml_metric(&out->power,ML_UNSUPPORTED,ML_SOURCE_NVML,100,0);
+    ml_metric(&out->usage,ML_UNSUPPORTED,ML_SOURCE_NVML,100,0);
+    ml_long_metric(&out->fan_percent,ML_UNSUPPORTED,ML_SOURCE_NVML,100,0);
+    ml_long_metric(&out->fan_rpm,ML_UNSUPPORTED,ML_SOURCE_NVML,100,0);
+    ml_long_metric(&out->memory_used,ML_VALID,ML_SOURCE_NVML,100,0);
+    ml_long_metric(&out->memory_total,ML_VALID,ML_SOURCE_NVML,100,2004*1024*1024ULL);
+    if (scenario==8) out->memory_used.value=out->memory_total.value+1;
+    if (scenario==9) strcpy(out->adapter.pci,"0000:05:00.0");
+    return ML_OK;
 }
 int32_t ML_RequestStop(ML_Context* ctx) { return ctx ? ML_OK : ML_INVALID_ARGUMENT; }
 int32_t ML_Close(ML_Context* ctx, uint32_t timeout) {

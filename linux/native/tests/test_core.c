@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
         ml_metric(&metric,ML_ACCESS_DENIED,ML_SOURCE_PROC,100,50); CHECK(metric.value==0);
         ml_metric(&metric,ML_VALID,ML_SOURCE_PROC,100,NAN); CHECK(metric.state==ML_READ_FAILED && metric.value==0);
     } else if (!strcmp(name,"abi")) {
-        ML_AbiInfo info=ml_abi_info(); CHECK(info.major==1 && info.minor==0 && info.cpu_size==80 && info.memory_size==48);
+        ML_AbiInfo info=ml_abi_info(); CHECK(info.major==1 && info.minor==1 && info.cpu_size==80 && info.memory_size==48);
         CHECK(info.gpu_size==344 && info.gpu_descriptor_size==168 && info.pointer_bits==64);
     } else return 2;
     printf("PASS %s simulated=1\n",name); return 0;

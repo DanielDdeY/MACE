@@ -3,13 +3,12 @@ package com.mace.linux.demo;
 import com.mace.domain.model.*;
 import com.mace.domain.port.out.HardwareSensorsPort;
 import java.lang.foreign.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 import static java.lang.foreign.ValueLayout.*;
 
-/** Explicit experimental C backend. No Java sensor fallback and no NVML calls in Java. */
+/** Real Linux hardware comes exclusively from C. No Java sensor fallback. */
 final class LinuxNativeSensorsAdapter implements HardwareSensorsPort, AutoCloseable {
     private final LinuxNativeLibrary library;
     private final Map<String,GpuAdapterId> identities=new HashMap<>();
@@ -22,14 +21,6 @@ final class LinuxNativeSensorsAdapter implements HardwareSensorsPort, AutoClosea
         if (path.isBlank()) throw LinuxNativeCodec.failure();
         try { library=new LinuxNativeLibrary(Path.of(path)); }
         catch (RuntimeException error) { throw LinuxNativeCodec.failure(); }
-    }
-
-    private static String text(MemorySegment source, long offset, int capacity) {
-        byte[] bytes=source.asSlice(offset,capacity).toArray(JAVA_BYTE);
-        int end=0;
-        while (end<capacity && bytes[end]!=0) end++;
-        if (end==capacity) throw LinuxNativeCodec.failure();
-        return new String(bytes,0,end,StandardCharsets.UTF_8);
     }
 
     private List<GpuReading> gpus(Arena arena, long now) {
@@ -46,17 +37,15 @@ final class LinuxNativeSensorsAdapter implements HardwareSensorsPort, AutoClosea
         List<GpuAdapter> found=new ArrayList<>();
         for (int i=0;i<received;i++) {
             MemorySegment record=buffer.asSlice(i*168L,168);
-            String pci=text(record,0,32);
+            String pci=LinuxNativeCodec.text(record,0,32);
             if (!pci.matches("(?:[0-9a-f]{4}|[0-9a-f]{8}):[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]")) throw LinuxNativeCodec.failure();
             GpuAdapterId id=identities.computeIfAbsent(pci,key -> new GpuAdapterId(identities.size()+1,0x4c4e5801));
-            GpuAdapter adapter=new GpuAdapter(id,record.get(JAVA_INT,160),record.get(JAVA_INT,164),0,0,0,i,text(record,32,128));
+            GpuAdapter adapter=new GpuAdapter(id,record.get(JAVA_INT,160),record.get(JAVA_INT,164),0,0,0,i,LinuxNativeCodec.text(record,32,128));
             found.add(adapter);
-            // Part 2 only inventories GPUs; native GPU metrics arrive in part 3.
             MemorySegment gpu=arena.allocate(LinuxNativeCodec.GPU);
             int gpuCode=library.gpu(arena.allocateFrom(pci),gpu);
-            MetricState gpuState=gpuCode==0 ? LinuxNativeCodec.state(gpu.get(JAVA_INT,192)) : LinuxNativeCodec.operation(gpuCode);
-            if (gpuState.isValid()) gpuState=MetricState.READ_FAILED; // No GPU sensor implementation in part 2.
-            readings.add(GpuReading.unavailable(adapter,gpuState,now));
+            readings.add(gpuCode==0 ? LinuxNativeCodec.gpu(gpu,adapter,pci,now)
+                    : GpuReading.unavailable(adapter,LinuxNativeCodec.operation(gpuCode),now));
         }
         adapters=List.copyOf(found); return readings;
     }

@@ -22,7 +22,10 @@ final class LinuxReadOnlyProcesses implements ProcessLifecyclePort {
             }
             return LongMetricReading.unavailable(MetricState.UNSUPPORTED);
         } catch (IOException | IllegalArgumentException | ArithmeticException | SecurityException error) {
-            return LongMetricReading.unavailable(SensorFiles.failure(error));
+            MetricState state=error instanceof java.nio.file.AccessDeniedException || error instanceof SecurityException
+                    ? MetricState.ACCESS_DENIED : error instanceof java.nio.file.NoSuchFileException
+                    ? MetricState.NO_PROVIDER : MetricState.READ_FAILED;
+            return LongMetricReading.unavailable(state);
         }
     }
 
