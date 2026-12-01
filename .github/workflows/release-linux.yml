@@ -185,7 +185,7 @@ jobs:
           kill "$xvfb" 2>/dev/null || true
           cat "$log"
           if (( ! alive )); then echo "::error::MACE se cerro antes de tiempo."; exit 1; fi
-          if grep -E "Exception|MACE Linux: error" "$log"; then
+          if grep -E "Exception|Could not resolve|MACE Linux: error" "$log"; then
             echo "::error::La ventana de MACE escribio errores."; exit 1
           fi
           sudo apt-get remove -y mace

@@ -7,7 +7,6 @@ import com.mace.presentation.viewmodel.MainDashboardViewModel;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -54,18 +53,20 @@ public final class LinuxPreviewApplication extends Application {
             controller = new MainDashboardController(model, history, Optional.empty(), identity);
             return controller;
         });
-        Parent dashboard = loader.load();
-        if (real) adaptToLinux(loader);
-
-        BorderPane root = new BorderPane(dashboard);
-        if (!real) {
+        // La raíz del FXML tiene que ser la raíz de la escena: mace.css define sus colores en .root
+        // y el tema claro se aplica sobre ese mismo nodo. Envolverla deja la interfaz sin colores.
+        BorderPane dashboard = loader.load();
+        if (real) {
+            adaptToLinux(loader);
+        } else {
+            // El FXML no usa la zona superior: ahí va el aviso permanente de datos simulados.
             Label banner = new Label("Vista previa: CPU, RAM, GPU y procesos SIMULADOS. No son lecturas de este equipo.");
             banner.setWrapText(true);
             banner.setMaxWidth(Double.MAX_VALUE);
             banner.setStyle("-fx-background-color: #49351a; -fx-text-fill: #ffdf91; -fx-padding: 10 16; -fx-font-weight: bold;");
-            root.setTop(banner);
+            dashboard.setTop(banner);
         }
-        stage.setScene(new Scene(root, 1100, 700));
+        stage.setScene(new Scene(dashboard, 1100, 700));
         stage.setTitle(real ? "MACE" : "MACE - vista previa con datos simulados");
         for (int size : new int[] {16, 32, 48, 64, 128, 256}) {
             var icon = getClass().getResource("/images/mace-icon-" + size + ".png");
