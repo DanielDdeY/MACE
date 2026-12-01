@@ -101,6 +101,7 @@ jobs:
           java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.NativeCpuRamChecks \
             --fixture "$PWD/linux/target/native/tests/libml_abi_fixture.so"
           java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.LinuxDemoLauncher --check-preview
+          java --enable-native-access=ALL-UNNAMED -cp "$cp" com.mace.linux.demo.LinuxDemoLauncher --check-identity
 
       - name: Runtime Java (jlink)
         run: |
@@ -162,7 +163,43 @@ jobs:
           echo "Launcher: $launcher"
           "$launcher" --check-preview
           "$launcher" --check-native
+          "$launcher" --check-identity
+
+      # La ventana real en un escritorio virtual (Xvfb): debe abrir la interfaz MACE Neon con
+      # datos de este runner, seguir abierta y no escribir excepciones. La captura va al artefacto.
+      - name: Abrir la ventana instalada y capturarla
+        run: |
+          sudo apt-get install -y -qq xvfb imagemagick
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          xvfb=$!
+          sleep 3
+          log=linux/target/dist/mace-ventana.log
+          /opt/mace/bin/MACE > "$log" 2>&1 &
+          app=$!
+          sleep 35
+          import -window root linux/target/dist/captura-linux.png
+          alive=0; if kill -0 "$app" 2>/dev/null; then alive=1; fi
+          kill "$app" 2>/dev/null || true
+          wait "$app" 2>/dev/null || true
+          kill "$xvfb" 2>/dev/null || true
+          cat "$log"
+          if (( ! alive )); then echo "::error::MACE se cerro antes de tiempo."; exit 1; fi
+          if grep -E "Exception|MACE Linux: error" "$log"; then
+            echo "::error::La ventana de MACE escribio errores."; exit 1
+          fi
           sudo apt-get remove -y mace
+
+      - name: Guardar la captura de la ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mace-linux-captura-${{ github.run_number }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            linux/target/dist/captura-linux.png
+            linux/target/dist/mace-ventana.log
 
       - name: SHA-256
         run: |

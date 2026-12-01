@@ -16,9 +16,10 @@ public final class LinuxDemoLauncher {
         // Abierto desde el menu o el paquete instalado, sin argumentos: datos reales, nunca Preview.
         if (args.length==0) args=new String[]{"--real"};
         if (args.length!=1 || !java.util.Set.of("--preview","--check-preview","--real","--check-real",
-                "--native-real","--check-native","--check-native-codec","--check-native-ffi").contains(args[0]))
+                "--native-real","--check-native","--check-native-codec","--check-native-ffi","--check-identity").contains(args[0]))
             throw new IllegalArgumentException("Modo Linux desconocido; consulta run-demo.sh --help.");
         if (args[0].equals("--check-native-codec")) { NativeCpuRamChecks.codec(); return; }
+        if (args[0].equals("--check-identity")) { LinuxDeviceIdentity.check(); return; }
         if (args[0].equals("--check-native-ffi")) {
             try { NativeCpuRamChecks.fixture(java.nio.file.Path.of(System.getProperty("mace.linux.native.fixture",""))); }
             catch (RuntimeException | LinkageError error) { throw new IllegalStateException("No se pudo ejecutar el fixture FFM Linux."); }

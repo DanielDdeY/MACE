@@ -125,6 +125,38 @@ jobs:
         shell: cmd
         run: call packaging\package-windows.bat app-image
 
+      # La app real en el escritorio del runner: debe abrir la interfaz MACE Neon con datos de esta
+      # VM y sin el aviso de biblioteca nativa no disponible. Diagnostico: no bloquea la entrega.
+      - name: Abrir MACE.exe y capturar la ventana
+        continue-on-error: true
+        run: |
+          $exe = Join-Path (Get-Location) 'packaging\dist\MACE\MACE.exe'
+          $launcher = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save((Join-Path (Get-Location) 'packaging\dist\captura-windows.png'))
+          $windows = @(Get-Process | Where-Object { $_.MainWindowTitle -like 'MACE*' } |
+            ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" })
+          "Ventanas: $($windows -join ' | ')"
+          $alive = -not $launcher.HasExited
+          taskkill /PID $launcher.Id /T /F | Out-Null
+          if (-not $alive) { Write-Error 'MACE.exe se cerro antes de tiempo.'; exit 1 }
+          if ($windows -match 'no disponible') { Write-Error 'MACE mostro el aviso de biblioteca nativa no disponible.'; exit 1 }
+          if (-not ($windows -match ': MACE$')) { Write-Error 'No aparecio la ventana principal de MACE.'; exit 1 }
+
+      - name: Guardar la captura de la ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mace-windows-captura-${{ github.run_number }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: packaging/dist/captura-windows.png
+
       # Binario de producto del coordinador, sin ganchos de prueba.
       - name: Compilar coordinador de PawnIO
         run: |
