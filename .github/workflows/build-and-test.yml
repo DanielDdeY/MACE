@@ -58,6 +58,20 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\coordinator\tests\test-coordinator.ps1 -BuildDirectory .\installer\coordinator\build -RealPawnIoSetup $env:PAWNIO_OFICIAL
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # L04: el instalador se compila con la version de Inno fijada en
+      # installer/inno/innosetup-*.json. Pruebas con un ISCC simulado.
+      - name: Probar la comprobacion de Inno Setup
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\inno\tests\test-resolve-inno.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Inno real del runner. Aqui una version distinta solo avisa; el flujo de
+      # entrega si se detiene. No instala nada ni conserva lo que compila.
+      - name: Inno Setup del runner frente a la version fijada
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\inno\Resolve-InnoSetup.ps1 -WarnOnly
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   # Herramientas de auditoria/candidata de Fase 3: solo pruebas offline y
   # sintaxis. Nunca descarga lotes, ejecuta Maven/dotnet ni el producto.
   herramientas-auditoria:

@@ -82,6 +82,14 @@ ISCC.exe /DAppVersion=1.0.0 /DAppImage=<ruta absoluta>\packaging\dist\MACE `
          /DCoordinator=<ruta absoluta>\mace-pawnio-setup.exe /O<salida> installer\inno\mace.iss
 ```
 
+- **Versión fijada (L04):** el flujo de entrega compila con **Inno Setup 6.7.1**, la que
+  trae la imagen `windows-latest`. `installer/inno/Resolve-InnoSetup.ps1` lee la versión
+  real del motor y la compara con `installer/inno/innosetup-6.7.1.json`. No instala otra:
+  si la imagen cambia de versión, la entrega se detiene hasta revisar la licencia de la
+  nueva y actualizar ese JSON. El CI de cada cambio solo avisa.
+- La versión y el SHA-256 de los binarios de Inno (compilador, cargador, motor y
+  compresores) quedan en `MACE-build-tools.txt`, junto al instalador.
+
 - Se instala por máquina en `Program Files\MACE`, sin selector de carpeta (D6).
 - Si MACE está abierto desde esa carpeta, pide cerrarlo y no modifica nada.
 - La página de PawnIO solo aparece si PawnIO no está instalado. La casilla
