@@ -54,7 +54,8 @@ se descarga ni se instala ningún software de terceros.
 | Comprobación | Estado |
 |---|---|
 | Pruebas del script con ISCC simulado, en Windows PowerShell 5.1 local (13 de 13) | VERIFICADO |
-| Inno real del runner: el motor informa 6.7.1 | NO VERIFICADO aún: lo comprueba el CI de esta rama |
+| Inno real del runner: el motor informa 6.7.1 | VERIFICADO (CI del PR #49, run 46550345978, imagen `win25-vs2026 20261123.321.1`) |
+| El informe lista los binarios reales de Inno: `ISCC.exe`, `ISCmplr.dll`, `Setup.e32`, `SetupLdr.e32/.e64`, compresores y `license.txt` | VERIFICADO (mismo run) |
 | Paso «Inno Setup fijado» dentro del flujo de entrega | NO VERIFICADO: no se ejecuta el flujo para no generar otro artefacto descargable (L09) |
 | Que los binarios preinstalados en el runner coincidan con los del instalador oficial 6.7.1 | NO VERIFICADO: Inno no publica hashes por archivo; el informe deja los del runner como evidencia |
 
@@ -67,3 +68,10 @@ se descarga ni se instala ningún software de terceros.
 - Si se quiere independencia de la imagen del runner, se puede instalar la versión fijada desde su
   release oficial verificando el SHA-256 de la política. No se hace ahora: añadiría una descarga de
   terceros que la regla del proyecto pide evitar.
+
+## Nota sobre el informe
+
+`ISCC.exe` e `ISCmplr.dll` declaran versión de archivo `0.0.0.0`. Por eso la versión fijada se
+comprueba con la línea «Compiler engine version» de una compilación real y no con la versión de
+los archivos. `unins000.exe` de esa carpeta es el desinstalador del propio Inno Setup en el
+runner, no el de MACE: el desinstalador de MACE lo genera el motor (`Setup.e32`).

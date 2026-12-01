@@ -135,9 +135,9 @@ $report.Add('')
 $report.Add('SHA-256 de los binarios de Inno usados (SHA-256, version del archivo, nombre):')
 foreach ($file in $binaries) {
     $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-    $version = $file.VersionInfo.FileVersion
+    $version = ([string]$file.VersionInfo.FileVersion).Trim()
     if (-not $version) { $version = '-' }
-    $report.Add(('{0}  {1}  {2}' -f $hash, $version.Trim(), $file.Name))
+    $report.Add(('{0}  {1}  {2}' -f $hash, $version, $file.Name))
 }
 
 $report | ForEach-Object { Write-Host $_ }
