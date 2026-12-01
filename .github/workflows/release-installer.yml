@@ -134,12 +134,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # D1: Inno Setup 6 (motor y desinstalador sin firma propia; ver README de installer/).
-      - name: Inno Setup 6
+      # L04: solo la version fijada en installer/inno/innosetup-*.json; si el runner trae
+      # otra, se detiene. No se instala ninguna (antes: Chocolatey sin version).
+      # Deja la version y el SHA-256 de los binarios de Inno en MACE-build-tools.txt.
+      - name: Inno Setup fijado
         run: |
-          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path -LiteralPath $iscc)) { choco install innosetup --no-progress -y }
-          if (-not (Test-Path -LiteralPath $iscc)) { Write-Error 'No se pudo instalar Inno Setup 6.'; exit 1 }
-          "MACE_ISCC=$iscc" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\inno\Resolve-InnoSetup.ps1 -ReportPath packaging\dist\MACE-build-tools.txt -GitHubEnvPath $env:GITHUB_ENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Instala MACE y despues, con consentimiento, PawnIO mediante el coordinador.
       - name: Crear instalador (Inno)
@@ -155,7 +156,7 @@ jobs:
           $dist = 'packaging\dist'
           if (-not (Test-Path "$dist\MACE-Setup.exe")) { Write-Error "Inno no genero MACE-Setup.exe en $dist."; exit 1 }
           Compress-Archive -Path "$dist\MACE" -DestinationPath "$dist\MACE-portable.zip" -Force
-          $files = 'MACE-Setup.exe', 'MACE-portable.zip', 'MACE-native-report.txt'
+          $files = 'MACE-Setup.exe', 'MACE-portable.zip', 'MACE-native-report.txt', 'MACE-build-tools.txt'
           $files | ForEach-Object {
             "{0}  {1}" -f (Get-FileHash -Algorithm SHA256 "$dist\$_").Hash.ToLowerInvariant(), $_
           } | Set-Content "$dist\SHA256SUMS-MACE.txt" -Encoding utf8
@@ -174,6 +175,7 @@ jobs:
           path: |
             packaging/dist/MACE-Setup.exe
             packaging/dist/MACE-native-report.txt
+            packaging/dist/MACE-build-tools.txt
             packaging/dist/SHA256SUMS-MACE.txt
 
       - name: Publicar en GitHub Releases
@@ -183,6 +185,7 @@ jobs:
             'packaging\dist\MACE-Setup.exe',
             'packaging\dist\MACE-portable.zip',
             'packaging\dist\MACE-native-report.txt',
+            'packaging\dist\MACE-build-tools.txt',
             'packaging\dist\SHA256SUMS-MACE.txt'
           )
           $notes = @"
@@ -197,7 +200,8 @@ jobs:
 
           ## Verificacion
           Compara los SHA-256 con ``SHA256SUMS-MACE.txt``. Compilado en GitHub Actions desde el tag ``$env:TAG``
-          tras pasar el CI completo. Los binarios aun no tienen firma de codigo: Windows SmartScreen puede advertir.
+          tras pasar el CI completo. ``MACE-build-tools.txt`` indica la version de Inno Setup usada.
+          Los binarios aun no tienen firma de codigo: Windows SmartScreen puede advertir.
           "@
           $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes', $notes)
           if ($env:MACE_PRERELEASE -eq '1') { $flags += '--prerelease' }
