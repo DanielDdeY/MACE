@@ -59,6 +59,9 @@ if ((Get-FileHash -LiteralPath $pawn -Algorithm SHA256).Hash -ne $pawnPolicy.sha
 if ((Get-AuthenticodeSignature -LiteralPath $pawn).Status -ne 'Valid') { throw 'Firma Authenticode de PawnIO no válida.' }
 $notices=Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt'
 if (-not (Test-Path -LiteralPath $notices)) { throw 'Faltan los avisos de terceros.' }
+# L07: la entrega conserva la licencia propia de MACE (MIT) junto a los avisos de terceros.
+$maceLicense=Join-Path (Split-Path -Parent $PSScriptRoot) 'LICENSE'
+if (-not (Test-Path -LiteralPath $maceLicense -PathType Leaf)) { throw 'Falta LICENSE de MACE en la raiz del repositorio.' }
 $entries=@($sourceManifest.files | Where-Object {
     $_.file -match '\.(dll|json)$' -or $_.file -eq 'Mace.Lhm.Helper.exe'
 })
@@ -80,6 +83,7 @@ foreach ($entry in $entries) {
 Copy-Item -LiteralPath $helperManifest -Destination $helperStage
 Copy-Item -LiteralPath $pawn -Destination (Join-Path $prerequisites 'PawnIO_setup.exe')
 Copy-Item -LiteralPath $notices -Destination (Join-Path $stage 'THIRD-PARTY-NOTICES.txt')
+Copy-Item -LiteralPath $maceLicense -Destination (Join-Path $stage 'LICENSE.txt')
 Get-ChildItem -LiteralPath $legalSources -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $legalStage }
 # Never sign a helper after its manifest was pinned into the DLL.
 if (-not $SigningScript) { Write-Warning 'Firma MACE omitida: certificado pendiente. PawnIO conserva su firma original.' }

@@ -1,9 +1,13 @@
 MACE — THIRD-PARTY NOTICES
-Inventory for the pinned development build, 2026-11-16.
+Inventory for the pinned development build, 2026-11-16; checked on 2026-11-30 against the file list
+of installer test build 16 (GitHub Actions run 46525808920). Details: helper/L05-L07-INVENTARIO-INSTALADOR.md.
 
 MACE license and production redistribution review: PENDING. This inventory is not legal clearance.
 The installer is copied intact, never extracted, patched, re-signed or executed by packaging.
 Runtime manifests identify the files actually copied; development documentation and tests are excluded.
+
+MACE (own code)
+License: MIT. The full text is LICENSE.txt in this folder.
 
 PawnIO Setup 2.2.0 and its driver/modules
 Source/distribution: https://github.com/namazso/PawnIO.Setup/tree/2.2.0
@@ -13,6 +17,8 @@ License/copyright and module redistribution obligations: PENDING review against 
 The publisher Authenticode signature is preserved; signature validity does not grant redistribution rights.
 
 Microsoft.NETCore.App.Runtime.win-x64 10.0.12
+Self-contained runtime of the LHM helper (app/lhm), build 10.0.1226.42308.
+It also ships msquic.dll and Microsoft.DiaSymReader.Native.amd64.dll; whether the bundled notices cover them: PENDING.
 Authors: Microsoft
 Copyright: © Microsoft Corporation. All rights reserved.
 License: MIT
@@ -54,8 +60,13 @@ License: MPL-2.0
 Project: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 Source revision: 3d331e3370efb858411f19511373eff65a218701
+Embeds PawnIO module binaries as resources; source, license and build correspondence per module: PENDING (L03).
 
 Mono.Posix.NETStandard 1.0.0
+Transitive dependency of LibreHardwareMonitorLib 0.9.6. Build 16 still ships its three files in app/lhm:
+Mono.Posix.NETStandard.dll, MonoPosixHelper.dll and libMonoPosixHelper.dll.
+Project decision (L06): exclude them from the distributed package; prepared patches in helper/pendientes
+(MONO-EXCLUSION.patch, CANDIDATA-EXCLUIR-MONO.patch). Until they are excluded, license and source: PENDING.
 Authors: Microsoft
 Copyright: © Microsoft Corporation. All rights reserved.
 License: Not declared in package metadata
@@ -104,10 +115,27 @@ Source: https://github.com/intel/drivers.gpu.control-library
 NVML and IGCL runtime libraries are supplied by the user graphics driver; they are not copied by MACE.
 
 Java runtime and JavaFX
-JDK 22+ selected by JAVA_HOME; implementation and legal terms must be recorded for each release.
-The local test JDK reports Oracle Corporation 22.0.2; redistribution review is PENDING.
-Do not assume the test JDK license permits public redistribution. jlink retains its module legal files.
+Release builds use Eclipse Temurin 22.0.2+9 (Eclipse Adoptium), installed by actions/setup-java in CI.
+jlink image in runtime/ with java.base, java.datatransfer, java.desktop, java.logging, java.naming,
+java.net.http, java.prefs, java.scripting, java.security.sasl, java.xml and jdk.unsupported.
+License: GPL-2.0 with Classpath Exception; jlink keeps each module's legal files in runtime/legal/.
+Temurin also ships Microsoft C/C++ runtime files in runtime/bin: msvcp140.dll, vcruntime140.dll,
+vcruntime140_1.dll, ucrtbase.dll and 42 api-ms-win-*.dll forwarders. Their redistribution terms: PENDING (L05).
+A JDK used for local tests is not the release runtime; record the JDK of each release build.
 OpenJFX 22.0.2: https://github.com/openjdk/jfx/tree/22.0.2 — GPL-2.0 with Classpath Exception; review bundled legal notices.
+JavaFX jars in app/: javafx-base, javafx-controls, javafx-fxml and javafx-graphics 22.0.2, each with its Windows jar.
 AtlantaFX 2.0.1: https://github.com/mkpaz/atlantafx/tree/2.0.1 — MIT; verify upstream release notice before publication.
 Java dependency licenses and final release runtime distribution approval: PENDING.
 The prototype image is for local verification; no publication is performed by these scripts.
+
+MACE native library and PawnIO coordinator
+app/mace_native.dll and installer/mace-pawnio-setup.exe are MACE code (MIT), built in CI with MSVC 19.52
+(Visual Studio 18, toolset 14.52) and the static C runtime (/MT). Statically linked CRT code is part of
+both binaries; toolchain redistribution terms: PENDING (L05).
+
+Inno Setup 6.7.1 (installer engine)
+Builds MACE-Setup.exe. Its loader, setup/uninstall engine and LZMA2 decompressor are embedded in the
+installer, which also uses the Spanish.isl language file. The version is pinned in
+installer/inno/innosetup-6.7.1.json, and MACE-build-tools.txt lists the SHA-256 of the Inno binaries
+used for each build. License: https://jrsoftware.org/files/is/license.txt
+Obligations for the embedded parts (notices, attribution): PENDING (L04, L07).
