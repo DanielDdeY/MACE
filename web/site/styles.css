@@ -378,7 +378,8 @@ h3.sub:first-child { margin-top: 0; }
   color: var(--ink-bright); font-weight: 600;
 }
 .state-extra { font-weight: 400; color: var(--ink-2); }
-.platform-action { align-self: center; }
+.platform-action { align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+.alt-download { font-size: 0.95rem; }
 .download-meta { margin-top: 0.75rem; font-size: 0.9rem; color: var(--ink-2); }
 .download-meta code {
   display: block; margin-top: 0.25rem; padding: 0.5rem 0.75rem;
@@ -386,6 +387,13 @@ h3.sub:first-child { margin-top: 0; }
   background: var(--void); border: 1px solid var(--line); overflow-wrap: anywhere;
 }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.download-meta .download-file { margin: 0.6rem 0 0; }
+.steps code, .measure code {
+  font-family: var(--font-readout); font-size: 0.9em; padding: 0.1em 0.35em;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink-bright); overflow-wrap: anywhere;
+}
+h3.sub + .steps { margin-top: 0.5rem; }
+.steps + .measure + h3.sub { margin-top: 2.5rem; }
 
 /* Capturas con pestañas */
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 1.25rem; border-bottom: 1px solid var(--line); }
@@ -422,7 +430,7 @@ h3.sub:first-child { margin-top: 0; }
 
 /* Tabla */
 .table-scroll { overflow-x: auto; margin-top: 1rem; border: 1px solid var(--line); }
-table { border-collapse: collapse; width: 100%; min-width: 40rem; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 46rem; background: var(--panel); }
 th, td { text-align: left; vertical-align: top; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
 tbody tr:last-child > * { border-bottom: 0; }
 thead th { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); background: var(--panel-hi); }
@@ -431,7 +439,7 @@ td { color: var(--ink-2); }
 
 /* Requisitos */
 .facts { display: grid; gap: 1.5rem 2.5rem; margin: 0 0 1.5rem; }
-@media (min-width: 48rem) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .facts dt { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink-bright); margin-bottom: 0.35rem; }
 .facts dd { margin: 0; color: var(--ink-2); }
 

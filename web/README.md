@@ -82,24 +82,34 @@ Si se quiere que cada cambio en `main` se publique solo, hay dos caminos:
 En los dos casos hay que cambiar **Root Directory** a `/web` y, en **Watch Paths**, poner `/web/**`
 para que los cambios de la aplicación Java no vuelvan a desplegar la web.
 
-## Publicar un instalador
+## Publicar una versión
 
-Mientras siga abierta la revisión legal no se publica ningún binario. Los artefactos de GitHub
-Actions tampoco se enlazan, porque cuentan como distribución (`docs/PENDIENTES_L.md`, L09).
+Los archivos salen de una GitHub Release que crean dos flujos al subir un tag `v*`:
 
-Cuando el instalador esté aprobado y subido a una release de GitHub:
+- `.github/workflows/release-installer.yml`: `MACE-Setup.exe`, `MACE-portable.zip` y
+  `SHA256SUMS-MACE.txt` (Windows).
+- `.github/workflows/release-linux.yml`: `mace_<versión>_amd64.deb`,
+  `MACE-<versión>-linux-x64.tar.gz` y `SHA256SUMS-MACE-linux.txt` (Linux).
 
-1. En `site/releases.json`, para `windows`: `"estado": "publicado"` y rellenar `version`, `url`,
-   `sha256` (64 caracteres hexadecimales) y `tamano` (por ejemplo, `"68 MiB"`).
+Los dos publican solo si la variable de repositorio `MACE_PUBLICAR_RELEASES` vale `true`.
+Activarla requiere permisos de administrador del repositorio. Sin ella, cada flujo deja un
+artefacto de prueba con retención de tres días.
+
+Cuando la release exista:
+
+1. En `site/releases.json`, para `windows` y `linux`: `"estado": "publicado"` y, en cada elemento
+   de `descargas`, rellenar `url`, `sha256` (64 caracteres hexadecimales, del SHA256SUMS de la
+   release) y `tamano` (por ejemplo, `"68 MiB"`). La primera descarga es el botón principal y
+   `etiqueta` es su texto.
 2. `url` tiene que empezar por `https://github.com/DanielDdeY/MACE/releases/download/`. Con
-   cualquier otra dirección, la página no muestra el botón y deja la plataforma «En pruebas».
-3. Quitar de `index.html` el aviso de revisión legal pendiente si ya no aplica.
-4. Subir el cambio con `railway up` (ver arriba).
+   cualquier otra dirección, la página no muestra el botón y deja el sistema «En pruebas».
+3. Subir el cambio con `railway up` (ver arriba).
 
-La página muestra entonces «Descargar MACE-Setup.exe» en Descargas, el SHA-256 para comprobarlo
-y, a quien entra desde Windows, «Descargar para Windows» en la portada.
+La portada ofrece entonces «Descargar para Windows» o «Descargar para Linux» según el sistema del
+visitante. En Descargas aparecen los dos archivos de cada sistema con su SHA-256. Desde macOS u
+otros sistemas, la portada indica que MACE está disponible para Windows y Linux.
 
-Los demás estados son `pruebas`, `planificado` y `no-previsto`. El texto de cada plataforma está en
+Los estados son `publicado`, `pruebas` y `planificado`. El texto de cada sistema está en
 `index.html` y se lee también sin JavaScript.
 
 ## Probar en local
