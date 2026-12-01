@@ -13,10 +13,13 @@ public final class LinuxDemoLauncher {
     private LinuxDemoLauncher() { }
 
     public static void main(String[] args) throws Exception {
+        // Abierto desde el menu o el paquete instalado, sin argumentos: datos reales, nunca Preview.
+        if (args.length==0) args=new String[]{"--real"};
         if (args.length!=1 || !java.util.Set.of("--preview","--check-preview","--real","--check-real",
-                "--native-real","--check-native","--check-native-codec","--check-native-ffi").contains(args[0]))
+                "--native-real","--check-native","--check-native-codec","--check-native-ffi","--check-identity").contains(args[0]))
             throw new IllegalArgumentException("Modo Linux desconocido; consulta run-demo.sh --help.");
         if (args[0].equals("--check-native-codec")) { NativeCpuRamChecks.codec(); return; }
+        if (args[0].equals("--check-identity")) { LinuxDeviceIdentity.check(); return; }
         if (args[0].equals("--check-native-ffi")) {
             try { NativeCpuRamChecks.fixture(java.nio.file.Path.of(System.getProperty("mace.linux.native.fixture",""))); }
             catch (RuntimeException | LinkageError error) { throw new IllegalStateException("No se pudo ejecutar el fixture FFM Linux."); }
@@ -51,7 +54,7 @@ public final class LinuxDemoLauncher {
 
     private static void checkPreview() {
         if (!NativeLoadProfile.isDevelopment()) throw new IllegalStateException("Falta perfil development Linux.");
-        for (String resource : Arrays.asList("/fxml/MainDashboard.fxml", "/styles/hud.css", "/styles/dark-theme.css")) {
+        for (String resource : Arrays.asList("/fxml/MainDashboard.fxml", "/styles/hud.css", "/styles/mace.css")) {
             if (LinuxDemoLauncher.class.getResource(resource) == null) {
                 throw new IllegalStateException("Falta recurso UI: " + resource);
             }

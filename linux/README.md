@@ -63,3 +63,23 @@ habilita sensores. Preview no resuelve un JDK o bibliotecas gráficas ausentes.
 
 Informe actual: [native/PARTE3-RESULTADOS.md](native/PARTE3-RESULTADOS.md).
 Guion: [GUIA-DEMO.md](GUIA-DEMO.md). Deuda: [DEUDA-DEMO.md](DEUDA-DEMO.md).
+
+## Paquete para distribuir (.deb y .tar.gz)
+
+El flujo `.github/workflows/release-linux.yml` arma la versión que se descarga desde la web:
+
+1. Compila `linux/native` en Ubuntu 22.04 y ejecuta sus 42 CTest. Comprueba que
+   `libmace_linux.so` no exija una glibc posterior a la 2.35, para que funcione en Ubuntu 22.04,
+   Linux Mint 21, Debian 12 y versiones posteriores.
+2. Compila este módulo con Maven y ejecuta las comprobaciones sin hardware: códec, fixture FFM y
+   Preview.
+3. Arma un runtime Java recortado con jlink y, con jpackage, la carpeta `MACE` (`.tar.gz`) y el
+   paquete `mace_<versión>_amd64.deb`, con su entrada en el menú de aplicaciones.
+4. Instala el `.deb` en el runner y ejecuta el launcher instalado (`/opt/mace/bin/MACE`) con
+   `--check-preview` y `--check-native`. Así comprueba que la biblioteca C empaquetada carga y
+   lee CPU y RAM.
+
+Sin argumentos (desde el menú), el launcher abre el modo real. Con un push a
+`feat/linux-paquete**` deja un artefacto de prueba. Con un tag `v*` y la variable
+`MACE_PUBLICAR_RELEASES=true`, sube los archivos a la release. Los avisos de terceros del paquete
+están en `THIRD-PARTY-NOTICES-LINUX.txt`.

@@ -248,7 +248,7 @@
             <VBox fx:id="paneProcesos" spacing="14" styleClass="section-pane">
                 <VBox styleClass="page-header" spacing="4">
                     <Label text="Procesos" styleClass="section-title" />
-                    <Label text="Busca un programa, revisa cuánta memoria usa y ciérralo si hace falta. Siempre se pide confirmación." styleClass="section-subtitle" wrapText="true" />
+                    <Label fx:id="processesSubtitle" text="Busca un programa, revisa cuánta memoria usa y ciérralo si hace falta. Siempre se pide confirmación." styleClass="section-subtitle" wrapText="true" />
                 </VBox>
                 <HBox spacing="14" styleClass="ram-top">
                     <VBox styleClass="chart-card" prefWidth="380">

@@ -125,6 +125,38 @@ jobs:
         shell: cmd
         run: call packaging\package-windows.bat app-image
 
+      # La app real en el escritorio del runner: debe abrir la interfaz MACE Neon con datos de esta
+      # VM y sin el aviso de biblioteca nativa no disponible. Diagnostico: no bloquea la entrega.
+      - name: Abrir MACE.exe y capturar la ventana
+        continue-on-error: true
+        run: |
+          $exe = Join-Path (Get-Location) 'packaging\dist\MACE\MACE.exe'
+          $launcher = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save((Join-Path (Get-Location) 'packaging\dist\captura-windows.png'))
+          $windows = @(Get-Process | Where-Object { $_.MainWindowTitle -like 'MACE*' } |
+            ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" })
+          "Ventanas: $($windows -join ' | ')"
+          $alive = -not $launcher.HasExited
+          taskkill /PID $launcher.Id /T /F | Out-Null
+          if (-not $alive) { Write-Error 'MACE.exe se cerro antes de tiempo.'; exit 1 }
+          if ($windows -match 'no disponible') { Write-Error 'MACE mostro el aviso de biblioteca nativa no disponible.'; exit 1 }
+          if (-not ($windows -match ': MACE$')) { Write-Error 'No aparecio la ventana principal de MACE.'; exit 1 }
+
+      - name: Guardar la captura de la ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mace-windows-captura-${{ github.run_number }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: packaging/dist/captura-windows.png
+
       # Binario de producto del coordinador, sin ganchos de prueba.
       - name: Compilar coordinador de PawnIO
         run: |
@@ -188,27 +220,13 @@ jobs:
             'packaging\dist\MACE-build-tools.txt',
             'packaging\dist\SHA256SUMS-MACE.txt'
           )
-          $notes = @"
-          ## Instalacion
-          1. Descarga **MACE-Setup.exe** (Windows 10/11 de 64 bits) e instalalo.
-          2. Abre MACE. Uso de CPU, RAM, procesos y GPU NVIDIA/Intel funcionan sin pasos extra.
-
-          ## Temperatura y potencia de CPU (opcional)
-          Requieren el controlador **PawnIO** y abrir MACE como administrador.
-          El instalador oficial va incluido sin modificar en ``app\prerequisites\PawnIO_setup.exe``;
-          MACE nunca lo ejecuta por su cuenta. Sin PawnIO, MACE indica el motivo en lugar de inventar valores.
-
-          ## Verificacion
-          Compara los SHA-256 con ``SHA256SUMS-MACE.txt``. Compilado en GitHub Actions desde el tag ``$env:TAG``
-          tras pasar el CI completo. ``MACE-build-tools.txt`` indica la version de Inno Setup usada.
-          Los binarios aun no tienen firma de codigo: Windows SmartScreen puede advertir.
-          "@
-          $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes', $notes)
+          # Notas compartidas con el paquete de Linux (release-linux.yml), que publica en la
+          # misma release. Quien llegue primero la crea; el otro solo sube sus archivos.
+          $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes-file', '.github/release-notes.md')
           if ($env:MACE_PRERELEASE -eq '1') { $flags += '--prerelease' }
           gh release view $env:TAG -R $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:TAG -R $env:GITHUB_REPOSITORY --clobber @files
-          } else {
-            gh release create $env:TAG -R $env:GITHUB_REPOSITORY @flags @files
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG -R $env:GITHUB_REPOSITORY @flags *> $null
           }
+          gh release upload $env:TAG -R $env:GITHUB_REPOSITORY --clobber @files
           if ($LASTEXITCODE -ne 0) { Write-Error 'No se pudo publicar en la Release.'; exit 1 }

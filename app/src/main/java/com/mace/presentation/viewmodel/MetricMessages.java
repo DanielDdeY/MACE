@@ -23,7 +23,7 @@ public final class MetricMessages {
             case UNSUPPORTED -> "Este equipo no tiene este sensor.";
             case NO_PROVIDER -> "Ningún componente de MACE puede leer este sensor en este equipo.";
             case NO_DEVICE -> "No se detectó el dispositivo de esta lectura.";
-            case ACCESS_DENIED -> "Windows no dio permiso para leer este sensor.";
+            case ACCESS_DENIED -> "El sistema no dio permiso para leer este sensor.";
             case DEVICE_INACTIVE -> "El dispositivo está apagado o en reposo para ahorrar energía.";
             case NOT_INITIALIZED -> "Esperando la primera lectura.";
             default -> "La lectura no está disponible.";

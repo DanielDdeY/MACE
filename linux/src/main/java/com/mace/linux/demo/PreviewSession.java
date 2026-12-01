@@ -27,7 +27,7 @@ final class PreviewSession implements DemoSession {
         var sensors = new MockSensorsAdapter(scenario, seed, Clock.systemUTC(), System::nanoTime);
         var processes = new MockProcessAdapter(seed);
         var blackbox = new NoOpBlackboxSink();
-        var poll = new PollSystemMetricsService(sensors, publisher, blackbox, new ThermalAlertEvaluator());
+        var poll = new PollSystemMetricsService(sensors, blackbox, new ThermalAlertEvaluator());
         termination = new TerminateProcessService(processes, new SystemProcessGuard(), blackbox, Clock.systemUTC());
         monitoring = new MonitoringService(poll, new ListProcessesService(processes),
                 new ProcessInspectionService(processes), new MemoryLeakDetector(), new HangDetector(),

@@ -5,15 +5,14 @@
   'use strict';
 
   var root = document.documentElement;
-  var PLATAFORMAS = ['windows', 'linux', 'macos'];
-  var NOMBRES = { windows: 'Windows', linux: 'Linux', macos: 'macOS' };
+  var PLATAFORMAS = ['windows', 'linux'];
+  var NOMBRES = { windows: 'Windows', linux: 'Linux' };
   var ESTADOS = {
     publicado: 'Publicado',
     pruebas: 'En pruebas',
-    planificado: 'En planificación',
-    'no-previsto': 'No previsto'
+    planificado: 'En planificación'
   };
-  // Solo se enlazan instaladores de las releases del repositorio oficial.
+  // Solo se enlazan archivos de las releases del repositorio oficial.
   var URL_PERMITIDA = /^https:\/\/github\.com\/DanielDdeY\/MACE\/releases\/download\/[A-Za-z0-9._\-\/%]+$/;
   var SHA256 = /^[A-Fa-f0-9]{64}$/;
 
@@ -86,14 +85,15 @@
     if (/win/i.test(plataforma) || /windows/i.test(ua)) return 'windows';
     if (/mac/i.test(plataforma) || /mac os x/i.test(ua)) {
       // Un iPad moderno se presenta como Mac pero tiene pantalla táctil.
-      return navigator.maxTouchPoints > 1 ? 'movil' : 'macos';
+      return navigator.maxTouchPoints > 1 ? 'movil' : 'otro';
     }
-    if (/linux|x11|cros/i.test(plataforma + ' ' + ua)) return 'linux';
-    return null;
+    if (/cros/i.test(plataforma + ' ' + ua)) return 'otro';
+    if (/linux|x11/i.test(plataforma + ' ' + ua)) return 'linux';
+    return 'otro';
   }
 
   function marcarSistema(sistema) {
-    if (!sistema || sistema === 'movil') return;
+    if (PLATAFORMAS.indexOf(sistema) < 0) return;
     var elementos = document.querySelectorAll('[data-os="' + sistema + '"]');
     Array.prototype.forEach.call(elementos, function (el) {
       el.classList.add('is-you');
@@ -103,10 +103,6 @@
   }
 
   // ---- Estado de descargas ----
-  function descargaValida(info) {
-    return info && info.estado === 'publicado' && typeof info.url === 'string' && URL_PERMITIDA.test(info.url);
-  }
-
   function texto(etiqueta, contenido, clase) {
     var el = document.createElement(etiqueta);
     el.textContent = contenido;
@@ -114,43 +110,68 @@
     return el;
   }
 
-  function aplicarPlataforma(clave, info) {
+  function cadena(valor) {
+    return typeof valor === 'string' && valor ? valor : '';
+  }
+
+  // Archivos con enlace válido. Admite la lista «descargas» o los campos sueltos de una sola descarga.
+  function descargasDe(info) {
+    if (!info) return [];
+    var lista = Array.isArray(info.descargas) ? info.descargas : [info];
+    return lista.filter(function (d) {
+      return d && typeof d.url === 'string' && URL_PERMITIDA.test(d.url);
+    });
+  }
+
+  function publicada(info) {
+    return !!info && info.estado === 'publicado' && descargasDe(info).length > 0;
+  }
+
+  function aplicarPlataforma(clave, info, version) {
     if (!info || !Object.prototype.hasOwnProperty.call(ESTADOS, info.estado)) return;
-    var publicada = descargaValida(info);
-    // Si dice «publicado» pero el enlace no es de una release oficial, no se ofrece descarga.
-    var estado = info.estado === 'publicado' && !publicada ? 'pruebas' : info.estado;
+    var lista = descargasDe(info);
+    // Si dice «publicado» pero ningún enlace es de una release oficial, no se ofrece descarga.
+    var estado = info.estado === 'publicado' && !lista.length ? 'pruebas' : info.estado;
     var elementos = document.querySelectorAll('[data-os="' + clave + '"]');
     Array.prototype.forEach.call(elementos, function (el) {
       el.setAttribute('data-estado', estado);
       var etiqueta = el.querySelector('[data-estado-texto]');
       if (etiqueta) etiqueta.textContent = ESTADOS[estado];
     });
-    if (!publicada) return;
+    if (estado !== 'publicado') return;
 
     var fila = document.querySelector('.platform[data-os="' + clave + '"]');
     if (!fila) return;
     Array.prototype.forEach.call(fila.querySelectorAll('[data-pendiente]'), function (el) { el.hidden = true; });
 
-    var archivo = typeof info.archivo === 'string' && info.archivo ? info.archivo : 'el instalador';
     var accion = fila.querySelector('[data-accion]');
     if (accion) {
       accion.textContent = '';
-      var enlace = texto('a', 'Descargar ' + archivo, 'button');
-      enlace.href = info.url;
-      accion.appendChild(enlace);
+      lista.forEach(function (d, i) {
+        var nombre = cadena(d.archivo) || 'el archivo';
+        var rotulo = cadena(d.etiqueta) || ((i === 0 ? 'Descargar ' : '') + nombre);
+        var enlace = texto('a', rotulo, i === 0 ? 'button' : 'text-link alt-download');
+        enlace.title = nombre;
+        enlace.href = d.url;
+        accion.appendChild(enlace);
+      });
     }
 
     var meta = fila.querySelector('[data-descarga]');
     if (meta) {
       meta.textContent = '';
-      var partes = [];
-      if (typeof info.version === 'string' && info.version) partes.push('Versión ' + info.version);
-      if (typeof info.tamano === 'string' && info.tamano) partes.push(info.tamano);
-      if (partes.length) meta.appendChild(texto('p', partes.join(', ') + '.'));
-      if (typeof info.sha256 === 'string' && SHA256.test(info.sha256)) {
-        meta.appendChild(texto('p', 'Comprueba el SHA-256 antes de ejecutarlo:'));
-        meta.appendChild(texto('code', info.sha256.toLowerCase()));
-      }
+      var v = cadena(info.version) || cadena(version);
+      if (v) meta.appendChild(texto('p', 'Versión ' + v + '.'));
+      lista.forEach(function (d) {
+        var linea = cadena(d.archivo) || 'Archivo';
+        if (cadena(d.tamano)) linea += ', ' + d.tamano;
+        meta.appendChild(texto('p', linea + '. SHA-256:', 'download-file'));
+        if (typeof d.sha256 === 'string' && SHA256.test(d.sha256)) {
+          meta.appendChild(texto('code', d.sha256.toLowerCase()));
+        } else {
+          meta.appendChild(texto('p', 'Consulta el archivo SHA256SUMS de la release.'));
+        }
+      });
       meta.hidden = !meta.childNodes.length;
     }
   }
@@ -162,10 +183,14 @@
       if (nota) nota.textContent = 'MACE es una aplicación de escritorio. Abre esta página en tu PC para descargarla.';
       return;
     }
-    var info = datos && sistema ? datos.plataformas[sistema] : null;
-    if (cta && descargaValida(info)) {
+    if (sistema === 'otro') {
+      if (nota) nota.textContent = 'MACE está disponible para Windows y Linux.';
+      return;
+    }
+    var info = datos && datos.plataformas ? datos.plataformas[sistema] : null;
+    if (cta && publicada(info)) {
       cta.textContent = 'Descargar para ' + NOMBRES[sistema];
-      cta.href = info.url;
+      cta.href = descargasDe(info)[0].url;
       if (nota) nota.textContent = 'También puedes ver todas las opciones en Descargas.';
     }
   }
@@ -179,7 +204,7 @@
           actualizarPortada(null, sistema);
           return;
         }
-        PLATAFORMAS.forEach(function (clave) { aplicarPlataforma(clave, datos.plataformas[clave]); });
+        PLATAFORMAS.forEach(function (clave) { aplicarPlataforma(clave, datos.plataformas[clave], datos.version); });
         actualizarPortada(datos, sistema);
       })
       .catch(function () { actualizarPortada(null, sistema); });
