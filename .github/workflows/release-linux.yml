@@ -36,7 +36,8 @@ jobs:
   linux:
     needs: ci
     if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
-    runs-on: ubuntu-24.04
+    # Ubuntu 22.04 (glibc 2.35): lo compilado aqui funciona en Ubuntu 22.04, Mint 21, Debian 12 y posteriores.
+    runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
       TAG: ${{ github.ref_name }}
