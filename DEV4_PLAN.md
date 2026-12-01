@@ -9,7 +9,7 @@ La guía del equipo asigna a Dev 4 `app/src/main/java/com/mace/presentation/**`,
 ## 0. Congelar la base de pruebas
 
 1. Registrar en un checkpoint local el estado integrado de Dev 3 antes de editar la interfaz (sin llevarlo a `main`). Conservar el hash de DLL, resultado de Maven y la imagen de Windows actual.
-2. Abrir `MACE.exe` y `MACE-Preview.exe` como referencia visual. Guardar una lista corta de los datos que muestra cada pantalla y confirmar la prueba manual ya realizada: cierre con confirmación, cancelación sin cierre y refresco de la tabla.
+2. Abrir `MACE.exe` y el modo simulado (`mvn javafx:run -Ppreview`) como referencia visual. Guardar una lista corta de los datos que muestra cada pantalla y confirmar la prueba manual ya realizada: cierre con confirmación, cancelación sin cierre y refresco de la tabla.
 3. Mantener la prueba de integración V2 y las pruebas del botón como control de regresión en cada etapa. No copiar archivos de la entrega ZIP sobre el árbol de trabajo una segunda vez.
 
 **Salida:** base recuperable y criterios de comparación para la nueva UI.
@@ -75,7 +75,7 @@ La guía del equipo asigna a Dev 4 `app/src/main/java/com/mace/presentation/**`,
 ## 6. Validar escenarios simulados y dispositivos reales
 
 1. Usar `mvn javafx:run -Ppreview -Dmace.mock.scenario=<NOMBRE>` para revisar `NORMAL`, `CPU_NO_TEMPERATURE`, `AMD_NO_POWER`, `ACCESS_DENIED`, `IGPU_NO_FAN`, `DUAL_GPU`, `GPU_INACTIVE`, `GPU_NO_SENSOR`, `WARMING_UP`, `THERMAL_WARNING`, `THERMAL_CRITICAL`, `NO_GPU` y `BLACKBOX_GAP`. Los procesos mock ya incluyen colgado, sin ventana, corta vida, protegido, acceso denegado y PID reutilizado. No hay necesidad inicial de nuevos mocks.
-2. Ejecutar `mvn clean test` sin DLL y con `MACE_NATIVE_LIB` apuntando al paquete verificado. Hacer una prueba de arranque de `MACE-Preview.exe`, luego de `MACE.exe` elevado. En el equipo actual comparar CPU/Radeon con `test_mace.exe`; solicitar pruebas físicas Intel/NVIDIA e iGPU de portátil cuando haya equipos disponibles.
+2. Ejecutar `mvn clean test` sin DLL y con `MACE_NATIVE_LIB` apuntando al paquete verificado. Hacer una prueba de arranque del modo simulado (`mvn javafx:run -Ppreview`), luego de `MACE.exe` elevado. En el equipo actual comparar CPU/Radeon con `test_mace.exe`; solicitar pruebas físicas Intel/NVIDIA e iGPU de portátil cuando haya equipos disponibles.
 3. Regenerar `packaging/dist/MACE/` y comprobar SHA-256, manifiestos (`requireAdministrator`/`asInvoker`), cierre del HUD, persistencia de caja negra y botón de procesos. Registrar las limitaciones reales de cada proveedor en la entrega; no presentar `NO_PROVIDER` como un cero ni prometer consumo eléctrico total.
 
 **Criterio de finalización:** dashboard y HUD muestran el mismo ciclo de datos; todas las GPU detectadas tienen tarjeta propia; los motivos de N/D y las alertas son correctos; historial y huecos son visibles; búsqueda y finalización manual siguen funcionando; las pruebas pasan y el paquete de Windows arranca en modo real y simulado.

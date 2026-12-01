@@ -28,7 +28,7 @@ function Assert-ManualImage {
         if ((Get-FileHash -LiteralPath (Join-Path (Split-Path -Parent $script:ManualImage) $relative) -Algorithm SHA256).Hash -ne $hash) { throw 'IMAGE_CHANGED' }
     }
 }
-function New-ManualInfo([ValidateSet('Image','Java','Preview')][string]$Kind) {
+function New-ManualInfo([ValidateSet('Image','Java')][string]$Kind) {
     $info=[Diagnostics.ProcessStartInfo]::new()
     $info.UseShellExecute=$false
     $info.CreateNoWindow=$true # GUI stays visible. No RunAs, lowering token or launcher edits.
@@ -37,7 +37,6 @@ function New-ManualInfo([ValidateSet('Image','Java','Preview')][string]$Kind) {
     foreach ($key in @($info.EnvironmentVariables.Keys)) { if ([string]$key -like 'MACE_*') { $info.EnvironmentVariables.Remove([string]$key) } }
     foreach ($key in @('JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS')) { $info.EnvironmentVariables.Remove($key) }
     if ($Kind -eq 'Image') { $info.FileName=Join-Path $script:ManualImage 'MACE.exe' }
-    elseif ($Kind -eq 'Preview') { $info.FileName=Join-Path $script:ManualImage 'MACE-Preview.exe' }
     else {
         # Real native production Java, copied pins from immutable image CFG. Not MACE.exe.
         $info.FileName=Join-Path $script:ManualImage 'runtime\bin\java.exe'
@@ -54,7 +53,7 @@ function New-ManualInfo([ValidateSet('Image','Java','Preview')][string]$Kind) {
     }
     return $info
 }
-function Start-ManualActor([ValidateSet('Image','Java','Preview')][string]$Kind,[string]$Log) {
+function Start-ManualActor([ValidateSet('Image','Java')][string]$Kind,[string]$Log) {
     $info=New-ManualInfo $Kind
     $capture=New-ImageOutputSummary
     $process=[Diagnostics.Process]::Start($info)
@@ -66,8 +65,8 @@ function Start-ManualActor([ValidateSet('Image','Java','Preview')][string]$Kind,
     $actor.NativeLibrary=Join-Path $script:ManualImage 'app\mace_native.dll'
     $actor.Helper=Join-Path $script:ManualImage 'app\lhm\Mace.Lhm.Helper.exe'
     $actor.Blackbox=Join-Path $env:LOCALAPPDATA 'MACE\blackbox'
-    $actor.Simulated=$Kind -eq 'Preview'
-    if ($actor.Simulated) { $actor.Blackbox=Join-Path $actor.Blackbox 'simulated' }
+    # La imagen ya no trae MACE-Preview.exe (issue #29): todo actor es real.
+    $actor.Simulated=$false
     [Mace.PackagingTests.Manual52]::Log($Log,"kind=START actor=$Kind root_pid=$($actor.RootId)")
     return $actor
 }

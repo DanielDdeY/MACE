@@ -4,7 +4,7 @@ El repositorio conserva informes, scripts y pruebas. El producto solo recibe:
 
 | Destino en app-image | Contenido |
 |---|---|
-| MACE.exe y MACE-Preview.exe | Launchers generados; el principal pide elevación |
+| MACE.exe | Único launcher generado; pide elevación. La vista con datos simulados no se distribuye (issue #29) |
 | runtime/ | Java/JavaFX generados por jlink, incluidos sus avisos legales |
 | app/*.jar | Aplicación actual y dependencias Maven de alcance runtime |
 | app/mace_native.dll | DLL verificada por SHA-256 y ABI, de la revisión actual |
@@ -54,8 +54,8 @@ tamaños, hashes, verificaciones y límites de cobertura. La imagen se genera
 en dist/MACE y sus hashes en dist/MACE-SHA256SUMS.txt, fuera del producto.
 
 La prueba de las cuatro variables ajenas sobre MACE.exe la ejecuta el usuario
-desde una consola ya administradora, con MACE/Preview y ejecuciones desde
-fuentes cerradas manualmente:
+desde una consola ya administradora, con MACE y ejecuciones desde fuentes
+cerradas manualmente:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\tests\test-image-environment.ps1

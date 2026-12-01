@@ -20,7 +20,7 @@ Describe qué ocurrió y qué esperabas.
 - Versión o commit corto de MACE:
 - Windows y arquitectura:
 - Ejecución normal o administrador:
-- Imagen o fuentes; real o Preview:
+- Instalado o desde el código fuente; datos reales o simulados (`-Ppreview`):
 - Hardware y versiones relevantes:
 
 ## Comprobaciones
