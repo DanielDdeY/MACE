@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only environment check. Does not read sensor values, load NVML or install anything.
+# Read-only environment and sensor-file inventory. No NVML probe or installation.
 set -euo pipefail
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source "$script_dir/demo-common.sh"
@@ -10,7 +10,9 @@ while (( $# )); do
             if (( $# < 2 )); then printf '%s\n' 'Falta carpeta para --java-home.' >&2; exit 2; fi
             jdk=$2; shift 2 ;;
         --help|-h)
-            printf '%s\n' 'Uso: bash linux/preflight.sh [--java-home <JDK>]' 'Solo lectura; salida 0 = requisitos detectados, 2 = falta un requisito.'
+            printf '%s\n' 'Uso: bash linux/preflight.sh [--java-home <JDK>]' \
+                'Solo lectura: entorno y archivos de sensores. No compila ni carga NVML.' \
+                'Salida 0 = requisitos detectados, 2 = falta un requisito; no acredita lecturas fisicas.'
             exit 0 ;;
         *) printf '%s\n' 'Opcion desconocida; usa --help.' >&2; exit 2 ;;
     esac
@@ -61,9 +63,14 @@ else
     printf 'OPTIONAL nvml_found=%s opengl_found=%s\n' \
         "$([[ "$libraries" == *libnvidia-ml.so.1* ]] && echo 1 || echo 0)" \
         "$([[ "$libraries" == *libGL.so.1* ]] && echo 1 || echo 0)"
+    if [[ "$libraries" != *libnvidia-ml.so.1* ]]; then
+        printf '%s\n' 'NVML NO_VERIFICADO: revisar controlador ya instalado; no hay un comando universal de instalacion seguro.' \
+            'CONSULTA_MANUAL_NO_EJECUTADA: ldconfig -p | grep -F libnvidia-ml.so.1'
+    fi
 fi
+if ! bash "$script_dir/sensors-info.sh"; then failed=1; fi
 if (( failed )); then
     printf '%s\n' 'PREFLIGHT NO_VERIFICADO: hay requisitos pendientes; no se instalo ni cambio nada.'
     exit 2
 fi
-printf '%s\n' 'PREFLIGHT PASS environment_only=1 gui_tested=0 sensors_tested=0 system_changes=0'
+printf '%s\n' 'PREFLIGHT PASS environment_and_sensor_files=1 gui_tested=0 measured_values_verified=0 nvml_functions_probed=0 system_changes=0'

@@ -1,11 +1,14 @@
-# MACE Linux demo — Paso 2: sensores reales y respaldo Preview
+# MACE Linux demo — sensores reales y preparación de la demo
 
 **Real por defecto; Preview siempre explícito.** Lee CPU/RAM mediante `/proc`,
 temperatura por hwmon y NVIDIA por NVML del driver instalado. Potencia CPU por
 RAPL es opcional y depende de permisos. No usa DLL Windows, LHM, helper .NET ni
 PawnIO, no instala drivers y no exige administrador para abrir la interfaz.
-El usuario confirmó que el Preview del Paso 1 abrió y cerró correctamente;
-los sensores físicos nuevos siguen pendientes de su comprobación en Mint.
+El usuario confirmó apertura/cierre de Preview y una primera prueba satisfactoria
+del Paso 2: resultado esperado, UI con datos CPU/NVIDIA e Intel integrada N/D.
+La preparación de diez minutos, guion de cinco minutos, Plan B y prueba de humo
+de dos minutos están en [GUIA-DEMO.md](GUIA-DEMO.md). El cierre tras esos 120 s
+todavía no se ha confirmado.
 
 ## 1. Llevar las fuentes a Mint
 
@@ -79,10 +82,13 @@ bash linux/preflight.sh --java-home "$DEMO_JDK"
 ```
 
 Si usas un JDK existente, sustituye el valor de `DEMO_JDK` por su carpeta.
-El preflight solo consulta plataforma, JDK/javac, Maven, sesión y bibliotecas
-GTK/X11. No instala, cambia permisos, abre la UI ni mide sensores. Resultado
-esperado: `PREFLIGHT PASS ... gui_tested=0 sensors_tested=0`, código **0**.
-Código **2** significa requisito pendiente, no una medición física fallida.
+El preflight consulta plataforma, JDK/javac, Maven, sesión y bibliotecas GTK/X11,
+y llama al inventario de archivos /proc, hwmon, PCI y permisos RAPL. No instala,
+cambia permisos, abre la UI, compila, carga NVML ni mide valores de sensores.
+Resultado esperado: `PREFLIGHT PASS ... measured_values_verified=0 ...`, código **0**.
+Código **2** significa requisito obligatorio pendiente o no verificable para el
+modo real; no demuestra ausencia de todo el hardware. Bibliotecas/PCI presentes
+no acreditan todas las funciones NVML ni que una muestra sea válida.
 
 Después, compilación y comprobación de archivos/sensores **simulados** sin ventana:
 
@@ -157,9 +163,12 @@ bash linux/sensors-info.sh
 ```
 
 El script **solo imprime** propuestas `sudo chmod a+r -- <energy_uj>` y su
-restauración al modo original para zonas RAPL package detectadas. No ejecuta
-sudo ni chmod. Si decides aplicar una propuesta, **a+r permite leer energía
-a todos los usuarios locales y puede facilitar inferencias de actividad**.
+restauración al modo original para zonas RAPL package detectadas. Si no hay
+proveedor CPU hwmon y reconoce Intel/AMD, puede mostrar una propuesta de
+`sudo modprobe coretemp` o `sudo modprobe k10temp`; el usuario decide antes de
+aplicar cambios. No ejecuta sudo, modprobe ni chmod. Si decides aplicar una
+propuesta, **a+r permite leer energía a todos los usuarios locales y puede
+facilitar inferencias de actividad**.
 Restaura el modo original al terminar; normalmente el permiso se recrea al
 reiniciar o recargar el driver, pero no se ha comprobado en esta laptop.
 No cambies directorios, todos los archivos de sysfs ni permisos permanentemente.
@@ -192,7 +201,9 @@ añade `--software`. No hay cambio automático de real a Preview ante un error.
 | `bad interpreter` o permisos del `.sh` | Invocar con `bash linux/run-demo.sh`; los scripts deben conservar finales LF |
 
 No hay `.deb`, AppImage, instalador, redistribución de NVIDIA o firma de la demo.
-El usuario confirmó apertura/cierre de Preview del Paso 1. Las lecturas físicas,
-la UI real, el HUD con datos reales, RAPL y NVML 470 permanecen **NO VERIFICADOS**
-hasta sus resultados del Paso 2. No se presume qué JDK o renderizador utilizó.
+El usuario confirmó apertura/cierre de Preview y el resultado esperado de la
+primera prueba del Paso 2, con datos CPU/NVIDIA en la UI e Intel N/D. Siguen
+**NO VERIFICADOS** el preflight ampliado del Paso 3 en Mint, la observación de
+120 s y cierre real, HUD, casos excepcionales y permisos/restauración RAPL.
+No se presume qué JDK o renderizador utilizó ni estados exactos no proporcionados.
 La situación legal/SignPath de Windows no cambia con esta demo.
