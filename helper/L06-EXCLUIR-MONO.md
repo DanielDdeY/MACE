@@ -42,8 +42,8 @@ helper (1.1.1), la DLL (1.5.0), el ABI (1.5) ni el protocolo (2).
 |---|---|
 | El parche se aplica limpio sobre `main` | VERIFICADO |
 | El control nuevo rechaza los tres archivos de Mono y acepta el resto (prueba local con nombres de ejemplo) | VERIFICADO |
-| Restauración con lock, compilación del helper y pruebas .NET y Java con la DLL ligada al helper nuevo | Lo comprueba el CI del PR (este equipo no tiene el SDK .NET 10.0.401) |
-| El instalador nuevo no trae Mono | NO VERIFICADO: requiere una construcción del instalador |
+| Restauración con lock, compilación del helper y pruebas .NET y Java con la DLL ligada al helper nuevo | VERIFICADO (CI del PR #53, run 46568157545: los tres trabajos en verde, 389 pruebas Java sin fallos) |
+| El instalador nuevo no trae Mono | NO VERIFICADO: el registro del CI no lista los archivos del helper; lo comprueba `verify-runtime.ps1` en la próxima construcción del instalador |
 | Lecturas en un equipo real Intel o NVIDIA sin Mono (la condición de Daniel) | NO VERIFICADO: prueba física pendiente |
 
 ## Siguiente paso
