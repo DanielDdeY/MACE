@@ -4,40 +4,40 @@
   "version": "1.1.1",
   "plataformas": {
     "windows": {
-      "estado": "pruebas",
+      "estado": "publicado",
       "descargas": [
         {
           "archivo": "MACE-Setup.exe",
           "etiqueta": "Descargar el instalador",
-          "url": null,
-          "sha256": null,
-          "tamano": null
+          "url": "https://github.com/DanielDdeY/MACE/releases/download/v1.1.1/MACE-Setup.exe",
+          "sha256": "8f49b3248181cc2e9a1f1774b5bcffb688756f5e1cf8090b939e3a2b2b5daf8b",
+          "tamano": "69 MiB"
         },
         {
           "archivo": "MACE-portable.zip",
           "etiqueta": "Versión portable (.zip)",
-          "url": null,
-          "sha256": null,
-          "tamano": null
+          "url": "https://github.com/DanielDdeY/MACE/releases/download/v1.1.1/MACE-portable.zip",
+          "sha256": "bfb8dad6f9bca4da0c81e83ffa2ab65dd5d0ab51f1d18a09bb69551c4470eefa",
+          "tamano": "82 MiB"
         }
       ]
     },
     "linux": {
-      "estado": "pruebas",
+      "estado": "publicado",
       "descargas": [
         {
           "archivo": "mace_1.1.1_amd64.deb",
           "etiqueta": "Descargar el .deb",
-          "url": null,
-          "sha256": null,
-          "tamano": null
+          "url": "https://github.com/DanielDdeY/MACE/releases/download/v1.1.1/mace_1.1.1_amd64.deb",
+          "sha256": "eefbe1b87c84baace612cda40063eef9e69cef28c10b5b72741f372d40e32af8",
+          "tamano": "30 MiB"
         },
         {
           "archivo": "MACE-1.1.1-linux-x64.tar.gz",
           "etiqueta": "Versión portable (.tar.gz)",
-          "url": null,
-          "sha256": null,
-          "tamano": null
+          "url": "https://github.com/DanielDdeY/MACE/releases/download/v1.1.1/MACE-1.1.1-linux-x64.tar.gz",
+          "sha256": "334f66655128790060aaf803dea2997f634e5af4c9b9c3f216aea047dbd021ae",
+          "tamano": "38 MiB"
         }
       ]
     }

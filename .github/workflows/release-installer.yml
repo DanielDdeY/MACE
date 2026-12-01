@@ -139,14 +139,38 @@ jobs:
           $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
           $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
           $bitmap.Save((Join-Path (Get-Location) 'packaging\dist\captura-windows.png'))
-          $windows = @(Get-Process | Where-Object { $_.MainWindowTitle -like 'MACE*' } |
-            ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" })
+          # MainWindowTitle da una sola ventana por proceso y a veces es la del Micro-HUD: se
+          # listan todas las ventanas visibles de nivel superior.
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          using System.Text;
+          public static class VentanasVisibles {
+              delegate bool EnumProc(IntPtr ventana, IntPtr dato);
+              [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr dato);
+              [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr ventana);
+              [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr ventana, StringBuilder texto, int largo);
+              public static List<string> Titulos() {
+                  var titulos = new List<string>();
+                  EnumWindows((ventana, dato) => {
+                      if (IsWindowVisible(ventana)) {
+                          var texto = new StringBuilder(512);
+                          if (GetWindowText(ventana, texto, texto.Capacity) > 0) titulos.Add(texto.ToString());
+                      }
+                      return true;
+                  }, IntPtr.Zero);
+                  return titulos;
+              }
+          }
+          '@
+          $windows = @([VentanasVisibles]::Titulos() | Where-Object { $_ -like 'MACE*' })
           "Ventanas: $($windows -join ' | ')"
           $alive = -not $launcher.HasExited
           taskkill /PID $launcher.Id /T /F | Out-Null
           if (-not $alive) { Write-Error 'MACE.exe se cerro antes de tiempo.'; exit 1 }
           if ($windows -match 'no disponible') { Write-Error 'MACE mostro el aviso de biblioteca nativa no disponible.'; exit 1 }
-          if (-not ($windows -match ': MACE$')) { Write-Error 'No aparecio la ventana principal de MACE.'; exit 1 }
+          if ($windows -notcontains 'MACE') { Write-Error 'No aparecio la ventana principal de MACE.'; exit 1 }
 
       - name: Guardar la captura de la ventana
         if: always()
