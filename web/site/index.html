@@ -52,13 +52,13 @@
           <div class="readout" aria-labelledby="readout-title">
             <p class="readout-title" id="readout-title">Estado de las descargas</p>
             <dl class="readout-list">
-              <div class="readout-row" data-os="windows" data-estado="publicado">
+              <div class="readout-row" data-os="windows" data-estado="pruebas">
                 <dt>Windows 10 y 11 <span class="you-tag" hidden>tu sistema</span></dt>
-                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>Publicado</span></dd>
+                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>En pruebas</span></dd>
               </div>
-              <div class="readout-row" data-os="linux" data-estado="publicado">
+              <div class="readout-row" data-os="linux" data-estado="pruebas">
                 <dt>Linux x86_64 <span class="you-tag" hidden>tu sistema</span></dt>
-                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>Publicado</span></dd>
+                <dd><span class="lamp" aria-hidden="true"></span><span data-estado-texto>En pruebas</span></dd>
               </div>
             </dl>
             <p class="readout-note" id="readout-note">Los archivos se descargan de las releases del repositorio en GitHub.</p>
@@ -96,40 +96,40 @@
           </div>
 
           <ul class="platforms">
-            <li class="platform" data-os="windows" data-estado="publicado">
+            <li class="platform" data-os="windows" data-estado="pruebas">
               <div class="platform-name">
                 <h3>Windows 10 y 11</h3>
                 <p>64 bits</p>
                 <span class="you-tag" hidden>Tu sistema</span>
               </div>
               <div class="platform-info">
-                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>Publicado</span></span></p>
+                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>En pruebas</span><span class="state-extra" data-pendiente>, aún no publicado</span></span></p>
                 <p>MACE-Setup.exe instala MACE y, si lo aceptas, el controlador PawnIO para la temperatura y la potencia de la CPU. MACE-portable.zip funciona sin instalar.</p>
                 <div class="download-meta" data-descarga hidden></div>
               </div>
               <div class="platform-action" data-accion>
-                <a class="button" href="https://github.com/DanielDdeY/MACE/releases/tag/v1.1.1">Ver la versión 1.1.1</a>
+                <span class="button button-off" aria-disabled="true">Aún no disponible</span>
               </div>
             </li>
-            <li class="platform" data-os="linux" data-estado="publicado">
+            <li class="platform" data-os="linux" data-estado="pruebas">
               <div class="platform-name">
                 <h3>Linux</h3>
                 <p>x86_64: Ubuntu, Debian y Linux Mint</p>
                 <span class="you-tag" hidden>Tu sistema</span>
               </div>
               <div class="platform-info">
-                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>Publicado</span></span></p>
+                <p class="state"><span class="lamp" aria-hidden="true"></span><span><span data-estado-texto>En pruebas</span><span class="state-extra" data-pendiente>, aún no publicado</span></span></p>
                 <p>Paquete .deb para Ubuntu, Debian y Linux Mint, y carpeta portable .tar.gz para otras distribuciones. Lee CPU, RAM y temperaturas del sistema, y las GPU NVIDIA con su controlador. La lista de procesos es solo de consulta.</p>
                 <div class="download-meta" data-descarga hidden></div>
               </div>
               <div class="platform-action" data-accion>
-                <a class="button" href="https://github.com/DanielDdeY/MACE/releases/tag/v1.1.1">Ver la versión 1.1.1</a>
+                <span class="button button-off" aria-disabled="true">Aún no disponible</span>
               </div>
             </li>
           </ul>
 
-          <p class="measure">La versión 1.1.1 se compiló en GitHub Actions desde el tag v1.1.1. Antes de abrir un archivo, compara su SHA-256 con el que aparece aquí o en la release.</p>
-          <p class="measure">Las releases v1.0.0, v1.1.0-rc3 y v1.1.0 son anteriores a LHM y siguen en borrador: no son base de esta versión.</p>
+          <p class="measure">Las releases v1.0.0, v1.1.0-rc3 y v1.1.0 son anteriores a LHM y no son base validada de la distribución nueva; el mantenedor las pasó a borrador.</p>
+          <p class="measure">Este sitio no selecciona automáticamente una versión histórica como nueva candidata ni ofrece un instalador nuevo como si ya estuviera validado.</p>
           <p class="links"><a href="https://github.com/DanielDdeY/MACE/releases">Consultar el historial en GitHub</a> <a href="https://github.com/DanielDdeY/MACE">Ver el código fuente</a></p>
         </div>
       </div>
