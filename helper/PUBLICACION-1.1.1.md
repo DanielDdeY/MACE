@@ -67,7 +67,8 @@ VERIFICADO:
 - Arreglo del paso de ventana:
   - El script del paso, extraído tal como lo deja YAML, no tiene errores de sintaxis de PowerShell.
   - Su parte C# compila y enumera ventanas en un Windows 11 local.
-  - Run en un runner real: PENDIENTE de completar en este informe.
+  - Run manual 46754132673 en un runner real: el paso listó «Ventanas: MACE Micro-HUD | MACE» y
+    terminó en success, sin el falso fallo.
 
 NO VERIFICADO:
 
@@ -76,3 +77,30 @@ NO VERIFICADO:
 - La web en un navegador real después del despliegue. Se comprobó con `curl` y con las reglas de
   `app.js` ejecutadas en Node.
 - Revisión legal formal (L01 a L10) y firma de código (SignPath): siguen abiertas.
+
+## Retiro (2026-12-07)
+
+Después de la exposición final y la nota del curso, ALI-SKAN pidió retirar la publicación para no
+seguir distribuyendo binarios con la revisión legal abierta.
+
+- La release `v1.1.1` pasó a borrador con `gh release edit --draft`. Conserva sus ocho archivos y el
+  tag, igual que las releases anteriores.
+- En Railway se quitó el despliegue del servicio `web` con `railway down`. El proyecto `MACE web`
+  sigue existiendo, sin despliegue activo.
+- En el repositorio se revirtió `releases.json` y el texto fijo de `index.html` (vuelven a «En
+  pruebas»). `docs/index.html` deja de redirigir a Railway y el README dice que no hay descargas.
+
+VERIFICADO:
+
+- La API dice `draft=true` para `v1.1.1`, y `releases/latest` responde 404.
+- Las URL `releases/download/v1.1.1/MACE-Setup.exe` y `.../mace_1.1.1_amd64.deb` responden 404, y
+  la página pública del tag no muestra los archivos.
+- `https://web-production-97ad0842.up.railway.app` responde 404 «Application not found».
+- Los artefactos de Actions que no han vencido son informes de pruebas y capturas de pantalla. Los
+  artefactos con binarios de prueba ya vencieron.
+
+NO VERIFICADO / PENDIENTE:
+
+- La variable `MACE_PUBLICAR_RELEASES` sigue en `true`. Solo el mantenedor puede borrarla. Mientras
+  exista, un tag `v*` nuevo vuelve a publicar.
+- Las copias que alguien haya descargado entre el 01/12 y el 07/12 no se pueden recuperar.
