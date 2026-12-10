@@ -1,0 +1,184 @@
+diff --git a/app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java b/app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java
+--- a/app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java
++++ b/app/src/main/java/com/mace/infrastructure/diagnostics/HardwareReport.java
+@@ -11,8 +11,12 @@
+ 
+ import java.io.IOException;
+ import java.nio.charset.StandardCharsets;
++import java.nio.ByteBuffer;
++import java.nio.channels.FileChannel;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
++import java.nio.file.StandardOpenOption;
++import java.util.UUID;
+ import java.time.Instant;
+ import java.time.ZoneOffset;
+ import java.time.format.DateTimeFormatter;
+@@ -23,15 +27,15 @@
+ 
+ /**
+  * Informe de compatibilidad física para registrar, en cada equipo del grupo, qué detecta MACE y el
+- * estado de cada métrica (proveedor, ámbito, valor o motivo de ausencia). Solo lee: no inicializa
+- * nada más que la telemetría y no toca procesos.
++ * estado de cada métrica (proveedor, ámbito, valor o motivo de ausencia). Consulta telemetría y
++ * CIM mediante un proceso hijo y escribe un informe saneado. Uso solo desde fuentes autorizado.
+  *
+  * <pre>
+  * java --enable-native-access=ALL-UNNAMED -cp app\target\mace-app-1.0.0-SNAPSHOT.jar ^
+  *      com.mace.infrastructure.diagnostics.HardwareReport [ruta\mace_native.dll] [salida.md]
+  * </pre>
+  *
+- * <p>Sin argumento de DLL se usa {@code MACE_NATIVE_LIB} / {@code -Dmace.native.lib}. Se toman
++ * <p>Producción exige los parámetros JVM de ruta y hash; un argumento de aplicación no los sustituye. Se toman
+  * tres muestras separadas un segundo para que las métricas diferenciales dejen de calentar.</p>
+  */
+ public final class HardwareReport {
+@@ -70,7 +74,7 @@
+             adapters = args.length >= 1 ? InfrastructureAdapters.nativeFrom(Path.of(args[0]))
+                     : InfrastructureAdapters.nativeOrThrow();
+         } catch (NativeLibraryException e) {
+-            System.err.println("No se pudo cargar la DLL: " + e.getMessage());
++            System.err.println("No se pudo verificar o cargar el componente nativo.");
+             System.exit(2);
+             return;
+         }
+@@ -84,7 +88,7 @@
+             }
+             ProcessInventory inventory = adapters.processes().enumerateProcesses();
+             SystemInfo info = new SystemInfo(
+-                    System.getenv().getOrDefault("COMPUTERNAME", "N/D"),
++                    "", // No recoger el nombre del equipo; conservar el campo solo por compatibilidad.
+                     windowsQuery("(Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version })"),
+                     windowsQuery("(Get-CimInstance Win32_Processor | Select-Object -First 1).Name"),
+                     windowsLines("Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name + ' · controlador ' + $_.DriverVersion }"),
+@@ -92,10 +96,36 @@
+                     adapters.nativeLibrarySha256().orElse(""));
+             String report = render(info, snapshot, inventory, Instant.now());
+             Path output = args.length == 2 ? Path.of(args[1])
+-                    : Path.of("mace-reporte-" + info.computer().replaceAll("[^A-Za-z0-9_-]", "_") + ".md");
+-            // Solo la ruta: la consola de Windows puede no mostrar bien el UTF-8 del informe.
+-            Files.writeString(output, report, StandardCharsets.UTF_8);
+-            System.out.println("Informe guardado en " + output.toAbsolutePath());
++                    : Path.of("mace-reporte-" + UUID.randomUUID() + ".md");
++            if (output.isAbsolute() || output.getNameCount() != 1
++                    || !output.toString().matches("[A-Za-z0-9_-][A-Za-z0-9._-]{0,100}\\.md")) {
++                System.err.println("Usa un nombre de archivo Markdown relativo al directorio actual.");
++                return;
++            }
++            try {
++                writeReportWithoutReplacement(output, report);
++                System.out.println("Informe guardado en ./" + output.getFileName());
++            } catch (IOException | UnsupportedOperationException e) {
++                System.err.println("No se pudo publicar el informe; no se reemplazan archivos existentes.");
++            }
++        }
++    }
++
++    /** Publicación por enlace físico: contenido completo, mismo directorio y sin reemplazo.
++     * No hay fallback que escriba directamente el destino ni que lo sobrescriba.
++     */
++    static void writeReportWithoutReplacement(Path output, String report) throws IOException {
++        Path temporary = Files.createTempFile(Path.of("."), ".mace-reporte-", ".tmp");
++        try {
++            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE,
++                    StandardOpenOption.TRUNCATE_EXISTING)) {
++                ByteBuffer data = StandardCharsets.UTF_8.encode(report);
++                while (data.hasRemaining()) channel.write(data);
++                channel.force(true);
++            }
++            Files.createLink(output, temporary); // Falla si el destino ya existe.
++        } finally {
++            Files.deleteIfExists(temporary); // Solo nuestro temporal.
+         }
+     }
+ 
+@@ -108,14 +138,14 @@
+         out.append("# MACE · Informe de compatibilidad de hardware\n\n");
+         out.append("| Dato | Valor |\n|---|---|\n");
+         row(out, "Fecha", STAMP.format(now));
+-        row(out, "Equipo", info.computer());
+         row(out, "Windows", info.windows());
+         row(out, "CPU (Windows)", info.cpuModel());
+         for (String gpu : info.gpuDrivers()) {
+             row(out, "GPU (Windows)", gpu);
+         }
+         row(out, "Origen de datos", info.source());
+-        row(out, "SHA-256 de la DLL", info.dllSha256().isBlank() ? "N/D" : info.dllSha256());
++        row(out, "SHA-256 de la DLL (prefijo)", info.dllSha256().matches("(?i)[0-9a-f]{64}")
++                ? info.dllSha256().substring(0, 12) : "N/D");
+         row(out, "Java", System.getProperty("java.version", "N/D"));
+ 
+         CpuReading cpu = snapshot.cpu();
+diff --git a/app/lib/README.txt b/app/lib/README.txt
+--- a/app/lib/README.txt
++++ b/app/lib/README.txt
+@@ -1,19 +1,33 @@
+-> El documento anterior íntegro se conserva en [el histórico](../../docs/historico/native/pre1D-app__lib__README.txt). Corresponde al respaldo `1b62000`.
++> El documento anterior íntegro se conserva en [el histórico](../../docs/historico/native/pre1D-app__lib__README.txt).
+ 
+ Dependencias nativas de MACE
+ 
+-No versionar DLL compiladas. Compilar la revisión actual y configurar
+-MACE_NATIVE_LIB y MACE_NATIVE_SHA256 durante desarrollo. Los sensores requieren
+-el helper publicado; en la imagen está en app/lhm junto a mace_native.dll.
+-No copiar una DLL antigua de esta carpeta. Consultar packaging/README.md.
++No versionar DLL compiladas ni reutilizar una DLL antigua. El helper publicado
++debe acompañar a la DLL según packaging/README.md. Producción ignora anulaciones
++MACE_* y exige las propiedades JVM fijadas por el launcher.
+ 
+-Informe de compatibilidad de cada equipo (pedido por la guia de integracion):
++Diagnóstico de hardware — PROPUESTA, NO EJECUTAR SIN APROBACIÓN
+ 
+-    cd app
+-    mvn -q -DskipTests package
+-    java --enable-native-access=ALL-UNNAMED -cp target\mace-app-1.0.0-SNAPSHOT.jar ^
+-         com.mace.infrastructure.diagnostics.HardwareReport C:\ruta\al\paquete\bin\mace_native.dll
++HardwareReport es una herramienta desde fuentes y debe quedar fuera del JAR
++distribuido. Esta receta propuesta no ha sido ejecutada ni acredita sensores.
++Solo sería válida después de aprobar/aplicar el saneamiento y revisar sus tests.
++Necesita el JDK/dependencias aprobados; Maven debe tener su caché preparado.
++No utilizar el instalador de PawnIO ni cambiar servicios con esta receta.
+ 
+-Genera mace-reporte-<EQUIPO>.md con Windows, modelo de CPU/GPU, version de controlador, SHA-256
+-de la DLL y, para CPU, cada GPU y RAM, el proveedor, el ambito de potencia y el estado/valor de
+-cada metrica. Ejecutarlo tambien como administrador si se quiere comparar.
++Desde app, Windows PowerShell; no se imprime la ruta resuelta ni el hash:
++
++    mvn -DskipTests package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies "-DincludeScope=runtime" "-DoutputDirectory=target/diagnostic-runtime"
++    $Dll=(Resolve-Path '../native/build/MI_BUILD/Release/mace_native.dll').Path
++    $Digest=(Get-FileHash -LiteralPath $Dll -Algorithm SHA256).Hash
++    & java --enable-native-access=ALL-UNNAMED "-Dmace.native.lib=$Dll" "-Dmace.native.sha256=$Digest" -cp 'target/mace-app-1.0.0-SNAPSHOT.jar;target/diagnostic-runtime/*' com.mace.infrastructure.diagnostics.HardwareReport
++
++MI_BUILD es un marcador: elegir la DLL publicada/verificada y su helper junto
++a ella. El hash calculado identifica el archivo seleccionado; no demuestra por
++sí solo su procedencia. El argumento de aplicación con la DLL NO sustituye los
++dos parámetros JVM de integridad. No usar variables de desarrollo para eludirlos.
++
++El informe propuesto usaría nombre aleatorio, sin nombre de equipo en contenido,
++hash abreviado y salida relativa. Publicaría contenido completo sin reemplazar
++archivos, solo en un sistema que admita enlaces físicos; si no, fallaría cerrado.
++No se promete ausencia absoluta de datos sensibles: revisar el informe antes de
++compartirlo. Las métricas no válidas conservan su estado, sin inventar ceros.
+diff --git a/app/src/test/java/com/mace/infrastructure/diagnostics/HardwareReportTest.java b/app/src/test/java/com/mace/infrastructure/diagnostics/HardwareReportTest.java
+--- a/app/src/test/java/com/mace/infrastructure/diagnostics/HardwareReportTest.java
++++ b/app/src/test/java/com/mace/infrastructure/diagnostics/HardwareReportTest.java
+@@ -13,6 +13,7 @@
+ import java.util.List;
+ 
+ import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.junit.jupiter.api.Assertions.assertFalse;
+ 
+ class HardwareReportTest {
+ 
+@@ -32,8 +33,9 @@
+     void registraEquipoProveedorYEstadoDeCadaMetrica() {
+         String report = render(MockScenario.DUAL_GPU);
+ 
+-        assertTrue(report.contains("| Equipo | PC-PRUEBA |"));
+-        assertTrue(report.contains("| SHA-256 de la DLL | ABC123 |"));
++        assertFalse(report.contains("PC-PRUEBA"));
++        assertFalse(report.contains("| Equipo |"));
++        assertTrue(report.contains("| SHA-256 de la DLL (prefijo) | N/D |"));
+         assertTrue(report.contains("### GPU 0 · Intel(R) Iris(R) Xe Graphics"));
+         assertTrue(report.contains("### GPU 1 · NVIDIA GeForce RTX 3060"));
+         assertTrue(report.contains("PCI 8086:9A49"));

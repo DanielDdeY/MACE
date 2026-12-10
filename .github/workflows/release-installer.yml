@@ -1,0 +1,256 @@
+name: Entrega continua - Instalador de Windows
+
+# Construye el instalador de MACE (sin firma) al subir un tag:
+#
+#     git tag v1.1.0-rc1 ; git push origin v1.1.0-rc1   -> pre-release (pruebas)
+#     git tag v1.1.0     ; git push origin v1.1.0       -> version estable
+#
+# Flujo: CI completo (compuerta) -> helper LHM -> DLL de produccion ligada al
+# helper -> app-image verificada (hash, ABI, payload) -> coordinador PawnIO ->
+# instalador Inno (installer/inno/mace.iss) -> Release.
+# Un push a feat/instalador-** ejecuta todo y deja solo el artefacto de prueba.
+#
+# PUBLICACION BLOQUEADA: no se publican releases nuevas con binarios de
+# terceros hasta cerrar la revision legal (ver helper/PENDIENTE-FASE-3B.md).
+# Mientras la variable de repositorio MACE_PUBLICAR_RELEASES no valga 'true'
+# (Settings > Secrets and variables > Actions > Variables), el flujo NO crea ni
+# actualiza GitHub Releases: deja el resultado como artefacto de prueba del run,
+# con retencion corta. Activarla es decision del mantenedor tras esa revision.
+#
+# PawnIO: se incluye el instalador OFICIAL 2.2.0 intacto (hash y firma
+# verificados) en app\prerequisites. MACE no lo ejecuta: instalarlo es
+# opcional y decision del usuario. Sin PawnIO, MACE muestra igualmente
+# uso de CPU, RAM, procesos y GPU NVIDIA/Intel.
+#
+# Tambien se puede lanzar a mano: Actions > este flujo > Run workflow,
+# eligiendo un TAG en "Use workflow from".
+
+on:
+  push:
+    tags: [ 'v*' ]
+    # Ramas de desarrollo del instalador: solo artefacto de prueba, nunca Release.
+    branches: [ 'feat/instalador-**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: entrega-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # 1. Compuerta: no se publica nada si falla alguna prueba del CI.
+  ci:
+    uses: ./.github/workflows/build-and-test.yml
+
+  # 2. Empaquetado y publicacion.
+  instalador:
+    needs: ci
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    # pwsh (PowerShell 7) para los pasos propios: escribe GITHUB_ENV sin BOM y
+    # redirige la salida de gh sin errores. Los scripts del repositorio se siguen
+    # ejecutando con Windows PowerShell 5.1 (powershell.exe -File), como pide la guia.
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: helper/global.json
+
+      # jpackage exige version numerica: v1.1.0-rc1 -> 1.1.0 y se marca pre-release.
+      # Fuera de un tag (ramas del instalador) se usa 1.0.0 y solo hay artefacto.
+      - name: Version desde el tag
+        run: |
+          if ($env:GITHUB_REF_TYPE -ne 'tag') {
+            "MACE_APP_VERSION=1.0.0" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            "MACE_PRERELEASE=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            exit 0
+          }
+          if ($env:TAG -notmatch '^[vV](\d+(\.\d+){0,2})(-[0-9A-Za-z.]+)?$') {
+            Write-Error "El tag '$env:TAG' debe tener la forma v1.2.3 o v1.2.3-rc1."
+            exit 1
+          }
+          "MACE_APP_VERSION=$($Matches[1])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          $pre = if ($Matches[3]) { '1' } else { '0' }
+          "MACE_PRERELEASE=$pre" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Publicar helper LHM
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\helper\Build-Helper.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Compila la DLL de produccion ligada al manifiesto del helper recien publicado.
+      - name: Paquete nativo de produccion
+        run: |
+          $helper = (Get-Content -LiteralPath .\helper\artifacts\latest.txt -Raw).Trim()
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\scripts\package-native.ps1 -HelperDirectory $helper
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pkg = Get-ChildItem native\dist -Directory -Filter 'mace-native-*' | Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $pkg) { Write-Error 'package-native.ps1 no genero el paquete.'; exit 1 }
+          "MACE_NATIVE_LIB=$($pkg.FullName)\bin\mace_native.dll" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "MACE_HELPER_PUBLISH=$helper" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      # Descarga oficial; stage-runtime.ps1 rechaza el archivo si el SHA-256 o la firma no coinciden.
+      - name: Instalador oficial de PawnIO (no se ejecuta)
+        run: |
+          $policy = Get-Content -LiteralPath packaging\pawnio-2.2.0.json -Raw | ConvertFrom-Json
+          $dir = Join-Path $env:RUNNER_TEMP 'pawnio'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $file = Join-Path $dir $policy.file
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          Invoke-WebRequest -Uri $policy.url -OutFile $file -UseBasicParsing
+          $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+          if ($hash -ne $policy.sha256) { Write-Error "Hash de PawnIO inesperado: $hash"; exit 1 }
+          "MACE_PAWNIO_INSTALLER=$file" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      # Verifica hash/ABI de la DLL, payload (helper, PawnIO, licencias) e imagen.
+      - name: Empaquetar app-image
+        shell: cmd
+        run: call packaging\package-windows.bat app-image
+
+      # La app real en el escritorio del runner: debe abrir la interfaz MACE Neon con datos de esta
+      # VM y sin el aviso de biblioteca nativa no disponible. Diagnostico: no bloquea la entrega.
+      - name: Abrir MACE.exe y capturar la ventana
+        continue-on-error: true
+        run: |
+          $exe = Join-Path (Get-Location) 'packaging\dist\MACE\MACE.exe'
+          $launcher = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save((Join-Path (Get-Location) 'packaging\dist\captura-windows.png'))
+          # MainWindowTitle da una sola ventana por proceso y a veces es la del Micro-HUD: se
+          # listan todas las ventanas visibles de nivel superior.
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          using System.Text;
+          public static class VentanasVisibles {
+              delegate bool EnumProc(IntPtr ventana, IntPtr dato);
+              [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr dato);
+              [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr ventana);
+              [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr ventana, StringBuilder texto, int largo);
+              public static List<string> Titulos() {
+                  var titulos = new List<string>();
+                  EnumWindows((ventana, dato) => {
+                      if (IsWindowVisible(ventana)) {
+                          var texto = new StringBuilder(512);
+                          if (GetWindowText(ventana, texto, texto.Capacity) > 0) titulos.Add(texto.ToString());
+                      }
+                      return true;
+                  }, IntPtr.Zero);
+                  return titulos;
+              }
+          }
+          '@
+          $windows = @([VentanasVisibles]::Titulos() | Where-Object { $_ -like 'MACE*' })
+          "Ventanas: $($windows -join ' | ')"
+          $alive = -not $launcher.HasExited
+          taskkill /PID $launcher.Id /T /F | Out-Null
+          if (-not $alive) { Write-Error 'MACE.exe se cerro antes de tiempo.'; exit 1 }
+          if ($windows -match 'no disponible') { Write-Error 'MACE mostro el aviso de biblioteca nativa no disponible.'; exit 1 }
+          if ($windows -notcontains 'MACE') { Write-Error 'No aparecio la ventana principal de MACE.'; exit 1 }
+
+      - name: Guardar la captura de la ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mace-windows-captura-${{ github.run_number }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: packaging/dist/captura-windows.png
+
+      # Binario de producto del coordinador, sin ganchos de prueba.
+      - name: Compilar coordinador de PawnIO
+        run: |
+          cmake -S installer\coordinator -B installer\coordinator\build-release -A x64 -DMACE_COORDINATOR_TESTS=OFF
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build installer\coordinator\build-release --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # D1: Inno Setup 6 (motor y desinstalador sin firma propia; ver README de installer/).
+      # L04: solo la version fijada en installer/inno/innosetup-*.json; si el runner trae
+      # otra, se detiene. No se instala ninguna (antes: Chocolatey sin version).
+      # Deja la version y el SHA-256 de los binarios de Inno en MACE-build-tools.txt.
+      - name: Inno Setup fijado
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\inno\Resolve-InnoSetup.ps1 -ReportPath packaging\dist\MACE-build-tools.txt -GitHubEnvPath $env:GITHUB_ENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Instala MACE y despues, con consentimiento, PawnIO mediante el coordinador.
+      - name: Crear instalador (Inno)
+        run: |
+          $root = (Get-Location).Path
+          $image = Join-Path $root 'packaging\dist\MACE'
+          $coordinator = Join-Path $root 'installer\coordinator\build-release\Release\mace-pawnio-setup.exe'
+          & $env:MACE_ISCC "/DAppVersion=$env:MACE_APP_VERSION" "/DAppImage=$image" "/DCoordinator=$coordinator" "/O$root\packaging\dist" installer\inno\mace.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preparar archivos de descarga
+        run: |
+          $dist = 'packaging\dist'
+          if (-not (Test-Path "$dist\MACE-Setup.exe")) { Write-Error "Inno no genero MACE-Setup.exe en $dist."; exit 1 }
+          Compress-Archive -Path "$dist\MACE" -DestinationPath "$dist\MACE-portable.zip" -Force
+          $files = 'MACE-Setup.exe', 'MACE-portable.zip', 'MACE-native-report.txt', 'MACE-build-tools.txt'
+          $files | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash -Algorithm SHA256 "$dist\$_").Hash.ToLowerInvariant(), $_
+          } | Set-Content "$dist\SHA256SUMS-MACE.txt" -Encoding utf8
+          Get-Content "$dist\SHA256SUMS-MACE.txt"
+
+      # Publicacion bloqueada por defecto (ver cabecera). Artefacto solo de
+      # prueba interna: sin firma y con retencion corta, no es una release.
+      - name: Guardar instalador como artefacto de prueba (publicacion bloqueada)
+        if: github.ref_type != 'tag' || vars.MACE_PUBLICAR_RELEASES != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          # Sin '/' del nombre de rama: no se admite en nombres de artefacto.
+          name: mace-instalador-prueba-${{ github.run_number }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            packaging/dist/MACE-Setup.exe
+            packaging/dist/MACE-native-report.txt
+            packaging/dist/MACE-build-tools.txt
+            packaging/dist/SHA256SUMS-MACE.txt
+
+      - name: Publicar en GitHub Releases
+        if: github.ref_type == 'tag' && vars.MACE_PUBLICAR_RELEASES == 'true'
+        run: |
+          $files = @(
+            'packaging\dist\MACE-Setup.exe',
+            'packaging\dist\MACE-portable.zip',
+            'packaging\dist\MACE-native-report.txt',
+            'packaging\dist\MACE-build-tools.txt',
+            'packaging\dist\SHA256SUMS-MACE.txt'
+          )
+          # Notas compartidas con el paquete de Linux (release-linux.yml), que publica en la
+          # misma release. Quien llegue primero la crea; el otro solo sube sus archivos.
+          $flags = @('--verify-tag', '--title', "MACE $env:TAG", '--notes-file', '.github/release-notes.md')
+          if ($env:MACE_PRERELEASE -eq '1') { $flags += '--prerelease' }
+          gh release view $env:TAG -R $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG -R $env:GITHUB_REPOSITORY @flags *> $null
+          }
+          gh release upload $env:TAG -R $env:GITHUB_REPOSITORY --clobber @files
+          if ($LASTEXITCODE -ne 0) { Write-Error 'No se pudo publicar en la Release.'; exit 1 }

@@ -1,0 +1,10 @@
+{
+  "version": "6.7.1",
+  "iscc": "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe",
+  "source": "Preinstalado en la imagen windows-latest de GitHub Actions. No se descarga ni se instala otra version.",
+  "officialRelease": "https://github.com/jrsoftware/issrc/releases/tag/is-6_7_1",
+  "officialInstaller": "innosetup-6.7.1.exe",
+  "officialInstallerSha256": "4d11e8050b6185e0d49bd9e8cc661a7a59f44959a621d31d11033124c4e8a7b0",
+  "license": "https://jrsoftware.org/files/is/license.txt",
+  "licenseReview": "PENDING"
+}

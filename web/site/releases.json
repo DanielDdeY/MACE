@@ -1,0 +1,45 @@
+{
+  "comentario": "Estado de las descargas que lee app.js desde el mismo servidor. Estados: publicado, pruebas, planificado. Al publicar: estado=publicado y, en cada descarga, url (solo https://github.com/DanielDdeY/MACE/releases/download/...), sha256 y tamano. La primera descarga de cada sistema es el botón principal; «etiqueta» es el texto del botón o enlace.",
+  "actualizado": "2026-12-01",
+  "version": "1.1.1",
+  "plataformas": {
+    "windows": {
+      "estado": "pruebas",
+      "descargas": [
+        {
+          "archivo": "MACE-Setup.exe",
+          "etiqueta": "Descargar el instalador",
+          "url": null,
+          "sha256": null,
+          "tamano": null
+        },
+        {
+          "archivo": "MACE-portable.zip",
+          "etiqueta": "Versión portable (.zip)",
+          "url": null,
+          "sha256": null,
+          "tamano": null
+        }
+      ]
+    },
+    "linux": {
+      "estado": "pruebas",
+      "descargas": [
+        {
+          "archivo": "mace_1.1.1_amd64.deb",
+          "etiqueta": "Descargar el .deb",
+          "url": null,
+          "sha256": null,
+          "tamano": null
+        },
+        {
+          "archivo": "MACE-1.1.1-linux-x64.tar.gz",
+          "etiqueta": "Versión portable (.tar.gz)",
+          "url": null,
+          "sha256": null,
+          "tamano": null
+        }
+      ]
+    }
+  }
+}
