@@ -6,12 +6,12 @@ presenta las métricas, sus estados, las alertas y el historial local.
 La disponibilidad de cada sensor depende del equipo y de sus proveedores:
 una lectura no disponible se muestra como **N/D**.
 
-**Estado al 01/12/2026:** versión **1.1.1** publicada para Windows y Linux en
-[GitHub Releases](https://github.com/DanielDdeY/MACE/releases/tag/v1.1.1), por
-decisión del mantenedor (variable `MACE_PUBLICAR_RELEASES`). Los archivos no
-llevan firma de código y la revisión legal formal de los componentes de terceros
-sigue abierta ([docs/PENDIENTES_L.md](docs/PENDIENTES_L.md)). SignPath: solicitud
-en preparación, aprobación no acreditada.
+**Estado al 07/12/2026:** no hay descargas publicadas. La versión **1.1.1** para
+Windows y Linux se publicó el 01/12/2026 y se retiró el 07/12/2026, después de la
+exposición final: la release está en borrador y la web de descargas está apagada.
+Los archivos no llevan firma de código y la revisión legal formal de los
+componentes de terceros sigue abierta ([docs/PENDIENTES_L.md](docs/PENDIENTES_L.md)).
+SignPath: solicitud en preparación, aprobación no acreditada.
 
 ## Características y límites
 
@@ -59,20 +59,11 @@ Pruebas físicas en distintos equipos: parciales
 
 ## Descargas y estado de las releases
 
-Página de descargas: <https://web-production-97ad0842.up.railway.app>, desplegada en
-Railway desde [web/](web/README.md). Detecta el sistema del visitante y enlaza los
-archivos de la release con su SHA-256. La antigua página de GitHub Pages
-([docs/index.html](docs/index.html)) solo redirige allí.
-
-| Sistema | Archivos de la release `v1.1.1` |
-|---|---|
-| Windows 10/11 x64 | `MACE-Setup.exe` (instalador) o `MACE-portable.zip` |
-| Linux x86_64 (Ubuntu 22.04+, Debian 12, Linux Mint 21) | `mace_1.1.1_amd64.deb` o `MACE-1.1.1-linux-x64.tar.gz` |
-
-Los SHA-256 están en `SHA256SUMS-MACE.txt` y `SHA256SUMS-MACE-linux.txt`. Las
-releases `v1.0.0`, `v1.1.0-rc3` y `v1.1.0` son anteriores a LHM, siguen en
-borrador y no son base de esta versión. macOS no está previsto.
-[Historial de releases](https://github.com/DanielDdeY/MACE/releases).
+No hay descargas publicadas. Las releases `v1.0.0`, `v1.1.0-rc3`, `v1.1.0` y
+`v1.1.1` están en borrador; sus tags se conservan. La web de descargas
+([web/](web/README.md)) estuvo en Railway del 30/11 al 07/12/2026 y está apagada;
+[docs/index.html](docs/index.html) ya no redirige allí. Para usar MACE hay que
+compilarlo desde el código fuente. macOS no está previsto.
 
 ## Code signing policy
 
@@ -147,8 +138,8 @@ paquetes sin firma desde un tag `v*`, abren MACE en el runner y guardan una capt
 Solo publican en GitHub Releases si la variable de repositorio
 `MACE_PUBLICAR_RELEASES` vale `true`; si no, dejan un artefacto de prueba con
 retención corta. El mantenedor activó la variable el 01/12/2026 para publicar la
-`v1.1.1`, con la revisión legal formal todavía abierta. No hay pipeline SignPath
-implementado.
+`v1.1.1`, que se pasó a borrador el 07/12/2026. Mientras la variable valga `true`,
+un tag `v*` nuevo vuelve a publicar. No hay pipeline SignPath implementado.
 
 Para aportar cambios, ver [CONTRIBUTING.md](CONTRIBUTING.md) y las plantillas
 del repositorio. DCO no adoptado por ahora. La integración a main la decide
